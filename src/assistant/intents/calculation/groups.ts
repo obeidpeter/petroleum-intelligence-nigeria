@@ -11,18 +11,12 @@ import {
   nth,
   overallFor,
   sumVolume,
+  totalIn as totalInUnit,
   type Group,
 } from '../../engine/index.ts';
-import { calcOf, columnOf, textBlock } from '../../respond/blocks.ts';
+import { calcOf, columnOf, prose } from '../../respond/blocks.ts';
 import { extremeOf, orderOf } from '../../respond/questions.ts';
-import {
-  averageText,
-  groupText,
-  listOf,
-  placeText,
-  resultText,
-  upperFirst,
-} from '../../respond/words.ts';
+import { averageText, groupText, listOf, placeText, textOf, capital } from '../../respond/words.ts';
 import { totalPart, type Part } from './parts.ts';
 import type { Request } from './read.ts';
 
@@ -35,12 +29,8 @@ export const groupsOf = ({
   by ? groupsBy(by, months) : times.map((time) => groupOf(time.value, time.months));
 
 /** Undefined for a calculation that is not offered for quarters and years. */
-export function groupedPart(
-  request: Request,
-  view: SeriesView,
-  context: Context,
-): Part | undefined {
-  const { by, tasks, months, totalIn, isAcross } = request;
+export function groupedPart(request: Request, view: SeriesView, ctx: Context): Part | undefined {
+  const { by, tasks, months, totalIn } = request;
   const how = tasks.find(({ name }) => /^(mean|sum)$/.test(name))?.name as
     'mean' | 'sum' | undefined;
   const pick = tasks.find(({ name }) => /^(max|min|rank)$/.test(name));
@@ -54,13 +44,13 @@ export function groupedPart(
   if (isMonths ? how || pick.name === 'rank' : pick && groups.filter(isKnown).length < 2)
     return undefined;
 
-  const figureOf = overallFor(view, months, context, how, totalIn);
+  const figureOf = overallFor(view, months, ctx, how, totalIn);
   const isSum = how === 'sum' || (!how && view.measure.quantity === 'volume');
   const kind = isSum ? 'total' : 'average';
   const all = groups.filter(isKnown).map((group) => {
     const result = isMonths ? nth(view, group.months, 1, order) : figureOf(group.months);
     const amount =
-      result.value === null ? '' : how === 'mean' ? averageText(result, view) : resultText(result);
+      result.value === null ? '' : how === 'mean' ? averageText(result, view) : textOf(result);
     const name = groupText(group, view);
     const month = 'months' in result ? (result.months as string[])[0] : undefined;
     const text = `${amount} in ${month ? formatPeriod(month) : name}`;
@@ -69,29 +59,6 @@ export function groupedPart(
   if (all.some(({ result }) => result.value === null)) return totalPart(view, months);
   // The times without a figure are part of the question too.
   const asked = { ...collect(view, months), value: null };
-  if (isAcross) {
-    const whole = groups.filter(
-      ({ months: own, size }) => own.filter((it) => view.points.has(it)).length === size,
-    );
-    const sum = overallFor(view, months, context, 'sum', totalIn)(whole.flatMap((it) => it.months));
-    if (sum.value === null) return undefined;
-    const result = { ...sum, value: sum.value / whole.length };
-    const text = `${resultText(result)} a ${by}`;
-    return {
-      operation: 'mean',
-      head: 'average',
-      text,
-      blocks: [
-        calcOf(
-          'Average',
-          `${resultText(sum)} over ${formatCount(whole.length, `whole ${by}`)} is ${text}.`,
-          result,
-        ),
-        ...totalPart(view, months).blocks,
-      ],
-      results: [result, asked],
-    };
-  }
   const isWhole = ({ group, result }: (typeof all)[number]) => result.used.length === group.size;
 
   // "Oil production by year" may mean the average day or the whole volume.
@@ -105,9 +72,9 @@ export function groupedPart(
     type: 'table',
     label: by ? `By ${by}` : 'Each of them',
     columns: [
-      { label: by ? upperFirst(by) : 'Months' },
+      { label: by ? capital(by) : 'Months' },
       ...(isMonths ? [{ label: 'Month', kind: 'month' as const }] : []),
-      column(upperFirst(isMonths ? order : kind), all[0]?.result),
+      column(capital(isMonths ? order : kind), all[0]?.result),
       ...(totals.length ? [column('Total', totals[0])] : []),
     ],
     rows: all.map(({ name, month, value }, index): Cell[] => [
@@ -136,14 +103,14 @@ export function groupedPart(
       text: listOf(best.map(({ text }) => text)),
       blocks: [
         calcOf(
-          upperFirst(noun),
+          capital(noun),
           `Compared by the ${kind} of each ${by ?? 'time'}, ${whole.length} in all.`,
           first.result,
         ),
         ...all
           .filter((item) => !whole.includes(item))
           .map((item) =>
-            textBlock(
+            prose(
               `Without ${item.group.label}`,
               `Only ${item.result.used.length} of its ${item.group.size} months are published. Its ${kind} so far is ${item.amount}${bySize(order)(item, first) < 0 ? `, which is ${order === 'highest' ? 'higher' : 'lower'}` : ''}.`,
             ),
@@ -177,9 +144,46 @@ export function groupedPart(
     blocks: [
       table,
       ...together.map((result) =>
-        calcOf('Together', `Over all of these months this is ${resultText(result)}.`, result),
+        calcOf('Together', `Over all of these months this is ${textOf(result)}.`, result),
       ),
     ],
     results: [...results, ...together],
+  };
+}
+
+/** "What a quarter had on average": the total of all whole quarters, divided by their number. */
+export function acrossPart(
+  { across = 'year', months, totalIn }: Request,
+  view: SeriesView,
+  ctx: Context,
+): Part | undefined {
+  const isKnown = (month: string) => view.points.has(month);
+  const whole =
+    across === 'month'
+      ? months.filter(isKnown).map((month) => ({ months: [month] }))
+      : groupsBy(across, months).filter(
+          ({ months: own, size }) => own.filter(isKnown).length === size,
+        );
+  const sum = overallFor(view, months, ctx, 'sum', totalIn)(whole.flatMap((it) => it.months));
+  if (sum.value === null || !whole.length) return undefined;
+  const shared = { ...sum, value: sum.value / whole.length };
+  // A total in billions may leave less than one for each.
+  const isSmall = shared.value < 1 && shared.unit.startsWith('billion');
+  const result = isSmall ? totalInUnit(shared, shared.unit.replace('billion', 'million')) : shared;
+  const text = `${textOf(result)} a ${across}`;
+  return {
+    operation: 'mean',
+    head: 'average',
+    text,
+    blocks: [
+      calcOf(
+        'Average',
+        `${textOf(sum)} over ${formatCount(whole.length, `whole ${across}`)} is ${text}.`,
+        result,
+      ),
+      ...totalPart(view, months).blocks,
+    ],
+    // The times without a figure are part of the question too.
+    results: [result, { ...collect(view, months), value: null }],
   };
 }

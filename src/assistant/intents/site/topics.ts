@@ -2,9 +2,9 @@
 // text is, and the words that ask for it. The first topic that fits and leaves no word out replies.
 import type { Context } from '../../contract.ts';
 import { fromQuotes, quotes } from '../../respond/quote.ts';
-import { latest } from '../../engine/index.ts';
+import { newest } from '../../engine/index.ts';
 import { listOf, nameInText } from '../../respond/words.ts';
-import { fitting, type Cue, type Said } from '../subject-words.ts';
+import { fitsTo, type Cue, type Said } from '../subject-words.ts';
 import { asView, siteBlock, citing, mainSources, publishersOf, type SiteReply } from './reply.ts';
 
 export interface SiteTopic extends Cue {
@@ -18,12 +18,14 @@ export interface SiteTopic extends Cue {
   cites?: string;
   /** The figure that it is about. */
   about?: string;
+  /** No page says it, and the title says so. */
+  isUnsaid?: true;
   /** A note in data/site.json that comes before the texts. */
   note?: 'mapCoverage' | 'routeEstimates';
 }
 
 const yesOrNo = /^(is|are|na|does|do|can|should)\b/;
-const comparing =
+const sideBySide =
   'compare different differ difference match agree same high higher low lower less more above below gap versus than';
 
 const independence = {
@@ -73,6 +75,40 @@ export const siteTopics: readonly SiteTopic[] = [
     no: yesOrNo,
   },
   {
+    ...independence,
+    title:
+      'The pages of this site do not say who pays for it. They say that it is independent and not an official publication',
+    isUnsaid: true,
+    asks: [
+      'pay fund finance sponsor money funder sponsorship',
+      'site website page you platform app',
+    ],
+    test: /^(?!.*\b(i|we|my|tax|royalt\w*|levy|fees?|rent)\b)(na |so |but )?(who|which|where|how|is|are|do|does)\b/,
+    knows: 'behind this company from come get make run',
+  },
+  {
+    title:
+      'The pages of this site do not say what is kept of a question. The assistant looks up the records of this site',
+    isUnsaid: true,
+    from: 'about-purpose/2',
+    asks: [
+      'data question information privacy private search history chat',
+      'sell safe safety secure private privacy save saved keep store stored track collect record recorded policy',
+    ],
+    test: /\b(my|our|me|privacy)\b/,
+    knows: 'site website you here this personal use sell share',
+  },
+  {
+    title: 'The pages of this site name no app and no price for using it',
+    isUnsaid: true,
+    from: 'about-purpose/0',
+    asks: [
+      'app pay android iphone download install free subscription subscribe account login sign register',
+    ],
+    test: /^(is|na) (it|this|the|this (site|website|app|assistant)|the (site|website|app|assistant)|your (site|app)) free( to use| of charge)?$|\b(have|has|is there|get|download|install) (an? |the |your |any )*((mobile|phone|android|iphone) )?app\b|\b(pay|subscribe|register|sign up|log ?in|account) (to|for|before)( \w+)? (use|using|this (site|website|assistant|app))\b/,
+    knows: 'pay up in this site website assistant use phone mobile play store before charge log',
+  },
+  {
     title:
       'Each publisher sets the terms for its own figures. To cite one, name the publisher and its document first',
     from: 'about-reuse/0 about-citing/0-3 about-reuse/1-4',
@@ -94,7 +130,7 @@ export const siteTopics: readonly SiteTopic[] = [
     asks: [
       'reuse republish publish copyright licence terms allowed permission use share copy print sell',
     ],
-    test: /^(?!.*\bboundar)(can|may|fit|could|am|are|is|do|what)\b/,
+    test: /^(?!.*\b(boundar|(my|our) (personal )?(data|information)\b))(can|may|fit|could|am|are|is|do|what)\b/,
     knows:
       '# licensed condition permitted free put under open commercial commercially chart map newspaper blog article book report project thesis paper research app presentation video school business',
   },
@@ -108,7 +144,7 @@ export const siteTopics: readonly SiteTopic[] = [
   {
     title: 'The documents do not explain why the monthly file has 36.0% more condensate for 2025',
     from: 'methods-oil/2-3',
-    asks: ['condensate', '2025 report', comparing],
+    asks: ['condensate', '2025 report', sideBySide],
     knows: 'annual nuprc not monthly file table between year reconciled',
   },
   {
@@ -133,12 +169,12 @@ export const siteTopics: readonly SiteTopic[] = [
       'The Central Bank’s export column is production less exactly 0.45 million barrels a day, not a measurement',
     from: 'methods-comparison/4',
     asks: ['cbn', 'export', 'why 0.45 show'],
-    knows: `${comparing} crude oil production always equal not use minus million barrels day column table`,
+    knows: `${sideBySide} crude oil production always equal not use minus million barrels day column table`,
   },
   {
     title: 'The Central Bank’s figures equal NUPRC’s, and JODI’s are close to them',
     from: 'methods-comparison/1-3',
-    asks: ['jodi cbn', comparing],
+    asks: ['jodi cbn', sideBySide],
     knows: 'nuprc oil crude production between not',
   },
   {
@@ -226,28 +262,29 @@ function figureOf(id: string | undefined, { measures }: Context): Partial<SiteRe
   const { measure, latest: month } = view;
   return {
     query: { measures: [measure.id], periods: [month] },
-    results: [latest(view)],
+    results: [newest(view)],
     links: [{ label: `See ${nameInText(measure)}`, to: `explore/${measure.id}` }],
   };
 }
 
-export const fromTopics = (said: Said, context: Context): SiteReply[] =>
-  fitting(siteTopics, said).map(({ entry, knows }) => {
-    const { title, from, no, cites, note, about } = entry;
-    const named = [...fromQuotes(quotes(from, context)).cites, ...citing(cites?.split(' ') ?? [])];
-    const documents = named.length ? [] : mainSources(context);
+export const fromTopics = (said: Said, ctx: Context): SiteReply[] =>
+  fitsTo(siteTopics, said).map(({ entry, knows }) => {
+    const { title, from, no, cites, note, about, isUnsaid = false } = entry;
+    const named = [...fromQuotes(quotes(from, ctx)).cites, ...citing(cites?.split(' ') ?? [])];
+    const documents = named.length ? [] : mainSources(ctx);
     return {
       knows: [knows],
       from,
       title: no?.test(said.text) ? `No. ${title}` : title,
       reading: 'A question about this site.',
-      ...figureOf(about, context),
-      before: note ? [siteBlock('In short', context.data.site.notes[note])] : [],
+      isUnsaid,
+      ...figureOf(about, ctx),
+      before: note ? [siteBlock('In short', ctx.data.site.notes[note])] : [],
       after: documents.length
         ? [
             siteBlock(
               'Official documents',
-              `The main figures here come from ${listOf(publishersOf(documents, context))}. The sources listed with this answer are their files.`,
+              `The main figures here come from ${listOf(publishersOf(documents, ctx))}. The sources listed with this answer are their files.`,
             ),
           ]
         : [],

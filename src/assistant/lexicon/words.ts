@@ -35,7 +35,7 @@ export const smallWords: ReadonlySet<string> = new Set([
     'is are was were be been being am do does did done have has had having can could would should',
     'may might must shall what which much many',
     'of for in on at to from with about as into and or also so then but',
-    'just only exactly really actually nigeria nigerian nigerians country nation national',
+    'just only exactly really actually still nigeria nigerian nigerians country nation national',
   ),
 ]);
 

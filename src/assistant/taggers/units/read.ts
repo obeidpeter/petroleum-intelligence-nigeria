@@ -13,7 +13,7 @@ interface Part {
 /** Words for a unit, with the name that src/shared/conversion.ts has for it. */
 const unitNames: Record<string, string> = {
   'barrel|barrels|bbl|bbls|stb': 'barrels',
-  'litre|litres|ltr|ltrs': 'litres',
+  'litre|litres|ltr|ltrs|l': 'litres',
   'gallon|gallons': 'gallons',
   'cubic metre|cubic metres|cubic meter|cubic meters|cubic m|m3|cbm': 'cubic metres',
   'cubic foot|cubic feet|cubic ft|standard cubic foot|standard cubic feet|cf|scf': 'cubic feet',
@@ -95,37 +95,36 @@ export interface UnitRead {
   isAmount: boolean;
 }
 
-const textAt = (question: Question, at: number) => question.tokens[at]?.text ?? '';
+const textAt = (q: Question, at: number) => q.tokens[at]?.text ?? '';
 const gapAt = ({ tokens }: Question, at: number) => (tokens[at] as Token | undefined)?.gap ?? '';
 /** No comma or other sign stands before the word. A hyphen and a slash are allowed. */
-const goesOn = (question: Question, at: number) =>
-  at < question.tokens.length && !/[^-/]/.test(gapAt(question, at));
+const goesOn = (q: Question, at: number) => at < q.tokens.length && !/[^-/]/.test(gapAt(q, at));
 
 /** "Per day", "a day", "/d", "daily": the index after it, or undefined. */
-export function readDay(question: Question, at: number): number | undefined {
-  if (!goesOn(question, at)) return undefined;
-  const [word, next] = [textAt(question, at), textAt(question, at + 1)];
+export function readDay(q: Question, at: number): number | undefined {
+  if (!goesOn(q, at)) return undefined;
+  const [word, next] = [textAt(q, at), textAt(q, at + 1)];
   if (word === 'daily') return at + 1;
-  if (gapAt(question, at) === '/' && /^(d|day)$/.test(word)) return at + 1;
+  if (gapAt(q, at) === '/' && /^(d|day)$/.test(word)) return at + 1;
   return /^(per|a|each|every)$/.test(word) && next === 'day' ? at + 2 : undefined;
 }
 
 /** The unit that starts at a word: "million barrels per day", "mmscfd", "US dollars per barrel". */
-export function readUnitAt(question: Question, at: number): UnitRead | undefined {
-  const first = scaleWords.get(textAt(question, at));
+export function readUnitAt(q: Question, at: number): UnitRead | undefined {
+  const first = scaleWords.get(textAt(q, at));
   let start = at;
   if (first) {
-    start = at + 1 + Number(textAt(question, at + 1) === 'of');
-    if (!goesOn(question, start)) return undefined;
+    start = at + 1 + Number(textAt(q, at + 1) === 'of');
+    if (!goesOn(q, start)) return undefined;
   }
-  const found = readBase(question, start);
+  const found = readBase(q, start);
   if (!found || (first && found.part.scale)) return undefined;
   const { base } = found.part;
   const scale = first ?? found.part.scale;
-  const day = found.part.perDay ? found.end : readDay(question, found.end);
+  const day = found.part.perDay ? found.end : readDay(q, found.end);
   const dimension = readUnit(base)?.dimension;
   const isAmount = dimension !== 'money' && dimension !== 'power';
-  const price = dimension === 'money' ? readPer(question, found.end) : undefined;
+  const price = dimension === 'money' ? readPer(q, found.end) : undefined;
   const perDay = isAmount && day !== undefined;
   return {
     unit: price ? `${write(base, scale)}/${price.per}` : write(base, scale, perDay),
@@ -135,20 +134,16 @@ export function readUnitAt(question: Question, at: number): UnitRead | undefined
   };
 }
 
-function readBase(question: Question, at: number): { part: Part; end: number } | undefined {
+function readBase(q: Question, at: number): { part: Part; end: number } | undefined {
   for (let length = longest; length > 0; length--) {
     const indexes = Array.from({ length }, (_, index) => at + index);
-    if (
-      !indexes
-        .slice(1)
-        .every((index) => goesOn(question, index) && !/\//.test(gapAt(question, index)))
-    )
+    if (!indexes.slice(1).every((index) => goesOn(q, index) && !/\//.test(gapAt(q, index))))
       continue;
-    const base = byWords.get(indexes.map((index) => textAt(question, index)).join(' '));
+    const base = byWords.get(indexes.map((index) => textAt(q, index)).join(' '));
     if (base) return { part: { base }, end: at + length };
   }
-  const isBeforeDay = gapAt(question, at + 1) === '/' && /^(d|day)$/.test(textAt(question, at + 1));
-  const part = readShort(textAt(question, at), isBeforeDay);
+  const isBeforeDay = gapAt(q, at + 1) === '/' && /^(d|day)$/.test(textAt(q, at + 1));
+  const part = readShort(textAt(q, at), isBeforeDay);
   return part && { part, end: at + 1 };
 }
 
@@ -165,11 +160,11 @@ const singular: Record<string, string> = {
 };
 
 /** "Per barrel", "/bbl", "per mscf", "a litre". Only an amount can be paid for. */
-export function readPer(question: Question, at: number): { per: string; end: number } | undefined {
-  if (!goesOn(question, at)) return undefined;
-  const isSlash = gapAt(question, at) === '/';
-  if (!isSlash && !/^(per|a|each|every)$/.test(textAt(question, at))) return undefined;
-  const found = readUnitAt(question, isSlash ? at : at + 1);
+export function readPer(q: Question, at: number): { per: string; end: number } | undefined {
+  if (!goesOn(q, at)) return undefined;
+  const isSlash = gapAt(q, at) === '/';
+  if (!isSlash && !/^(per|a|each|every)$/.test(textAt(q, at))) return undefined;
+  const found = readUnitAt(q, isSlash ? at : at + 1);
   if (!found?.isAmount) return undefined;
   const { unit, end } = found;
   return { per: singular[unit] ?? unit.replace(/s$/, ''), end };
@@ -182,22 +177,22 @@ export interface Amount {
 }
 
 /** "1,700 kb/d", "1.7 million", "$80", "two million barrels a day". */
-export function readAmount(question: Question, at: number): Amount | undefined {
-  const money = byWords.get(textAt(question, at));
+export function readAmount(q: Question, at: number): Amount | undefined {
+  const money = byWords.get(textAt(q, at));
   const start = readUnit(money ?? '')?.dimension === 'money' ? at + 1 : at;
-  const value = numberIn(question.tokens[start]);
-  if (value === undefined || (start > at && !goesOn(question, start))) return undefined;
+  const value = numberIn(q.tokens[start]);
+  if (value === undefined || (start > at && !goesOn(q, start))) return undefined;
   const next = start + 1;
-  const found = goesOn(question, next) ? readUnitAt(question, next) : undefined;
+  const found = goesOn(q, next) ? readUnitAt(q, next) : undefined;
   if (start > at) {
-    const scale = scaleWords.get(textAt(question, next));
+    const scale = scaleWords.get(textAt(q, next));
     const end = next + Number(scale !== undefined);
-    const price = readPer(question, end);
+    const price = readPer(q, end);
     const unit = write(money as string, scale) + (price ? `/${price.per}` : '');
     return { value, unit, end: price?.end ?? end };
   }
   if (found) return { value, unit: found.unit, end: found.end };
-  const scale = goesOn(question, next) ? scaleWords.get(textAt(question, next)) : undefined;
+  const scale = goesOn(q, next) ? scaleWords.get(textAt(q, next)) : undefined;
   return scale ? { value: value * scaleSize(scale), end: next + 1 } : { value, end: next };
 }
 
@@ -223,14 +218,13 @@ export interface WrittenAmount extends Amount {
 }
 
 /** All amounts of a question, without the numbers at the places that belong to something else. */
-export function amountsIn(question: Question, others: readonly number[] = []): WrittenAmount[] {
+export function amountsIn(q: Question, others: readonly number[] = []): WrittenAmount[] {
   let after = 0;
-  return question.tokens.flatMap(({ index }) => {
-    const amount =
-      index < after || others.includes(index) ? undefined : readAmount(question, index);
+  return q.tokens.flatMap(({ index }) => {
+    const amount = index < after || others.includes(index) ? undefined : readAmount(q, index);
     if (!amount) return [];
     after = amount.end;
-    const number = question.tokens.slice(index, after).find((token) => token.number !== undefined);
+    const number = q.tokens.slice(index, after).find((token) => token.number !== undefined);
     const decimals = /\.(\d+)$/.exec(number?.surface ?? '')?.[1]?.length ?? 0;
     return { ...amount, start: index, decimals };
   });

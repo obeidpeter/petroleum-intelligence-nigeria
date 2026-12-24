@@ -1,10 +1,12 @@
 // Finds the sentences of the business routes that answer a question about a rule, a penalty or a
 // condition: "can I lease the equipment", "how far from a school". Nothing is made up here: the
 // reply is what the route says, with the sentences around it that limit it.
+import { byId } from '../../../shared/by-id.ts';
 import { oncePer } from '../../../shared/once.ts';
 import type { SiteData } from '../../../shared/types.ts';
 import type { Draft } from '../../contract.ts';
 import { conceptsIn, namedIn, sentencesIn, type Route } from '../business.ts';
+import { unique } from '../../../shared/unique.ts';
 
 type Cites = NonNullable<Draft['cites']>;
 
@@ -13,7 +15,7 @@ export interface Passage {
   /** The title of the permit or step, or what else it is. */
   part: string;
   kind: 'permit' | 'step' | 'cost' | 'risk';
-  /** Who gives the permit. */
+  /** Who gives the permit, or charges the fee. */
   authority?: string;
   sentences: readonly { text: string; concepts: ReadonlySet<string> }[];
   /** Those of the sentences and of the title. */
@@ -31,7 +33,9 @@ interface Library {
 
 const library = oncePer((data: SiteData): Library => {
   const passages = data.routes.flatMap((route): Passage[] => {
-    const read = (text: string) => conceptsIn(text, !/lubricant/.test(route.id));
+    const read = (text: string) =>
+      // "Custody transfer equipment" transfers no licence.
+      conceptsIn(text.replaceAll('custody transfer', 'custody'), !/lubricant/.test(route.id));
     const make = (
       kind: Passage['kind'],
       part: string,
@@ -59,9 +63,16 @@ const library = oncePer((data: SiteData): Library => {
       ...route.steps.flatMap(({ id, title, text }) =>
         id === 'intelligence' ? [] : make('step', title, text),
       ),
-      ...route.costs.flatMap(({ id, label, note }) =>
-        note ? { ...make('cost', label, note), concepts: read(`${id} ${label} ${note}`) } : [],
-      ),
+      ...route.costs.flatMap(({ id, label, note, fee }) => {
+        const authority = fee && byId(data.fees, fee.table)?.authority;
+        return note
+          ? {
+              ...make('cost', label, note),
+              concepts: read(`${id} ${label} ${note}`),
+              ...(authority ? { authority } : {}),
+            }
+          : [];
+      }),
       make('cost', 'Costs', route.costNote),
       ...(route.workingCapitalBasis
         ? [make('cost', 'Working capital', route.workingCapitalBasis)]
@@ -87,6 +98,8 @@ export interface Found {
   /** The sentence that fits best, and the others of the text after it. */
   best: string;
   sentences: readonly string[];
+  /** "Do not start if": the condition itself, and not a fact that follows it. */
+  isCondition: boolean;
   /** For the order, and to see whether a second passage fits as well. */
   rank: number;
   /** That one, and those next to it that belong to it, in their order. */
@@ -99,12 +112,12 @@ export interface Found {
 
 /** A sentence that needs the one before it, or limits it. */
 const goesOn =
-  /^(It|They|This|That|These|Its|He|But|However|Ask|Only|A business name|A general|Under the Act|In the|Neither|The (penalty|later|two higher|lowest|other|fee|guide|page|employer|NUPRC guide|PDF guide|Word edition))\b/;
+  /^(It|They|This|That|These|Its|He|But|However|Ask|Only|The 2023 regulations set it|A business name|A general|Under the Act|In the|Neither|The (penalty|later|two higher|lowest|other|fee|guide|page|employer|NUPRC guide|PDF guide|Word edition))\b/;
 
 /**
  * The passages that have the concepts, the best first. `routes` limits the search, and between two
  * that fit alike the words that named the route decide: "Category D", "tanker". The other words of
- * the question, `hints`, count a little.
+ * the question, `hints`, count a little. `focus` is what "which" asks for: "which portal".
  */
 export function search(
   data: SiteData,
@@ -112,10 +125,11 @@ export function search(
   routes: readonly Route[],
   names: readonly string[],
   hints: readonly string[],
+  focus?: RegExp,
 ): Found[] {
   const { passages, repeated, weight } = library(data);
-  const wanted = [...new Set(asked)];
-  const every = [...new Set([...asked, ...names])];
+  const wanted = unique(asked);
+  const every = unique([...asked, ...names]);
   const sizeOf = (concepts: ReadonlySet<string>, of: readonly string[]) =>
     of.reduce((sum, concept) => sum + (concepts.has(concept) ? weight(concept) : 0), 0);
   const total = sizeOf(new Set(wanted), wanted);
@@ -125,8 +139,8 @@ export function search(
     .filter(({ route }) => !routes.length || routes.includes(route))
     .flatMap((passage) => {
       const share = sizeOf(passage.concepts, wanted) / total;
-      const sizes = passage.sentences.map(({ concepts }) =>
-        sizeOf(concepts, wanted) ? sizeOf(concepts, every) : 0,
+      const sizes = passage.sentences.map(({ text, concepts }) =>
+        sizeOf(concepts, wanted) ? sizeOf(concepts, every) + (focus?.test(text) ? total : 0) : 0,
       );
       const top = Math.max(0, ...sizes);
       if (share < 0.5 || !top) return [];
@@ -139,6 +153,7 @@ export function search(
           .filter(({ size }) => size >= top * 0.75)
           .sort((a, b) => b.size - a.size)
           .map(({ text }) => text),
+        isCondition: passage.kind === 'risk' && at === 0,
         text: around(passage, sizes, at, wanted),
         covered: new Set(every.filter((concept) => passage.concepts.has(concept))),
         share,

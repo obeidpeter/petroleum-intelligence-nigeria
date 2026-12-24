@@ -28,6 +28,9 @@ export const freePhrases: readonly string[] = [
   'thank you',
   'good morning|afternoon|evening|day',
   'if possible',
+  'is it true that?',
+  'true or false',
+  'is that|this so|true|right|correct (end)',
   'if you can|could|would',
 
   // Articles, pronouns for the subject, and auxiliary verbs
@@ -64,6 +67,8 @@ export const freePhrases: readonly string[] = [
   'federal republic of nigeria',
   'the|this|our whole|entire? country|nation',
   'nigeria|country as a whole',
+  // "Do we still import diesel", "gas still being flared"
+  'still (word)',
   'all|whole over|of nigeria',
   '(way) from|to|into|by|across|within|inside nigeria',
   '(way) from|to|into|by|across|within|inside the|this|our whole|entire? country',
@@ -77,6 +82,7 @@ export const freePhrases: readonly string[] = [
   // "A share of total liquids". Elsewhere, "total" is a calculation that the intent has to use.
   '(used) total (used)',
   '(figure) that|which? you hold|have|show|publish|keep',
+  '(figure) that|which? you have got|gotten? (end)',
   '(figure) that|which? the|this site has|holds|shows|publishes',
   'on|from|in this|your|the site|website|page|database|dataset|data|records',
 

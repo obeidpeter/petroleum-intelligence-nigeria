@@ -1,5 +1,6 @@
 import type { Entry, Match, Question } from '../contract.ts';
 import { isCommonKind } from '../lexicon/index.ts';
+import { unique } from '../../shared/unique.ts';
 
 export interface NamedPlace<Kind extends Entry['kind']> {
   kind: Kind;
@@ -42,7 +43,7 @@ export function longestNames<Kind extends Entry['kind']>(
       const named = own.filter((entry) => entry.by !== 'id');
       found.push({
         kind,
-        ids: [...new Set((named.length ? named : own).map((entry) => entry.id))],
+        ids: unique((named.length ? named : own).map((entry) => entry.id)),
         start,
         end,
         options: {

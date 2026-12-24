@@ -3,8 +3,8 @@ import test from 'node:test';
 import {
   compare,
   describeAbsence,
-  difference,
-  latest,
+  subtract,
+  newest,
   max,
   mean,
   min,
@@ -15,8 +15,8 @@ import {
   range,
   rank,
   ratio,
-  share,
-  steps,
+  shareIn,
+  stepsOf,
   sumVolume,
   trend,
   viewOf,
@@ -102,8 +102,8 @@ test('one month', () => {
   const absent = point(oil, '2025-03');
   assert.deepEqual([absent.value, absent.missing], [null, ['2025-03']]);
   assert.match(absent.refusal ?? '', /no published figure/);
-  assert.equal(latest(oil).value, 150);
-  assert.equal(latest(makeView('rate', 'kb/d', '2025-01', [])).value, null);
+  assert.equal(newest(oil).value, 150);
+  assert.equal(newest(makeView('rate', 'kb/d', '2025-01', [])).value, null);
 });
 
 test('highest, lowest and ranked months name every month with the figure', () => {
@@ -193,7 +193,7 @@ test('a range and a trend describe the movement', () => {
 });
 
 test('the change of every month is against the calendar month before it', () => {
-  const all = steps(oil, months);
+  const all = stepsOf(oil, months);
   // There is no figure for March, so April has none to go by.
   assert.deepEqual(
     all.map(({ from, to, value, percent }) => [from.month, to.month, value, percent]),
@@ -204,10 +204,10 @@ test('the change of every month is against the calendar month before it', () => 
   );
   // The month before may lie outside.
   assert.deepEqual(
-    steps(oil, ['2025-02']).map(({ value }) => value),
+    stepsOf(oil, ['2025-02']).map(({ value }) => value),
     [100],
   );
-  assert.deepEqual(steps(oil, ['2025-01', '2025-03', '2030-01']), []);
+  assert.deepEqual(stepsOf(oil, ['2025-01', '2025-03', '2030-01']), []);
 });
 
 test('two results can be compared, subtracted and divided', () => {
@@ -218,7 +218,7 @@ test('two results can be compared, subtracted and divided', () => {
   assert.deepEqual([change.value, change.direction, change.percent], [-100, 'down', -50]);
   assert.equal(compare(february, april).direction, 'unchanged');
   assert.deepEqual(change.used, ['2025-01', '2025-02']);
-  assert.equal(difference(february, january).value, 100);
+  assert.equal(subtract(february, january).value, 100);
   assert.equal(ratio(february, january).value, 2);
   assert.deepEqual(
     [ratio(january, february, { percent: true }).value, ratio(january, february).unit],
@@ -233,7 +233,7 @@ test('two results can be compared, subtracted and divided', () => {
 
 test('a share over several months is total by total', () => {
   const part = makeView('rate', 'kb/d', '2025-01', [50, null, 10, 20], 'part');
-  const result = share(part, oil, months);
+  const result = shareIn(part, oil, months);
   // January and April have both figures.
   assert.equal(
     result.value,
@@ -242,8 +242,8 @@ test('a share over several months is total by total', () => {
   assert.deepEqual(result.used, ['2025-01', '2025-04']);
   assert.deepEqual(result.missing, ['2025-02', '2025-03', '2025-05', '2025-06']);
   assert.deepEqual([result.unit, result.measures], ['%', ['part', 'test']]);
-  assert.match(share(gas, oil, months).refusal ?? '', /MMSCF/);
-  assert.equal(share(part, oil, ['2025-02']).value, null);
+  assert.match(shareIn(gas, oil, months).refusal ?? '', /MMSCF/);
+  assert.equal(shareIn(part, oil, ['2025-02']).value, null);
 });
 
 test('several months come to a total, an average or a share, as the measure needs it', () => {
@@ -266,7 +266,7 @@ test('several months come to a total, an average or a share, as the measure need
   };
   measures.set('part', part);
   const result = overall(derived, spring, { measures });
-  assert.equal(result.value, share(part, oil, spring).value);
+  assert.equal(result.value, shareIn(part, oil, spring).value);
   assert.notEqual(result.value, mean(derived, spring).value);
   assert.deepEqual([result.measures, result.used], [['percent'], spring]);
 });

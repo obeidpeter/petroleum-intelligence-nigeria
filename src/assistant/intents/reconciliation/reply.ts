@@ -1,4 +1,5 @@
 // How the replies about the figures are put together, and what several of them say.
+import { byId } from '../../../shared/by-id.ts';
 import { formatPeriod, periodRange } from '../../../shared/periods.ts';
 import type {
   Calculation,
@@ -10,7 +11,7 @@ import type {
   SeriesView,
 } from '../../contract.ts';
 import { point } from '../../engine/index.ts';
-import { textBlock } from '../../respond/blocks.ts';
+import { prose } from '../../respond/blocks.ts';
 import { measureInText } from '../../respond/words.ts';
 import { paragraphOf, type Explained } from './passages.ts';
 
@@ -35,14 +36,14 @@ interface Parts {
 }
 
 /** respond() adds the notes on the months, what is published, the method and the sources. */
-export function replyTo(parts: Parts, context: Context): Draft {
+export function replyTo(parts: Parts, ctx: Context): Draft {
   const { title, reading, operation = 'describe', views = [], months = [] } = parts;
   const { passages = [], blocks = [], cites = [], links = [] } = parts;
   const results =
     parts.results ?? views.flatMap((view) => months.map((month) => point(view, month)));
-  const { data } = context;
+  const { data } = ctx;
   const sections = data.guide.filter(({ id }) => passages.some(({ section }) => section === id));
-  const paragraphs = passages.flatMap((item) => paragraphOf(item, context) ?? []);
+  const paragraphs = passages.flatMap((item) => paragraphOf(item, ctx) ?? []);
   const tables = data.tables.filter(({ id }) => id === parts.table);
   const isEmpty = views.length > 0 && results.every(({ value }) => value === null);
   return {
@@ -58,7 +59,7 @@ export function replyTo(parts: Parts, context: Context): Draft {
     },
     blocks: [
       ...blocks,
-      ...paragraphs.map((paragraph) => textBlock('From the guide to the figures', paragraph.text)),
+      ...paragraphs.map((paragraph) => prose('From the guide to the figures', paragraph.text)),
     ],
     results,
     cites: [
@@ -94,7 +95,7 @@ export const subjectOf = ({ measure }: SeriesView, time = ''): string =>
 
 /** The rows of a table by the id of the column. Empty when the site does not have the table. */
 export function rowsOf(id: string, { data }: Context): Record<string, Cell>[] {
-  const table = data.tables.find((item) => item.id === id);
+  const table = byId(data.tables, id);
   return (table?.rows ?? []).map((row) =>
     Object.fromEntries(
       table?.columns.map((column, index) => [column.id, row[index] ?? null]) ?? [],

@@ -1,7 +1,7 @@
 // Replies that set months, years or quarters against each other.
 import type { Block, Calculation, Context, Draft, SeriesView } from '../../contract.ts';
 import { collect, compare, overall, point, trend } from '../../engine/index.ts';
-import { calcOf, statOf, textBlock, workingsOf } from '../../respond/blocks.ts';
+import { calcOf, statOf, prose, workingsOf } from '../../respond/blocks.ts';
 import {
   changeBlock,
   changeCalc,
@@ -15,14 +15,7 @@ import {
   timesTable,
   totalBlock,
 } from '../../respond/changes.ts';
-import {
-  changeText,
-  fromTo,
-  listOf,
-  monthBeside,
-  resultText,
-  upperFirst,
-} from '../../respond/words.ts';
+import { changeText, fromTo, listOf, monthBeside, textOf, capital } from '../../respond/words.ts';
 import { formatPeriods } from '../../../shared/periods.ts';
 import type { Group, PlanOf, Request } from './plan.ts';
 import { missingText, replyFor } from './say.ts';
@@ -34,7 +27,7 @@ interface Side extends Group {
   result: Calculation;
 }
 
-const nameOf = ({ name }: Group) => name;
+const called = ({ name }: Group) => name;
 const isPart = ({ used, months }: Side) => used.length < months.length;
 /** "2026 (January to August)" when that is all there is. */
 const shownAs = (side: Side) =>
@@ -47,7 +40,7 @@ const calendar = (months: readonly string[]) => months.map((month) => month.slic
  * The figure of each group. A year that is not over is set against the same months of the other
  * year. A volume of equally many months is added up, and everything else is averaged.
  */
-function sidesOf(view: SeriesView, groups: readonly Group[], request: Request, context: Context) {
+function sidesOf(view: SeriesView, groups: readonly Group[], request: Request, ctx: Context) {
   const { total, average, isCompared } = request;
   const all = groups.map(({ months }) => collect(view, months).used);
   const isPair = groups.length === 2;
@@ -63,7 +56,7 @@ function sidesOf(view: SeriesView, groups: readonly Group[], request: Request, c
       : groups.some(({ months }, index) => months.length === used[index]?.length));
   const how = isTotal ? 'sum' : average || quantity === 'volume' ? 'mean' : undefined;
   const figureFor = (months: readonly string[]) =>
-    months.length === 1 ? point(view, months[0] as string) : overall(view, months, context, how);
+    months.length === 1 ? point(view, months[0] as string) : overall(view, months, ctx, how);
   const sides = groups.map((group, index): Side => {
     const own = used[index] ?? [];
     // Without any figure, the result says so for the months asked for.
@@ -89,7 +82,7 @@ function sidesOf(view: SeriesView, groups: readonly Group[], request: Request, c
             request,
             { operation, periods, results: whole },
             known.map(({ name, result }) =>
-              textBlock(areMonths ? name : `${name}, ${kind}`, `${resultText(result)}.`),
+              prose(areMonths ? name : `${name}, ${kind}`, `${textOf(result)}.`),
             ),
           )
         : undefined,
@@ -100,17 +93,17 @@ function sidesOf(view: SeriesView, groups: readonly Group[], request: Request, c
 function figureOf({ measure }: SeriesView, { name, months, result }: Side, kind: string): Block {
   const [first] = result.points;
   if (months.length === 1 && first) return statOf(measure, first);
-  const label = name.includes(kind) ? upperFirst(name) : `${name}, ${kind}`;
-  return calcOf(label, `${formatPeriods(result.used)}: ${resultText(result)}.`, result);
+  const label = name.includes(kind) ? capital(name) : `${name}, ${kind}`;
+  return calcOf(label, `${formatPeriods(result.used)}: ${textOf(result)}.`, result);
 }
 
 export function twoTimes(
   view: SeriesView,
   { groups, subject, isAverage }: PlanOf<'two'>,
   request: Request,
-  context: Context,
+  ctx: Context,
 ): Draft {
-  const { sides, areMonths, kind, when, reply, refused } = sidesOf(view, groups, request, context);
+  const { sides, areMonths, kind, when, reply, refused } = sidesOf(view, groups, request, ctx);
   if (refused) return refused;
   const { which, isCompared, total } = request;
   const percent = request.percent || request.isRate;
@@ -129,7 +122,7 @@ export function twoTimes(
   return replyFor(view, request, {
     ...reply,
     when: isAverage
-      ? listOf([to, from].map(nameOf))
+      ? listOf([to, from].map(called))
       : isBeside || !areMonths
         ? when
         : fromTo(from.used[0] as string, to.used[0] as string),
@@ -149,7 +142,7 @@ export function twoTimes(
       changeCalc(
         'Change',
         isBeside
-          ? `${upperFirst(own.name)} was ${differenceText(change)} ${rise.value ? 'than' : 'as'} ${other.name}.`
+          ? `${capital(own.name)} was ${differenceText(change)} ${rise.value ? 'than' : 'as'} ${other.name}.`
           : `${from.name} to ${to.name}: ${changeText(change)}.`,
         change,
       ),
@@ -161,7 +154,7 @@ export function twoTimes(
       ...(areMonths
         ? sides.flatMap(({ used }) => (total ? totalBlock(view, used) : []))
         : [overTime(view, periods)]),
-      ...workingsOf(view, areMonths ? periods : [], context),
+      ...workingsOf(view, areMonths ? periods : [], ctx),
     ],
     results: [change, ...reply.results],
   });
@@ -172,9 +165,9 @@ export function many(
   view: SeriesView,
   { groups }: PlanOf<'many'>,
   request: Request,
-  context: Context,
+  ctx: Context,
 ): Draft {
-  const { sides, areMonths, kind, when, reply, refused } = sidesOf(view, groups, request, context);
+  const { sides, areMonths, kind, when, reply, refused } = sidesOf(view, groups, request, ctx);
   if (refused) return refused;
   // The total of a year that is not over is smaller for that reason alone.
   const isFull = (side: Side) => kind !== 'total' || !isPart(side);

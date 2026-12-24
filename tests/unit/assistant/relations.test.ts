@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  add,
+  addUp,
   compositionsOf,
   groupOf,
   groupsBy,
@@ -128,14 +128,14 @@ test('figures of several measures are added up', () => {
   const [one, two] = [1, 2.5].map((value) =>
     makeView('volume', 'MMSCF', '2025-01', [value], `m${value}`),
   );
-  const result = add([one, two].map((view) => point(view as SeriesView, '2025-01')));
+  const result = addUp([one, two].map((view) => point(view as SeriesView, '2025-01')));
   assert.equal(result.value, 3.5);
   assert.deepEqual(result.measures, ['m1', 'm2.5']);
   assert.match(
-    add([point(oil, '2025-01'), point(gas, '2025-01')]).refusal ?? '',
+    addUp([point(oil, '2025-01'), point(gas, '2025-01')]).refusal ?? '',
     /different units/,
   );
-  assert.throws(() => add([]));
+  assert.throws(() => addUp([]));
 });
 
 test('one measure in percent of another has a figure where both have one', () => {

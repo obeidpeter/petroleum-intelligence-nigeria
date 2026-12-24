@@ -7,6 +7,7 @@ import type { Context, Question, Tagger } from '../../contract.ts';
 import { namesQuantity } from '../../lexicon/roots.ts';
 import { numberIn } from '../numbers.ts';
 import { sentencesOf, type Sentence } from '../sentence.ts';
+import { isYearAt } from '../periods/line.ts';
 import { range, spanOf } from '../span.ts';
 import { readAmount, readDay, readPer, readUnitAt, scaleAlone } from './read.ts';
 
@@ -24,11 +25,11 @@ const unitTagger: Tagger = {
     'naira dollar dollars thousands millions billions joules megawatt megawatts hour hours'
   ).split(' '),
 
-  tag: (question, context) =>
-    sentencesOf(question, context).flatMap((sentence) => {
+  tag: (q, ctx) =>
+    sentencesOf(q, ctx).flatMap((sentence) => {
       const found: Found[] = [];
       for (let at = sentence.start; at < sentence.end;) {
-        const { end, item } = read(question, at);
+        const { end, item } = read(q, at);
         if (item) found.push(item);
         at = end;
       }
@@ -37,10 +38,10 @@ const unitTagger: Tagger = {
       return joinDays(found)
         .filter(({ per }) => per !== 'day' || hasFigure)
         .map(({ tokens, unit, per }) =>
-          spanOf(question, 'unit', tokens, {
+          spanOf(q, 'unit', tokens, {
             ...(unit ? { unit } : {}),
             ...(per ? { per } : {}),
-            ...(unit && !isReachable(unit, context) ? { unsupported: true } : {}),
+            ...(unit && !isReachable(unit, ctx) ? { unsupported: true } : {}),
           }),
         );
     }),
@@ -52,23 +53,24 @@ const unitTagger: Tagger = {
 export default unitTagger;
 
 /** What starts at this word, and where to go on. */
-function read(question: Question, at: number): { end: number; item?: Found } {
-  const word = (index: number) => question.tokens[index]?.text ?? '';
+function read(q: Question, at: number): { end: number; item?: Found } {
+  const word = (index: number) => q.tokens[index]?.text ?? '';
   const skip = (end: number) => ({ end });
   const take = (end: number, item: Omit<Found, 'tokens'>) => ({
     end,
     item: { ...item, tokens: range(at, end) },
   });
 
-  const day = readDay(question, at);
+  const day = readDay(q, at);
   if (day) return take(day, { per: 'day' });
   if (word(at) === 'per') {
-    const price = readPer(question, at);
+    const price = readPer(q, at);
     return price ? take(price.end, { per: price.per }) : skip(at + 1);
   }
-  const amount = readAmount(question, at);
+  if (isYearAt(q.tokens, at)) return skip(at + 1);
+  const amount = readAmount(q, at);
   if (amount) return skip(amount.end);
-  const found = readUnitAt(question, at);
+  const found = readUnitAt(q, at);
   if (found) {
     // "A barrel" and "a million barrels" are amounts.
     if (/^(an?|one|half)$/.test(word(at - 1))) return skip(found.end);
@@ -77,7 +79,7 @@ function read(question: Question, at: number): { end: number; item?: Found } {
   }
   const scale = scaleAlone(word(at));
   const isAsked = /^(in|as|not|to)$/.test(word(at - 1)) && word(at + 1) !== 'of';
-  return scale && isAsked && numberIn(question.tokens[at - 1]) === undefined
+  return scale && isAsked && numberIn(q.tokens[at - 1]) === undefined
     ? take(at + 1, { unit: scale })
     : skip(at + 1);
 }
@@ -100,11 +102,11 @@ function joinDays(found: readonly Found[]): Found[] {
 /** Whether any figure of the site can be shown in a unit, for every unit that was asked for. */
 const reachable = oncePer((): Map<string, boolean> => new Map());
 
-function isReachable(unit: string, context: Context): boolean {
-  const known = reachable(context);
+function isReachable(unit: string, ctx: Context): boolean {
+  const known = reachable(ctx);
   let found = known.get(unit);
   if (found === undefined) {
-    const own = new Set([...context.measures.values()].map(({ measure }) => measure.unit));
+    const own = new Set([...ctx.measures.values()].map(({ measure }) => measure.unit));
     found = [...own].some((from) => convert(1, from, unit, 30) !== undefined);
     known.set(unit, found);
   }

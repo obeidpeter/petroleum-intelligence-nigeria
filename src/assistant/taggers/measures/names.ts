@@ -5,6 +5,7 @@ import { rootOf } from '../../lexicon/roots.ts';
 import { bareProducts } from '../../lexicon/synonyms.ts';
 import { measureWords } from '../../lexicon/names.ts';
 import { linkingWords, smallWords } from '../../lexicon/words.ts';
+import { unique } from '../../../shared/unique.ts';
 
 /** A name as a set of words, for finding it in another order. */
 export interface LooseName {
@@ -94,7 +95,7 @@ export const measureNames = oncePer(({ lexicon, measures }: Context): MeasureNam
   );
   const isSecondary = (id: string) => measures.get(id)?.measure.secondary ?? false;
   const sort = (ids: Iterable<string>) => {
-    const all = [...new Set(ids)].sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0));
+    const all = unique(ids).sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0));
     const main = all.filter((id) => !isSecondary(id));
     return main.length ? main : all;
   };

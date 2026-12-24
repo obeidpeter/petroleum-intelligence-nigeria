@@ -4,12 +4,12 @@ import type { Context, Lexicon, TaggedQuestion, Token } from '../../contract.ts'
 import { oncePer } from '../../../shared/once.ts';
 import { politeWords } from '../../lexicon/words.ts';
 import { breaks } from '../../taggers/phrases.ts';
-import { range, spansOf } from '../../taggers/span.ts';
+import { range, namesOfKind, indexesOf, hasWord } from '../../taggers/span.ts';
 import { namedRecords } from '../named.ts';
 import { asksMeaning, mannerOf } from '../passages.ts';
 
 export interface Request {
-  question: TaggedQuestion;
+  q: TaggedQuestion;
   /** The glossary terms that it names, each once, in order. */
   terms: readonly Term[];
   /** "What does X mean", "define X": nothing but the meaning is asked for. */
@@ -39,7 +39,7 @@ const ending =
   /^(like|mean|means|meaning|stand|stands|explained|definition|in|on|under|for|at|and|or|according|please|abeg|to|when|if|that|is|are|do|does|as|per|used|dey)$/;
 const joints = /^(and|or|vs|versus)$/;
 /** Words that set two terms against each other. */
-export const comparing =
+export const twoTerms =
   /^(difference|different|differ|differs|same|versus|vs|compare|or|distinguish)$/;
 
 /** The first term with each name. */
@@ -53,10 +53,10 @@ const termsByName = oncePer(
     ),
 );
 
-export function read(question: TaggedQuestion, context: Context): Request {
-  const { tokens } = question;
+export function read(q: TaggedQuestion, ctx: Context): Request {
+  const { tokens } = q;
   const text = (index: number) => tokens[index]?.text ?? '';
-  const sector = new Set([...sectorIn(tokens), ...mannerOf(question)]);
+  const sector = new Set([...sectorIn(tokens), ...mannerOf(q)]);
   const terms = new Map<string, Term>();
   const add = (id: string, surface: string, at: readonly number[]) => {
     const known = terms.get(id);
@@ -68,7 +68,7 @@ export function read(question: TaggedQuestion, context: Context): Request {
   };
   const written = (at: readonly number[]) => at.map((index) => tokens[index]?.surface).join(' ');
   // "Proven vs probable reserves": the last word belongs to both names.
-  const termAt = (words: readonly string[]) => termsByName(context.lexicon).get(words.join(' '));
+  const termAt = (words: readonly string[]) => termsByName(ctx.lexicon).get(words.join(' '));
   for (const { index } of tokens.filter((token) => joints.test(token.text)))
     for (const last of [index + 2, index + 3]) {
       const second = tokens.slice(index + 1, last + 1);
@@ -83,7 +83,7 @@ export function read(question: TaggedQuestion, context: Context): Request {
     }
   // "The difference between crude oil and condensate": "oil and condensate" is the name of a guide,
   // and hides both terms.
-  if (tokens.some(({ text: word }) => /^differ/.test(word)))
+  if (hasWord(tokens, /^differ/))
     for (const { index } of tokens.filter((token) => joints.test(token.text))) {
       const beside = [3, 2, 1].map((length) => [
         range(index - length, index),
@@ -98,14 +98,14 @@ export function read(question: TaggedQuestion, context: Context): Request {
       add(two.id, written(after), after);
     }
   // A depot is a layer of the map and a word of the glossary.
-  const inGlossary = spansOf(question, 'entity').filter(({ value }) => value.kind === 'term');
-  for (const named of namedRecords(question, context)) {
+  const inGlossary = namesOfKind(q, 'term');
+  for (const named of namedRecords(q, ctx)) {
     const span = inGlossary.find(({ tokens: at }) => at.join() === named.tokens.join()) ?? named;
     if (span.tokens.every((index) => sector.has(index))) continue;
     // An institution has a term too: "what is NUPRC" and "the work of NUPRC".
     const { kind, ids } = span.value;
     const [id, ...others] =
-      kind === 'body' ? ids.flatMap((it) => context.lexicon.bodies.get(it)?.term ?? []) : ids;
+      kind === 'body' ? ids.flatMap((it) => ctx.lexicon.bodies.get(it)?.term ?? []) : ids;
     if ((kind !== 'term' && kind !== 'body') || id === undefined || others.length) continue;
     add(id, span.surface, span.tokens);
   }
@@ -120,9 +120,9 @@ export function read(question: TaggedQuestion, context: Context): Request {
   )
     end++;
   return {
-    question,
+    q,
     terms: [...terms.values()],
-    isExplicit: asksMeaning(question),
+    isExplicit: asksMeaning(q),
     isWhatIs: tokens.some(
       ({ index, text: word }) =>
         index < start && word === 'what' && /^(is|are)$/.test(text(index + 1)),
@@ -142,5 +142,5 @@ function sectorIn(tokens: readonly Token[]): ReadonlySet<number> {
     );
   if (!found || !/ and | industry| sector| business| terms/.test(found[0])) return new Set();
   const start = words.length - found[0].split(' ').length;
-  return new Set(tokens.slice(start).map(({ index }) => index));
+  return new Set(indexesOf(tokens.slice(start)));
 }

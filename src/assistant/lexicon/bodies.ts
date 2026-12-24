@@ -1,6 +1,6 @@
 import type { SiteData } from '../../shared/types.ts';
 import type { Body } from '../contract.ts';
-import { wordsOf } from './names.ts';
+import { splitName } from './names.ts';
 
 /**
  * The regulators, agencies and companies that the data knows, as one list.
@@ -24,7 +24,7 @@ export function listBodies({ glossary, sources }: SiteData): Map<string, Body> {
   }
   const byName = new Map(
     [...publishers.values()].flatMap((publisher) =>
-      [publisher.name, publisher.id].map((name) => [wordsOf(name).join(' '), publisher] as const),
+      [publisher.name, publisher.id].map((name) => [splitName(name).join(' '), publisher] as const),
     ),
   );
 
@@ -33,7 +33,7 @@ export function listBodies({ glossary, sources }: SiteData): Map<string, Body> {
     const names = [term.term, ...term.aliases];
     const publisher =
       publishers.get(term.id) ??
-      names.map((name) => byName.get(wordsOf(name).join(' '))).find((item) => item !== undefined);
+      names.map((name) => byName.get(splitName(name).join(' '))).find((item) => item !== undefined);
     const id = publisher?.id ?? term.id;
     // Two terms about one publisher: the first keeps it.
     if (bodies.has(id)) continue;

@@ -3,13 +3,14 @@
 // speaks of the grid. A word that is nowhere is one that the record does not answer.
 import type { Reader } from '../phrases.ts';
 import { isJoint, isTold, matters, patternOf, type Asset } from './facts.ts';
+import { indexesOf } from '../../taggers/span.ts';
 
 export type Facet = 'location' | 'status' | 'operator' | 'capacity' | 'dates' | 'details';
 
 export type Request = ReturnType<typeof readRequest>;
 
 // For "~" and the letters see phrases.ts: A is a map record, B a company and P a place.
-export const phrases = {
+export const requests = {
   who: 'who~|(which|what) (company|firm|operator|owner)s?',
   /** "Is it run by Shell" is answered by who runs it. */
   runs: '(run|~ed|held) by \\w+|(does|do|did|is) [Ba-z]\\w*( still)? (run|own|operat|manag)~|operat(ors?|e[ds]?)|own(ers?|ed|s)?|manage[drs]?|belongs?|in charge|responsible',
@@ -36,7 +37,7 @@ export const phrases = {
 };
 
 /** What can happen on a day, and what of this tells a status. */
-const events = `(${matters.join('|')})~`;
+const happens = `(${matters.join('|')})~`;
 const isEvent = new RegExp(`^(${matters.join('|')})`);
 const changes = `(${matters.slice(0, 5).join('|')})~`;
 
@@ -45,21 +46,24 @@ const sizeUnits = ['barrel', 'litre|m³', 'tonne', 'megawatt|mw', 'cubic|~scf'];
 
 /** Verbs that say something only together with another word: "take FID", "reach Kaduna". */
 const light =
-  /^(tak\w*|left|reach\w*|get|got|come|came|go|going|serves?|after|because|since|used?|again|not|new|names?|compar\w*)$/;
+  /^(tak\w*|left|reach\w*|get|got|come|came|go|going|serves?|after|because|since|used?|again|not|new|names?|compar\w*|cover\w*|includ\w*|belong\w*|part)$/;
 /** Too common on this map to show that a sentence answers a question. */
 const common =
   /^(gas|oil|crude|fuel|plants?|power|fields?|petroleum|energy|states?|nigeria|niger)$/;
 
 export function readRequest(reader: Reader, assets: readonly Asset[], isPair: boolean) {
-  const { has, take, question } = reader;
-  const { size, stores, daily, amounts, status } = phrases;
+  const { has, take, q } = reader;
+  const { size, stores, daily, amounts, status } = requests;
   const facets = new Set<Facet>();
 
-  const isCompared = isPair && take(phrases.same);
-  const isExact = take(phrases.exact);
-  if (take(phrases.where) || isExact) facets.add('location');
-  const isWho = take(phrases.who);
-  if (take(phrases.runs) || (isWho && take(phrases.runsIt))) facets.add('operator');
+  take(
+    'is it true( that)?|true or false|(is|was) (that|this|it) (so|true|right|correct)|i (heard|read)( that)?',
+  );
+  const isCompared = isPair && take(requests.same);
+  const isExact = take(requests.exact);
+  if (take(requests.where) || isExact) facets.add('location');
+  const isWho = take(requests.who);
+  if (take(requests.runs) || (isWho && take(requests.runsIt))) facets.add('operator');
 
   const unit = sizeUnits.find((words) => has(`(${words})~`));
   if (
@@ -73,10 +77,10 @@ export function readRequest(reader: Reader, assets: readonly Asset[], isPair: bo
   const told: string[] = [];
   /** Those that say what happened, in "when was it commissioned". */
   const asked: string[] = [];
-  if (take(phrases.when)) {
+  if (take(requests.when)) {
     facets.add('dates');
-    asked.push(...question.tokens.flatMap(({ text }) => (isEvent.test(text) ? text : [])));
-    take(`${status}|${events}|planned|expected|will`);
+    asked.push(...q.tokens.flatMap(({ text }) => (isEvent.test(text) ? text : [])));
+    take(`${status}|${happens}|planned|expected|will`);
   } else if (!facets.has('capacity') && take(`${status}|${changes}`)) facets.add('status');
 
   // Every reply gives the day of its sources, which is the answer to "now" and "today".
@@ -90,14 +94,14 @@ export function readRequest(reader: Reader, assets: readonly Asset[], isPair: bo
       isJoint(text) || light.test(text) ? [] : isKnown(text) ? text : own.toLowerCase(),
     );
     if (words.every(isKnown)) {
-      reader.add(tokens.map(({ index }) => index));
+      reader.add(indexesOf(tokens));
       told.push(...words);
     } else missing.push(surface);
   }
   const isLoose = told.length > 0;
   for (const { type, tokens, surface } of reader.understood().uses) {
     if (type !== 'place') continue;
-    const known = tokens.map((token) => question.tokens[token]?.text ?? '').filter(isKnown);
+    const known = tokens.map((token) => q.tokens[token]?.text ?? '').filter(isKnown);
     told.push(...known.filter((word) => !common.test(word)));
     // "Bigger than Port Harcourt" is about another place than the record.
     if (!known[0] && !facets.has('location')) missing.push(surface);
@@ -112,10 +116,10 @@ export function readRequest(reader: Reader, assets: readonly Asset[], isPair: bo
       facets.add('details');
     // "Where does it get its gas from" is not answered by the word "gas" alone.
     if (!missing[0] && has('which|what|where') && told.every((word) => common.test(word)))
-      missing.push(question.original);
+      missing.push(q.original);
   } else if (isWho && !facets.size) facets.add('operator');
   // "All refineries but Dangote" is about the others.
-  if (has('but A')) missing.push(question.original);
+  if (has('but A')) missing.push(q.original);
 
   return {
     has,

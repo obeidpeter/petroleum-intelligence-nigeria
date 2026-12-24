@@ -13,10 +13,12 @@ const names =
     ' ',
   );
 
-/** The figures of a measure in a month, a year or "2025-01..2025-06", in the order of the months. */
+/** The figures of a measure, by month: "2025-01", "2025", "2025-01..2025-06", "latest" or "ever". */
 function figuresOf(id: string, time: string): [month: string, value: number][] {
   const [from = '', to = from] = time.split('..');
-  const own = [...(facts.measures[id]?.values ?? [])].filter(
+  const all = [...(facts.measures[id]?.values ?? [])];
+  if (time === 'latest') return all.slice(-1);
+  const own = all.filter(
     ([month]) => time === 'ever' || (month >= from && month.slice(0, to.length) <= to),
   );
   assert.ok(own.length, `data/ has nothing for ${id} in ${time}`);
@@ -35,13 +37,22 @@ function valueOf(id: string, time: string): number {
   return quantity === 'volume' ? sum : sum / own.reduce((all, [month]) => all + weight(month), 0);
 }
 
-/** "crude 2024-11", "max crude 2025", "crude 2025 - crude 2024", "crude 2025 * 365 / 1000". */
+/** The months of a time from the highest figure, or from the lowest. */
+const inOrder = (which: string, id: string, time: string) =>
+  figuresOf(id, time).toSorted(([, a], [, b]) => (which === 'max' ? b - a : a - b));
+
+/**
+ * "crude 2024-11", "max crude 2025", "crude 2025 - crude 2024", "crude 2025 * 365 / 1000", and crude
+ * in the month with the lowest price, "crude@min price-crude 2025".
+ */
 function evaluate(text: string): number {
   const [first = '', ...rest] = text.split(/ ([-*/]) /);
   const one = (part: string): number => {
     const [a = '', b = '', c] = part.split(' ');
     if (!b) return Number(a);
     if (c === undefined) return valueOf(a, b);
+    const [id = '', which] = a.split('@');
+    if (which) return valueOf(id, inOrder(which, b, c)[0]?.[0] ?? '');
     const own = figuresOf(b, c).map(([, value]) => value);
     return a === 'max' ? Math.max(...own) : Math.min(...own);
   };
@@ -55,9 +66,8 @@ function evaluate(text: string): number {
 
 /** The month with the highest or lowest figure: "max crude 2025". */
 function monthOf(text: string): string {
-  const [which, id = '', time = ''] = text.split(' ');
-  const own = figuresOf(id, time).toSorted(([, a], [, b]) => (which === 'max' ? b - a : a - b));
-  const [year, month] = (own[0]?.[0] ?? '').split('-');
+  const [which = '', id = '', time = ''] = text.split(' ');
+  const [year, month] = (inOrder(which, id, time)[0]?.[0] ?? '').split('-');
   return `${names[Number(month) - 1]} ${year}`;
 }
 
@@ -107,5 +117,25 @@ export function checkReplies(table: string, now = today): void {
       }
       return faults.length ? [`${question}\n    ${faults.join(', ')}: ${reply.title}`] : [];
     });
+  assert.deepEqual(wrong, []);
+}
+
+/**
+ * Checks lines such as "gas that left the country = gas exports": both get an answer, with the same
+ * first line.
+ */
+export function checkSame(table: string, now = today): void {
+  const context: Context = now === today ? realContext : contextFor(realContext.data, now);
+  const replyTo = (question: string) => trace(question, context).response;
+  const pairs = table.split('\n').flatMap((line) => {
+    const [own, plain] = line.trim().split(' = ');
+    return own && plain ? [[own, plain] as const] : [];
+  });
+  assert.ok(pairs.length);
+  const wrong = pairs.flatMap(([own, plain]) => {
+    const [a, b] = [replyTo(own), replyTo(plain)];
+    const isSame = a.kind === 'answer' && a.title === b.title;
+    return isSame ? [] : [`${own}\n    ${a.title}\n    ${b.title}`];
+  });
   assert.deepEqual(wrong, []);
 }

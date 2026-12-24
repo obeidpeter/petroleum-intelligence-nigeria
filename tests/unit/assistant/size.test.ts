@@ -17,8 +17,8 @@ async function bundle() {
     target: 'es2022',
     charset: 'utf8',
     platform: 'neutral',
-    minifySyntax: true,
-    minifyWhitespace: true,
+    minify: true,
+    keepNames: true,
   });
   return {
     bytes: outputFiles[0]?.contents.length ?? 0,
@@ -32,7 +32,8 @@ test('the assistant needs nothing but itself and src/shared', async () => {
   const isOwn = (path: string) => /^src\/(assistant|shared)\//.test(path);
   const strays = Object.entries(inputs).flatMap(([path, { imports }]) =>
     imports
-      .filter((item) => isOwn(path) && !isOwn(item.path))
+      // The runtime is what esbuild itself adds to keep the names of functions.
+      .filter((item) => isOwn(path) && !isOwn(item.path) && item.path !== '<runtime>')
       .map((item) => `${path} imports ${item.path}`),
   );
   assert.deepEqual(strays, []);
@@ -45,11 +46,10 @@ test('the assistant needs nothing but itself and src/shared', async () => {
 /** For a folder that is not listed here. */
 const ownBudget = 21_000;
 const budgets: Record<string, number> = {
-  // 214 names, and the words that stand apart from them.
-  'taggers/measures': 21_500,
-  'intents/places': 21_500,
-  // The guides, the calendar, the licence blocks and the tables. Each has its own way to answer.
-  'intents/content': 24_500,
+  // A table of questions in everyday words. A new one takes about 300 bytes.
+  'intents/known': 25_500,
+  // The table of what the site does not have, and how people ask for it.
+  'taggers/topics': 22_500,
 };
 
 test('no module takes the space of another one', async () => {
@@ -64,9 +64,9 @@ test('no module takes the space of another one', async () => {
   assert.deepEqual(large, [], 'bytes of each module that is too large');
 });
 
-// The aim was 300 KB. The folders of the modules need 395 KB and what they share 215 KB. The limit is
-// what is reached, so that the next careless import is seen. docs/assistant.md has more about it.
-test('the whole assistant takes at most 615 KB', async () => {
+// The aim was 300 KB. The folders of the modules need 373 KB and what they share 218 KB. The limit is
+// close to what is reached, so that the next careless import is seen. docs/assistant.md has more.
+test('the whole assistant takes at most 600 KB', async () => {
   const { bytes } = await bundle();
-  assert.ok(bytes > 10_000 && bytes <= 615_000, `${bytes} bytes`);
+  assert.ok(bytes > 10_000 && bytes <= 600_000, `${bytes} bytes`);
 });

@@ -6,11 +6,12 @@ import { account } from '../../account/index.ts';
 import type { Context, Draft, Score, TaggedQuestion } from '../../contract.ts';
 import { smallWords } from '../../lexicon/words.ts';
 import { linksToNamed } from '../../respond/links.ts';
-import { spansOf } from '../../taggers/span.ts';
+import { spansOf, wordsOf, tokensOf, indexesOf } from '../../taggers/span.ts';
+import { unique } from '../../../shared/unique.ts';
 import { amountsIn } from '../../taggers/units/read.ts';
-import { confidence } from '../confidence.ts';
-import { differ, isBank, overview, pair, pairOf } from './differ.ts';
-import { balance, claim, equal, statusOf } from './figures.ts';
+import { certain, likely, possible } from '../confidence.ts';
+import { differ, isBank, overview, bothIn, pairOf } from './differ.ts';
+import { balance, claimIn, claimsIn, equal, statusOf } from './figures.ts';
 import { also, passagesOn, type Publication } from './passages.ts';
 
 type Answer = () => Draft | null;
@@ -22,7 +23,7 @@ const differing =
   '(conflict|discrepanc|mismatch|inconsisten|contradict|disagree|match|reconcil|unreconcil)\\w*|differ(s|ing|ent)?|agrees?';
 /** Words that say that one of them is not right, or ask which one is. */
 const doubted = 'misprints?|typo|mistakes?|errors?|wrong|incorrect|inaccurate|doubtful';
-const chosen = 'correct|right|true|accurate|use|trust|believe|quote|cite|rely';
+const pickedOut = 'correct|right|true|accurate|use|trust|believe|quote|cite|rely';
 /** "Why did NMDPRA change the figure?" asks for a revision, "why did it change?" does not. */
 const revised =
   '(?<=\\b(nuprc|nmdpra|cbn|they|you) )change|revised?|revisions?|restated|corrected|updated|changed';
@@ -45,11 +46,11 @@ const around =
 
 /** Undefined when the question is not about the figures themselves, or was not understood. */
 export function readRequest(
-  question: TaggedQuestion,
-  context: Context,
+  q: TaggedQuestion,
+  ctx: Context,
 ): (Score & { run: Answer }) | undefined {
-  const { spans, tokens } = question;
-  const periods = spansOf(question, 'period');
+  const { spans, tokens } = q;
+  const periods = spansOf(q, 'period');
   const period = periods[0]?.value;
   const month = period?.form === 'month' ? period.month : undefined;
   const year = period?.form === 'span' ? /^20\d\d$/.exec(period.label ?? '')?.[0] : undefined;
@@ -68,22 +69,19 @@ export function readRequest(
 
   const time = month ?? year ?? '';
 
-  const text = tokens.map((token) => token.text).join(' ');
+  const text = wordsOf({ tokens });
   const has = (words: string) => says(text, words);
   const isYesNo = /^(is|are|was|were|do|does|did|has|have) /.test(text);
   const allows = (names: string) =>
-    spansOf(question, 'operation').every(({ value }) => says(names, value.name));
-  const amounts = amountsIn(
-    question,
-    periods.flatMap((span) => span.tokens),
-  );
+    spansOf(q, 'operation').every(({ value }) => says(names, value.name));
+  const amounts = amountsIn(q, tokensOf(periods));
   const [amount, another, ...more] = amounts;
-  const measures = spansOf(question, 'measure');
-  const ids = [...new Set(measures.flatMap(({ value }) => (value.partial ? [] : value.ids)))];
+  const measures = spansOf(q, 'measure');
+  const ids = unique(measures.flatMap(({ value }) => (value.partial ? [] : value.ids)));
   // "Did Nigeria produce 1.7 million barrels a day" is about oil and condensate.
   const isBarrels = readUnit(amount?.unit ?? '')?.substance === 'liquid';
   const [id, ...others] = ids.length || !isBarrels ? ids : ['combined'];
-  const view = others.length ? undefined : context.measures.get(id ?? '');
+  const view = others.length ? undefined : ctx.measures.get(id ?? '');
   const from =
     has('jodi') && has('cbn|central bank')
       ? 'banks'
@@ -93,19 +91,19 @@ export function readRequest(
   const isOurs = !from || (from === 'cbn' && /^(crude-cbn|price-crude)$/.test(id ?? ''));
   const isBanks = isBank(from);
 
-  let score: number = confidence.certain;
+  let score: number = certain;
   const run = find();
   if (!run) return undefined;
-  const words = tokens
-    .filter(
+  const words = indexesOf(
+    tokens.filter(
       ({ index, text: word }) =>
         amounts.some(({ start, end }) => index >= start && index < end) ||
         smallWords.has(word) ||
         // "Which months are provisional?" gets a list of months.
         (/^months?$/.test(word) && !month && has(`${revised}|${provisional}|${doubted}`)) ||
-        says(word, [around, differing, doubted, chosen, revised, provisional].join('|')),
-    )
-    .map(({ index }) => index);
+        says(word, [around, differing, doubted, pickedOut, revised, provisional].join('|')),
+    ),
+  );
   const uses = spans.filter(
     ({ type, tokens: own, value }) =>
       type === 'period' ||
@@ -114,22 +112,26 @@ export function readRequest(
   );
   // JODI and the Central Bank are compared for crude oil, whatever oil figure was asked for. And
   // in "did Nigeria produce 1.7 million barrels" the verb is no measure of its own.
+  // "Did Nigeria export 2 mb/d" is not about what it produced.
+  const isMade = (own: readonly number[]) =>
+    own.every((at) =>
+      /^(produc|pump|output|oil|crude|petrol?eum|make|made)/.test(tokens[at]!.text),
+    );
   for (const { value, tokens: own } of measures)
-    if (isBanks || (!ids.length && isBarrels && value.partial)) words.push(...own);
+    if (isBanks || (!ids.length && isBarrels && value.partial && isMade(own))) words.push(...own);
   // "What is reconciliation?" next to the question is for the glossary, which explains both.
-  if (has('what (is|are|does|do) (an? |the )?(reconcil\\w+|provisional|revised)'))
-    score = confidence.possible;
-  return account(question, { uses, words }).blocking.length
+  if (has('what (is|are|does|do) (an? |the )?(reconcil\\w+|provisional|revised)')) score = possible;
+  return account(q, { uses, words }).blocking.length
     ? undefined
     : { run, uses, words, score, reason: 'figures themselves' };
 
   function find(): Answer | undefined {
     if (amount?.unit && another?.unit && !more.length && !ids.length && !period)
       return has('same|equals?|equivalent')
-        ? () => equal(amount, another, linksToNamed(question, context), context)
+        ? () => equal(amount, another, linksToNamed(q, ctx), ctx)
         : undefined;
 
-    const sum = context.data.balances.find(
+    const sum = ctx.data.balances.find(
       ({ total, parts }) =>
         ids.length > 2 &&
         ids.every((it) => it === total || parts.includes(it)) &&
@@ -137,13 +139,34 @@ export function readRequest(
     );
     if (sum)
       return isOurs && !year && has('add(s|ed)? up|equals?|sum|match') && allows('sum compare')
-        ? () => balance(sum, month, context)
+        ? () => balance(sum, month, ctx)
+        : undefined;
+
+    // One amount for each figure, and right after it.
+    const named = measures.flatMap((span) => {
+      const [own, ...rest] = span.value.partial ? [] : span.value.ids;
+      const about = rest.length ? undefined : ctx.measures.get(own ?? '');
+      return about ? [{ view: about, end: span.end }] : [];
+    });
+    const isPaired = named.every(
+      ({ end }, at) =>
+        end <= (amounts[at]?.start ?? 0) &&
+        (amounts[at]?.end ?? 0) <= (named[at + 1]?.end ?? Infinity),
+    );
+    if (named.length > 1 && named.length === amounts.length && isPaired && month)
+      return isOurs && allows('') && (isYesNo || has('true|correct|right'))
+        ? () =>
+            claimsIn(
+              named.map((it, at) => [it.view, amounts[at]!] as const),
+              month,
+              ctx,
+            )
         : undefined;
 
     const { gasSupply } = also;
     if (ids.length === 2 && ids.every((it) => gasSupply.measures.includes(it)))
       return isOurs && !period && allows('compare difference')
-        ? () => pair(gasSupply, context)
+        ? () => bothIn(gasSupply, ctx)
         : undefined;
 
     // The guide has some of the news items, with the figure that they gave.
@@ -156,7 +179,7 @@ export function readRequest(
       // "Is it provisional?" is for the reply with the figure, which says so.
       if (isRevised || has(provisional))
         return isOurs && allows('list difference') && (isRevised || has('why|which|list'))
-          ? () => statusOf(view, isRevised ? 'revised' : 'provisional', time, context)
+          ? () => statusOf(view, isRevised ? 'revised' : 'provisional', time, ctx)
           : undefined;
 
       const isClaim = isYesNo || has('true|correct|right|says?|said|claim(s|ed)?|really');
@@ -168,14 +191,14 @@ export function readRequest(
         const written = formatNumber(amount.value, amount.decimals);
         // "Were 42 rigs active in August 2025?" One file has 41, and another one has 42.
         // The title of that reply has the figures of both publications next to each other.
-        const isPair = from === 'report' && pairOf(view, about, context).length === 2;
+        const isPair = from === 'report' && pairOf(view, about, ctx).length === 2;
         if (isNews || isPair || says(note, written))
-          return () => differ({ view, time: about, from, isChoice: false }, context);
+          return () => differ({ view, time: about, from, isChoice: false }, ctx);
         // "1.7 million according to JODI" cannot be checked against the figure of NUPRC.
         if (!isOurs) return undefined;
         return says(revisionNote, written)
-          ? () => statusOf(view, 'revised', about, context)
-          : () => claim(view, about, amount, context);
+          ? () => statusOf(view, 'revised', about, ctx)
+          : () => claimIn(view, about, amount, ctx);
       }
     }
 
@@ -188,7 +211,7 @@ export function readRequest(
       (!isOurs && has(provisional))
     )
       return undefined;
-    const isChoice = has(chosen) && (isYesNo || has('which'));
+    const isChoice = has(pickedOut) && (isYesNo || has('which'));
     const isPlain =
       isChoice ||
       has(`${differing}|${doubted}`) ||
@@ -197,18 +220,18 @@ export function readRequest(
       (view && month && another && has('or'));
     // "Oil production in the JODI data": somebody else may have a better answer. "CBN crude" is a
     // series of this site, which is compared when NUPRC is named as well.
-    if (!isPlain) score = confidence.likely;
+    if (!isPlain) score = likely;
     if (!isPlain && !(from && (id !== 'crude-cbn' || has('nuprc')))) return undefined;
     // The banks are compared for crude oil.
     if (isBanks && id && !/^(combined|crude(-cbn)?)$/.test(id)) return undefined;
-    const about = view ?? (isBanks || isNews ? context.measures.get('combined') : undefined);
-    if (about) return () => differ({ view: about, time, from, isChoice }, context);
+    const about = view ?? (isBanks || isNews ? ctx.measures.get('combined') : undefined);
+    if (about) return () => differ({ view: about, time, from, isChoice }, ctx);
     return !id &&
       !period &&
       !from &&
       has(differing) &&
       has('figures|numbers|data|sources|reports|files')
-      ? () => overview(context)
+      ? () => overview(ctx)
       : undefined;
   }
 }

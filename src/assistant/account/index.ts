@@ -15,7 +15,7 @@ import {
   timeWords,
 } from '../lexicon/words.ts';
 import { hasOrdinaryCapitals, isInCapitals } from '../normalise/capitals.ts';
-import { surfaceOf } from '../taggers/span.ts';
+import { surfaceOf, tokensOf } from '../taggers/span.ts';
 import { findFiller } from './filler.ts';
 
 /** Why a word that was not used stops the answer. */
@@ -58,13 +58,13 @@ const mayOwn: readonly SpanType[] = ['period', 'place', 'entity', 'measure', 'to
 
 /** Works out what a question would lose if the intent with this score answered it. */
 export function account(
-  question: TaggedQuestion,
+  q: TaggedQuestion,
   { uses, words = [], loose }: Pick<Score, 'uses' | 'words' | 'loose'>,
 ): Account {
-  const { tokens, spans } = question;
+  const { tokens, spans } = q;
   const spansAt = byToken(spans);
   const usesAt = byToken(uses);
-  const used = new Set([...uses.flatMap((span) => span.tokens), ...words]);
+  const used = new Set([...tokensOf(uses), ...words]);
   /** What taggers found and the answer does not say. */
   const ignored = (index: number) =>
     spansAt(index).filter((span) => !span.optional && !span.transparent);
@@ -127,21 +127,21 @@ export function account(
       item.verdict = next.verdict;
   }
   return {
-    blocking: groups(judged.filter((item) => item.verdict)).map((items) => {
+    blocking: inGroups(judged.filter((item) => item.verdict)).map((items) => {
       const [first] = items.map((item) => item.token) as [Token];
       const last = items.at(-1)?.token.index ?? first.index;
       const own = tokens.slice(first.index, periodAfter(last)?.end ?? last + 1);
       const span = own.flatMap(({ index }) => spansAt(index)).find((item) => !item.optional);
       return {
         tokens: own,
-        surface: surfaceOf(question, own),
+        surface: surfaceOf(q, own),
         obstacle: items[0]?.verdict as Obstacle,
         ...(span ? { span } : {}),
       };
     }),
-    notUsed: groups(judged.filter((item) => item.verdict === null)).map((items) =>
+    notUsed: inGroups(judged.filter((item) => item.verdict === null)).map((items) =>
       surfaceOf(
-        question,
+        q,
         items.map((item) => item.token),
       ),
     ),
@@ -179,7 +179,9 @@ function obstacleOf(own: readonly Span[], loose: true | undefined): Verdict {
 }
 
 /** Puts words together that stand side by side and were judged alike. */
-function groups<Item extends { token: Token; verdict: unknown }>(items: readonly Item[]): Item[][] {
+function inGroups<Item extends { token: Token; verdict: unknown }>(
+  items: readonly Item[],
+): Item[][] {
   const result: Item[][] = [];
   for (const item of items) {
     const group = result.at(-1);

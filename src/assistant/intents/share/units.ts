@@ -13,14 +13,8 @@ import type {
   TaggedQuestion,
 } from '../../contract.ts';
 import { max, mean, min, point, sumVolume } from '../../engine/index.ts';
-import { calcOf, noSingleDays, statOf, textBlock, viewsTable } from '../../respond/blocks.ts';
-import {
-  headline,
-  nameInText,
-  operationHeadline,
-  resultText,
-  upperFirst,
-} from '../../respond/words.ts';
+import { covers, calcOf, noSingleDays, statOf, prose, viewsTable } from '../../respond/blocks.ts';
+import { headline, nameInText, operationHeadline, textOf, capital } from '../../respond/words.ts';
 import { askedIn, countsBefore, linksBefore, phrasesIn } from '../asked.ts';
 import {
   missingBlocks,
@@ -31,6 +25,7 @@ import {
   type Part,
 } from '../figures.ts';
 import { inWantedUnit, type Wanted } from '../wanted.ts';
+import { unique } from '../../../shared/unique.ts';
 
 type Name = 'mean' | 'sum' | 'max' | 'min';
 
@@ -51,8 +46,8 @@ export interface UnitRequest {
 
 const offeredHere: readonly OperationValue['name'][] = ['mean', 'sum', 'max', 'min', 'list'];
 
-export function readUnits(question: TaggedQuestion, context: Context): UnitRequest | undefined {
-  const asked = askedIn(question);
+export function readUnits(q: TaggedQuestion, ctx: Context): UnitRequest | undefined {
+  const asked = askedIn(q);
   if (!asked) return undefined;
   const { measures, periods, operations, units, ruledOut, negations } = asked;
   const [measure, ...others] = measures;
@@ -64,13 +59,13 @@ export function readUnits(question: TaggedQuestion, context: Context): UnitReque
   const names = operations.flatMap(({ value }) => (value.name === 'list' ? [] : value.name));
   if (names.length > 1) return undefined;
   const [id, ...more] = measure.value.ids;
-  const view = context.measures.get(id ?? '');
+  const view = ctx.measures.get(id ?? '');
   if (!view || more.length) return undefined;
   const part = partOf(view, periods);
   const wanted = inWantedUnit(view, unit.value, part.months);
   if (!wanted) return undefined;
 
-  const counting = countsBefore(question, units);
+  const counting = countsBefore(q, units);
   const [operation] = names as Name[];
   return {
     part,
@@ -82,8 +77,8 @@ export function readUnits(question: TaggedQuestion, context: Context): UnitReque
     isLatest: periods.every(({ value }) => value.form === 'latest'),
     uses: [measure, ...periods, ...operations, ...units, ...ruledOut, ...negations, ...counting],
     words: [
-      ...phrasesIn(question, ['convert', 'converted', 'expressed', 'full number']),
-      ...linksBefore(question, units, ['to', 'into', 'as']),
+      ...phrasesIn(q, ['convert', 'converted', 'expressed', 'full number']),
+      ...linksBefore(q, units, ['to', 'into', 'as']),
     ],
   };
 }
@@ -96,7 +91,7 @@ export function answerUnits(request: UnitRequest): Draft {
   const { months } = part;
   const [only, ...others] = months;
   const published = months.map((month) => point(part.view, month));
-  const found = published.filter((result) => result.value !== null);
+  const found = published.filter((it) => it.value !== null);
   const plain = headline(name, time);
   // "Per day" and "daily" name no unit of their own.
   const inUnit = unit.value.unit === undefined ? 'for an average day' : `in ${unit.surface}`;
@@ -109,7 +104,7 @@ export function answerUnits(request: UnitRequest): Draft {
       kind: 'not_covered',
       title: wanted.view
         ? `No figure for ${name}, ${time}`
-        : `${upperFirst(name)} cannot be given in ${unit.value.unit ?? unit.surface}`,
+        : `${capital(name)} cannot be given in ${unit.value.unit ?? unit.surface}`,
       reading,
       query: asked(ownOperation, published),
       blocks: [
@@ -132,7 +127,7 @@ export function answerUnits(request: UnitRequest): Draft {
       query: asked(ownOperation, published),
       blocks: [
         noSingleDays,
-        ...found.map((result) => textBlock('The average day', `${time}: ${resultText(result)}.`)),
+        ...found.map((it) => prose('The average day', `${time}: ${textOf(it)}.`)),
       ],
       results: published,
     };
@@ -145,7 +140,7 @@ export function answerUnits(request: UnitRequest): Draft {
   const other = main === volume ? view : volume;
   const table = (label: string): Block[] =>
     others.length && months.length <= 24
-      ? [viewsTable(label, isSame && !volume ? [main] : [...new Set([main, part.view])], months)]
+      ? [viewsTable(label, isSame && !volume ? [main] : unique([main, part.view]), months)]
       : [];
 
   // Several months of an amount are added up: "how many barrels in 2025".
@@ -169,7 +164,7 @@ export function answerUnits(request: UnitRequest): Draft {
       title:
         result.value === null
           ? `No result for ${name}, ${time}`
-          : `${subject}: ${resultText(result)}${rhythm}${placed ? ` (${placed})` : ''}`,
+          : `${subject}: ${textOf(result)}${rhythm}${placed ? ` (${placed})` : ''}`,
       reading: `${subject}, ${inUnit}.`,
       query: asked(work, [result]),
       blocks: [
@@ -182,13 +177,13 @@ export function answerUnits(request: UnitRequest): Draft {
                 work === 'mean' ? 'Average' : 'Total',
                 result.value === null
                   ? (result.refusal ?? '')
-                  : `${formatPeriods(result.used)}: ${resultText(result)}${rhythm}.`,
+                  : `${formatPeriods(result.used)}: ${textOf(result)}${rhythm}.`,
                 result,
               ),
             ]),
         ...(source.value === null || source.unit === result.unit
           ? []
-          : [calcOf('In the published unit', `This is ${resultText(source)}.`, source)]),
+          : [calcOf('In the published unit', `This is ${textOf(source)}.`, source)]),
         ...(isExtreme && unit.value.unit === undefined ? [noSingleDays] : []),
         ...table('By month'),
       ],
@@ -203,7 +198,7 @@ export function answerUnits(request: UnitRequest): Draft {
   const isRate = (text: string) => readUnit(text)?.per === 'day';
   return {
     kind: 'answer',
-    title: `${plain}: ${resultText(result)}${second ? `, ${isRate(second.unit) ? 'or' : 'which is'} ${resultText(second)}${isRate(second.unit) ? '' : ' in the whole month'}` : ''}`,
+    title: `${plain}: ${textOf(result)}${second ? `, ${isRate(second.unit) ? 'or' : 'which is'} ${textOf(second)}${isRate(second.unit) ? '' : ' in the whole month'}` : ''}`,
     reading,
     query: asked(ownOperation, results),
     blocks: [
@@ -213,14 +208,14 @@ export function answerUnits(request: UnitRequest): Draft {
             calcOf(
               isRate(second.unit) ? 'On an average day' : 'In the whole month',
               isRate(second.unit)
-                ? `Divided by the days of ${formatPeriods([month])}, this is ${resultText(second)}.`
-                : `Over the days of ${formatPeriods([month])}, this is ${resultText(second)}.`,
+                ? `Divided by the days of ${formatPeriods([month])}, this is ${textOf(second)}.`
+                : `Over the days of ${formatPeriods([month])}, this is ${textOf(second)}.`,
               second,
             ),
           ]
         : []),
       ...publishedBlocks(part.view, month, main.measure.unit),
-      { type: 'text', label: 'What it covers', text: measure.description },
+      covers(measure),
     ],
     results: [...results, ...published],
   };

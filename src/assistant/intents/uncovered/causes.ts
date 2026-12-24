@@ -1,11 +1,13 @@
 // "Why did gas production fall in July?" The site has no causes of its own. It says what happened,
 // which may be the opposite, and what the publisher gives as the reason, if it gives one.
+import { byId } from '../../../shared/by-id.ts';
 import {
   addMonths,
   daysInMonth,
   formatPeriod,
   formatPeriods,
   periodRange,
+  spanName,
 } from '../../../shared/periods.ts';
 import type {
   Calculation,
@@ -28,16 +30,19 @@ import {
   point,
   type Direction,
 } from '../../engine/index.ts';
-import { textBlock } from '../../respond/blocks.ts';
+import { prose } from '../../respond/blocks.ts';
 import {
   changeText,
   fromTo,
   measureInText,
-  resultText,
+  textOf,
   sentencesOf,
-  upperFirst,
+  capital,
 } from '../../respond/words.ts';
-import { spansOf } from '../../taggers/span.ts';
+import { spansOf, indexesOf, hasWord } from '../../taggers/span.ts';
+import { unique } from '../../../shared/unique.ts';
+
+type Pair = readonly [readonly string[], readonly string[]];
 
 /** A change that the question names, with every word of the question taken into account. */
 export interface ChangeAsked {
@@ -52,7 +57,7 @@ export interface ChangeAsked {
   /** Which way "low" or "high" leans. */
   level?: 'up' | 'down';
   /** "From 2024 to 2025": the averages are compared, and no single months. */
-  years?: readonly [string, string];
+  spans?: Pair;
   /** Set for a whole year, which can also be compared with the year before. */
   year?: string;
   /** The question names no month. */
@@ -79,37 +84,36 @@ const isAboutFigures =
 /** Whether a question that no topic was found in still asks why a figure changed. */
 export const asksForCause = ({ spans, tokens }: TaggedQuestion): boolean =>
   spans.some(isWhy) &&
-  !tokens.some(({ text: word }) => isAboutFigures.test(word)) &&
+  !hasWord(tokens, isAboutFigures) &&
   spans.some(({ type }) => type === 'measure') &&
   spans.some(isChange);
 
 /** Undefined when a part of the question was not understood, such as the name of a company. */
-export function readChange(question: TaggedQuestion, context: Context): ChangeAsked | undefined {
+export function readChange(q: TaggedQuestion, ctx: Context): ChangeAsked | undefined {
   const isAsked =
-    question.spans.some((span) => span.type === 'topic' && span.value.ids[0] === 'causes') ||
-    asksForCause(question);
-  const measures = spansOf(question, 'measure');
+    q.spans.some((span) => span.type === 'topic' && span.value.ids[0] === 'causes') ||
+    asksForCause(q);
+  const measures = spansOf(q, 'measure');
   const ids = new Set(measures.flatMap(({ value }) => value.ids));
   const [id = ''] = ids;
-  const view = context.measures.get(id);
-  if (!isAsked || ids.size !== 1 || !view?.latest || spansOf(question, 'polarity').length)
+  const view = ctx.measures.get(id);
+  if (!isAsked || ids.size !== 1 || !view?.latest || spansOf(q, 'polarity').length)
     return undefined;
 
-  const operations = spansOf(question, 'operation').filter(
+  const operations = spansOf(q, 'operation').filter(
     (span) =>
-      isChange(span) ||
-      span.tokens.every((index) => levels.has(question.tokens[index]?.text ?? '')),
+      isChange(span) || span.tokens.every((index) => levels.has(q.tokens[index]?.text ?? '')),
   );
-  const periods = spansOf(question, 'period');
+  const periods = spansOf(q, 'period');
   if (periods.length > 2 || periods.some(({ value }) => value.form === 'unread')) return undefined;
-  const topics = spansOf(question, 'topic').filter(({ value }) => value.ids[0] === 'causes');
-  const uses = [...measures, ...operations, ...periods, ...topics, ...question.spans.filter(isWhy)];
-  const words = question.tokens
-    .filter(({ text: word }) => causeWords.test(word) || levels.has(word))
-    .map(({ index }) => index);
-  if (account(question, { uses, words }).blocking.length) return undefined;
+  const topics = spansOf(q, 'topic').filter(({ value }) => value.ids[0] === 'causes');
+  const uses = [...measures, ...operations, ...periods, ...topics, ...q.spans.filter(isWhy)];
+  const words = indexesOf(
+    q.tokens.filter(({ text: word }) => causeWords.test(word) || levels.has(word)),
+  );
+  if (account(q, { uses, words }).blocking.length) return undefined;
 
-  const years = yearsOf(periods, question);
+  const spans = spansOfTime(periods, q);
   const ends = monthsOf(periods, operations, view);
   if (!ends) return undefined;
   const claim = operations.flatMap(({ value }) => value.direction ?? [])[0];
@@ -117,13 +121,11 @@ export function readChange(question: TaggedQuestion, context: Context): ChangeAs
     operations.some(({ value }) => value.name === 'compare' && value.direction) &&
     periods.length === 2;
   // In "lower in June than in May", June is what was low.
-  const [first, second] = periods.map(({ value }) => value);
-  const isTurned =
-    isComparison &&
-    first?.form === 'month' &&
-    second?.form === 'month' &&
-    first.month < second.month;
-  const level = question.tokens.flatMap(({ text: word }) => levels.get(word) ?? [])[0];
+  const [first = '', second = ''] = periods.map(({ value }) =>
+    value.form === 'month' ? value.month : value.form === 'span' ? value.from : '',
+  );
+  const isTurned = isComparison && first < second;
+  const level = q.tokens.flatMap(({ text: word }) => levels.get(word) ?? [])[0];
   const [only] = periods;
   const year = yearIn(only?.value);
   return {
@@ -133,7 +135,7 @@ export function readChange(question: TaggedQuestion, context: Context): ChangeAs
     ...(level ? { level } : {}),
     isComparison,
     ...(year ? { year } : {}),
-    ...(years ? { years } : {}),
+    ...(spans ? { spans } : {}),
     isOpen: !periods.length,
     uses,
     words,
@@ -143,22 +145,30 @@ export function readChange(question: TaggedQuestion, context: Context): ChangeAs
 const yearIn = (value: PeriodValue | undefined) =>
   value?.form === 'span' ? /^20\d\d$/.exec(value.label ?? '')?.[0] : undefined;
 
-/** Two years, in order: "from 2024 to 2025", "higher in 2025 than in 2024", "higher in 2025". */
-function yearsOf(
+/**
+ * Two years, halves or quarters, in order, each as its months: "from 2024 to 2025", "lower in Q3 than
+ * in Q2", "higher in 2025".
+ */
+function spansOfTime(
   [one, other]: readonly Span<'period'>[],
   { tokens }: TaggedQuestion,
-): [string, string] | undefined {
-  const only = other ? undefined : yearIn(one?.value);
-  if (only && tokens.some(({ text: word }) => /^(higher|lower|more|less)$/.test(word)))
-    return [String(Number(only) - 1), only];
+): Pair | undefined {
+  const year = other ? undefined : yearIn(one?.value);
+  if (year && hasWord(tokens, /^(higher|lower|more|less)$/))
+    return [monthsOfYear(Number(year) - 1), monthsOfYear(year)];
   const ends = other
     ? [one?.value, other.value]
     : one?.value.form === 'span'
       ? (one.value.ends ?? [])
       : [];
-  const [first, second] = ends.map(yearIn).toSorted();
-  return first && second && first !== second ? [first, second] : undefined;
+  const [first, second] = ends
+    .map((value) => (value?.form === 'span' ? periodRange(value.from, value.to) : []))
+    .toSorted((a, b) => ((a[0] ?? '') < (b[0] ?? '') ? -1 : 1));
+  const isPair = first && second && first.length > 1 && first.length === second.length;
+  return isPair && first[0] !== second[0] ? [first, second] : undefined;
 }
+
+const monthsOfYear = (year: number | string) => periodRange(`${year}-01`, `${year}-12`);
 
 /** The two months between which it changed. */
 function monthsOf(
@@ -166,6 +176,9 @@ function monthsOf(
   operations: readonly Span<'operation'>[],
   view: SeriesView,
 ): { from: string; to: string } | undefined {
+  const sizes = periods.map(({ value }) => monthsAskedFor(value, view).length);
+  // "Why is 2025 higher than last month"
+  if (new Set(sizes).size > 1) return undefined;
   const months = periods.flatMap(({ value }) => monthsAskedFor(value, view));
   const { latest = '' } = view;
   const [first, last] = [months.toSorted()[0], months.toSorted().at(-1)];
@@ -193,46 +206,58 @@ const denials = {
   down: { change: 'did not fall', comparison: 'was not lower' },
 };
 
-export function explainChange(asked: ChangeAsked, context: Context): Draft {
-  if (asked.years) return explainYears(asked, asked.years, context);
-  const { view, from, to, claimed, level, isComparison, isOpen } = asked;
+export function explainChange(asked: ChangeAsked, ctx: Context): Draft {
+  const { view, from, to, spans, claimed, level, isComparison, isOpen } = asked;
   const { measure } = view;
-  const change = compare(point(view, from), point(view, to));
-  const topic = context.data.topics.find(({ id }) => id === 'causes');
+  const names = spans?.map(spanName);
+  const [earlier, later] = (spans?.map((months) => mean(view, months)) ?? [
+    point(view, from),
+    point(view, to),
+  ]) as [Calculation, Calculation];
+  const change = compare(earlier, later);
+  const topic = byId(ctx.data.topics, 'causes');
   const query: ParsedQuery = {
     intent: 'none',
     operation: 'difference',
     measures: [measure.id],
-    periods: [from, to],
+    periods: spans?.flat() ?? [from, to],
     entities: [],
   };
-  const name = measureInText(measure);
-  const reading = `Why ${name} changed from ${fromTo(from, to)}${isOpen ? ', the latest published month' : ''}.`;
-  const refused = { kind: 'not_covered', reading, results: [change] } as const;
+  const name = `${names ? 'the average of ' : ''}${measureInText(measure)}`;
+  const time = names?.join(' to ') ?? fromTo(from, to);
+  const reading = `Why ${name} changed from ${time}${isOpen ? ', the latest published month' : ''}.`;
+  const refused = {
+    kind: 'not_covered',
+    reading,
+    results: [change],
+    query: { ...query, ...(topic ? { topic: topic.id } : {}) },
+  } as const;
   const { direction } = change;
   if (change.value === null || !direction)
     return {
       ...refused,
-      title: `No figure for ${name} in ${formatPeriods(change.missing)}`,
-      query: { ...query, ...(topic ? { topic: topic.id } : {}) },
+      title: `No ${names ? '' : 'figure for '}${name.replace('the ', '')} ${names ? `for ${earlier.value === null ? names[0] : names[1]}` : `in ${formatPeriods(change.missing)}`}`,
       blocks: [
-        textBlock(
+        prose(
           'Why',
           `Without it there is no change to explain. ${notesOnMissing(view, change.missing)}`.trim(),
         ),
       ],
     };
 
-  const isNext = addMonths(from, 1) === to;
-  const place = isNext ? `in ${formatPeriod(to)}` : `from ${fromTo(from, to)}`;
-  const said = `${upperFirst(name)} ${verbs[direction]} ${place}`;
+  const isNext = !names && addMonths(from, 1) === to;
+  const place = isNext ? `in ${formatPeriod(to)}` : `from ${time}`;
+  const said = `${capital(name)} ${verbs[direction]} ${place}`;
+  // "2026" is January to November as long as December is not published.
+  const [first, second] = [earlier, later].map(({ missing, used }, index) =>
+    names && !missing.length ? names[index] : formatPeriods(used),
+  );
   const happened = [
-    textBlock(
+    prose(
       'What happened',
-      `From ${resultText(point(view, from))} in ${formatPeriod(from)} to ${resultText(point(view, to))} in ${formatPeriod(to)}: ${changeText(change)}.${extremeNote(asked)}`,
+      `From ${names ? 'an average of ' : ''}${textOf(earlier)} in ${first} to ${textOf(later)} in ${second}: ${changeText(change)}.${names ? '' : extremeNote(asked)}`,
     ),
-    ...perDay(asked, direction),
-    ...yearly(asked),
+    ...(names ? [] : [...perDay(asked, direction), ...yearly(asked)]),
   ];
   const note = isNext ? view.points.get(to)?.note : undefined;
   const isWrong = claimed !== undefined && claimed !== direction;
@@ -244,74 +269,23 @@ export function explainChange(asked: ChangeAsked, context: Context): Draft {
       title: `${said}. ${why.replace(/\.$/, '')}`,
       reading,
       query: { ...query, intent: 'series' },
-      blocks: [textBlock('What the records say', note), ...happened],
+      blocks: [prose('What the records say', note), ...happened],
       results: [change],
     };
-  const denial = claimed && denials[claimed][isComparison ? 'comparison' : 'change'];
+  const denial = claimed && denials[claimed][isComparison && !names ? 'comparison' : 'change'];
   return {
     ...refused,
     title: isWrong
-      ? isComparison
-        ? `${upperFirst(name)} ${denial} in ${formatPeriod(to)} than in ${formatPeriod(from)}, but ${verbs[direction]}`
-        : `${upperFirst(name)} ${denial} ${place}, but ${verbs[direction]}`
+      ? isComparison && !names
+        ? `${capital(name)} ${denial} in ${formatPeriod(to)} than in ${formatPeriod(from)}, but ${verbs[direction]}`
+        : `${capital(name)} ${denial} ${place}, but ${verbs[direction]}`
       : level && level !== direction
         ? `This site has no reason for the level of ${name} in ${formatPeriod(to)}`
         : `${said}. ${note && /gives no reason|does not say why/.test(note) ? 'The source gives no reason' : 'This site has no reason for it'}`,
-    query: { ...query, ...(topic ? { topic: topic.id } : {}) },
-    blocks: [...happened, ...(topic ? [textBlock('Why', reasonFor(topic.reason, asked))] : [])],
+    blocks: [...happened, ...(topic ? [prose('Why', reasonFor(topic.reason, asked))] : [])],
     links: (topic?.nearest ?? []).filter(
       ({ to: link, label }) => isAbout(label, asked) && /^sources\//.test(link),
     ),
-  };
-}
-
-/** Why the average of a year differs from that of another. */
-function explainYears(
-  asked: ChangeAsked,
-  years: readonly [string, string],
-  context: Context,
-): Draft {
-  const { view, claimed } = asked;
-  const name = measureInText(view.measure);
-  const months = years.map((year) => periodRange(`${year}-01`, `${year}-12`));
-  const [earlier, later] = months.map((own) => mean(view, own)) as [Calculation, Calculation];
-  const change = compare(earlier, later);
-  const topic = context.data.topics.find(({ id }) => id === 'causes');
-  const { direction } = change;
-  const isWrong = claimed !== undefined && direction !== undefined && claimed !== direction;
-  const time = `from ${years.join(' to ')}`;
-  // "2026" is January to November as long as December is not published.
-  const [first, second] = [earlier, later].map(({ missing, used }, index) =>
-    missing.length ? formatPeriods(used) : years[index],
-  );
-  return {
-    kind: 'not_covered',
-    title: !direction
-      ? `No average of ${name} for ${earlier.value === null ? years[0] : years[1]}`
-      : isWrong
-        ? `The average of ${name} ${denials[claimed].change} ${time}, but ${verbs[direction]}`
-        : `The average of ${name} ${verbs[direction]} ${time}. This site has no reason for it`,
-    reading: `Why the average of ${name} changed ${time}.`,
-    query: {
-      intent: 'none',
-      operation: 'difference',
-      measures: [view.measure.id],
-      periods: months.flat(),
-      entities: [],
-      ...(topic ? { topic: topic.id } : {}),
-    },
-    blocks: [
-      ...(direction
-        ? [
-            textBlock(
-              'What happened',
-              `The average was ${resultText(earlier)} for ${first} and ${resultText(later)} for ${second}: ${changeText(change)}.`,
-            ),
-          ]
-        : []),
-      ...(topic ? [textBlock('Why', reasonFor(topic.reason, asked))] : []),
-    ],
-    results: [change],
   };
 }
 
@@ -335,7 +309,7 @@ const notesOnMissing = ({ measure }: SeriesView, missing: readonly string[]): st
   const notes = measure.months.flatMap(({ period, note }) =>
     note && missing.includes(period) ? note : [],
   );
-  return [...new Set(notes)].join(' ');
+  return unique(notes).join(' ');
 };
 
 /** Whether the month that is called low is the lowest of its year. */
@@ -361,9 +335,9 @@ function perDay({ view, from, to }: ChangeAsked, direction: Direction): DraftBlo
   const change = compare(daily(from), daily(to));
   const isSame = change.direction === direction;
   return [
-    textBlock(
+    prose(
       'Per day',
-      `${formatPeriod(from)} has ${a} days and ${formatPeriod(to)} has ${b}. Per day, the figure went from ${resultText(daily(from))} to ${resultText(daily(to))}: ${changeText(change)}.${isSame ? '' : ` So the number of days explains why the month as a whole ${verbs[direction]}.`}`,
+      `${formatPeriod(from)} has ${a} days and ${formatPeriod(to)} has ${b}. Per day, the figure went from ${textOf(daily(from))} to ${textOf(daily(to))}: ${changeText(change)}.${isSame ? '' : ` So the number of days explains why the month as a whole ${verbs[direction]}.`}`,
     ),
   ];
 }
@@ -376,9 +350,9 @@ function yearly({ view, year }: ChangeAsked): DraftBlock[] {
   ) as [Calculation, Calculation];
   if (earlier.missing.length || own.missing.length) return [];
   return [
-    textBlock(
+    prose(
       'The year before',
-      `The average for ${year} was ${resultText(own)}, against ${resultText(earlier)} for ${Number(year) - 1}: ${changeText(compare(earlier, own))}.`,
+      `The average for ${year} was ${textOf(own)}, against ${textOf(earlier)} for ${Number(year) - 1}: ${changeText(compare(earlier, own))}.`,
     ),
   ];
 }

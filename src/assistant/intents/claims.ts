@@ -5,7 +5,7 @@ import type { Context, SeriesView, Span, TaggedQuestion } from '../contract.ts';
 import { viewIn } from '../engine/index.ts';
 import { isActivity } from '../lexicon/roots.ts';
 import { figureWords, politeWords } from '../lexicon/words.ts';
-import { spansOf } from '../taggers/span.ts';
+import { spansOf, tokensOf } from '../taggers/span.ts';
 
 /** The measure, when the words name exactly one and it has figures. */
 export function settledView(
@@ -17,12 +17,12 @@ export function settledView(
 }
 
 /** Which spans of a question are ruled out: June in "2025 except June". */
-export function ruledOut(question: TaggedQuestion): {
+export function refuted(q: TaggedQuestion): {
   isAsked: (span: Span) => boolean;
   /** The words that rule out one of these spans. An intent has to use them. */
   negating: (spans: readonly Span[]) => Span[];
 } {
-  const polarity = spansOf(question, 'polarity');
+  const polarity = spansOf(q, 'polarity');
   const excluded = new Set(polarity.flatMap(({ value }) => value.negates));
   return {
     isAsked: ({ tokens }) => !tokens.some((token) => excluded.has(token)),
@@ -53,18 +53,18 @@ export const areListed = (
 
 /** "How many" right before something that is counted: "how many active rigs". */
 export const countWords = (
-  question: TaggedQuestion,
+  q: TaggedQuestion,
   uses: readonly Span[],
   { measure }: SeriesView,
 ): Span[] =>
   ['count', 'days'].includes(measure.quantity)
-    ? spansOf(question, 'question').filter(
+    ? spansOf(q, 'question').filter(
         (span) =>
           span.value.word === 'how-many' &&
           uses.some(
             (used) =>
               used.type === 'measure' &&
-              (used.start === span.end || question.tokens[span.end]?.text === 'drilling'),
+              (used.start === span.end || q.tokens[span.end]?.text === 'drilling'),
           ),
       )
     : [];
@@ -103,7 +103,7 @@ const isMonthWord = (text: string) => /^months?$/.test(text);
  * "how big", "the official figures", "in one month". `uses` are the spans that the intent understands.
  */
 export function monthWords({ tokens }: TaggedQuestion, uses: readonly Span[]): number[] {
-  const used = new Set(uses.flatMap((span) => span.tokens));
+  const used = new Set(tokensOf(uses));
   return tokens
     .filter(({ index, text }) => {
       const [before, next] = [tokens[index - 1], tokens[index + 1]];
@@ -127,7 +127,7 @@ export const openingVerb = ({ tokens }: TaggedQuestion): number[] =>
   auxiliary.test(tokens[0]?.text ?? '') ? [0] : [];
 
 /** "Did it rise", also after "please", a comma or another sentence. */
-export function isYesNo({ tokens }: TaggedQuestion): boolean {
+export function asksYesNo({ tokens }: TaggedQuestion): boolean {
   let isStart = true;
   return tokens.some(({ text, gap }) => {
     isStart ||= /[,.;:?!]/.test(gap);
@@ -171,3 +171,8 @@ export function wordBefore(
     spans.some((span) => span.tokens.includes(index));
   return tokens.slice(0, start).findLast((token) => !isSmall(token))?.text ?? '';
 }
+
+/** The same, with "can I", "does it" and "do we need" in front. */
+export const isYesNo = (q: TaggedQuestion): boolean =>
+  asksYesNo(q) ||
+  /^(can|could|may|must|should|do|does|did|will|need)$/.test(q.tokens[0]?.text ?? '');

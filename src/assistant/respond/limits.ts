@@ -3,7 +3,7 @@
 import { convert, perDay, unitInWords } from '../../shared/conversion.ts';
 import type { OperationValue, SeriesView } from '../contract.ts';
 import { mean, viewIn } from '../engine/index.ts';
-import { amountText, resultText } from './words.ts';
+import { amountText, textOf } from './words.ts';
 
 export interface Limit {
   /** The figures in the unit in which they are compared. */
@@ -26,7 +26,7 @@ export function limitFor(
     const result = mean(view, months);
     return result.value === null
       ? undefined
-      : { view, value: result.value, text: `their average of ${resultText(result)}` };
+      : { view, value: result.value, text: `their average of ${textOf(result)}` };
   }
   if (!limit) return undefined;
   const { value, unit } = limit;
@@ -44,8 +44,8 @@ export function limitFor(
   };
   if (!unit) {
     // The unit in which such a figure is possible at all: "1,500" is no 1,500 million barrels.
-    const values = [...view.points.values()].map((point) => point.value);
-    const from = [own, display?.unit ?? ''].find((name) => {
+    const values = [...view.points.values()].map((it) => it.value);
+    const from = [own, display?.unit ?? '', 'barrels/d'].find((name) => {
       const inOwn = convert(value, name, own) ?? 0;
       return inOwn >= Math.min(...values) / 3 && inOwn <= Math.max(...values) * 3;
     });

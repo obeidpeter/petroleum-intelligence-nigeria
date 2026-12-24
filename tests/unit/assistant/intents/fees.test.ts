@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { distinct, linesOf, perText } from '../../../../src/assistant/intents/fees/lines.ts';
+import { distinct, linesOf, perText } from '../../../../src/assistant/intents/fee-lines.ts';
+import { trace } from '../../../../src/assistant/pipeline.ts';
 import { realContext } from '../../../fixtures/assistant.ts';
 import {
   amountOf,
@@ -102,8 +103,27 @@ test('a size that decides one fee of many is not the answer to all of them', () 
 });
 
 test('the fee of a new outlet is not given for a renewal', () => {
-  const response = ask('How much is the renewal of a filling station licence to operate?');
-  assert.ok(!hasAmount(response, fee('second-13-3a-t1')));
+  const { kind, title } = ask('How much is the renewal of a filling station licence to operate?');
+  assert.equal(kind, 'not_covered');
+  assert.doesNotMatch(title, /₦/);
+});
+
+test('the fee of a new licence says that it is not that of a renewal', () => {
+  const establish = ask('How much is it to renew a licence to establish a filling station?');
+  assert.match(establish.title, /^Revalidation costs ₦[\d,]+\. New: Licence to establish/);
+  const construct = ask('What does the renewal of a filling station licence to construct cost?');
+  assert.equal(
+    construct.title,
+    `This site has no renewal fee for this licence. New: Licence to construct (LTC): ${amountOf(fee('second-13-2')).text}`,
+  );
+  for (const { blocks } of [establish, construct])
+    assert.ok(blocks.some(({ label }) => label === 'About a renewal'));
+  // The whole assistant does not say the renewal of another licence instead.
+  const whole = trace(
+    'How much is it to renew a licence to establish a filling station?',
+    realContext,
+  );
+  assert.equal(whole.response.title, establish.title);
 });
 
 test('a licence without a business is asked back, with questions that work', () => {

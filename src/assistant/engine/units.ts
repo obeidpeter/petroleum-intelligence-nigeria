@@ -17,7 +17,7 @@ import { viewOf } from './view.ts';
 /** Any number of days, to ask whether a conversion exists at all. */
 const someDays = 30;
 
-const isRate = (unit: string) => readUnit(unit)?.per === 'day';
+const isPerTime = (unit: string) => readUnit(unit)?.per === 'day';
 
 /** How many digits of the largest figure are published: 6 for 1,716.74. */
 const digitsIn = (largest: number, decimals: number): number =>
@@ -45,7 +45,7 @@ export function viewIn(view: SeriesView, unit: string): SeriesView | undefined {
   // Only another scale: 1,716.74 thousand is 1.71674 million, and no digit is new.
   const factor = Math.log10(convert(1, measure.unit, unit, someDays) as number);
   const isScale =
-    Number.isInteger(Number(factor.toFixed(9))) && isRate(measure.unit) === isRate(unit);
+    Number.isInteger(Number(factor.toFixed(9))) && isPerTime(measure.unit) === isPerTime(unit);
   const digits = isScale ? published : Math.max(4, published + 1);
   const inUnit = (value: number, month: string) =>
     Number(
@@ -70,7 +70,7 @@ export function viewIn(view: SeriesView, unit: string): SeriesView | undefined {
 }
 
 const quantityIn = (quantity: Quantity, unit: string): Quantity =>
-  quantity !== 'rate' && quantity !== 'volume' ? quantity : isRate(unit) ? 'rate' : 'volume';
+  quantity !== 'rate' && quantity !== 'volume' ? quantity : isPerTime(unit) ? 'rate' : 'volume';
 
 /** "In barrels" asks for a volume. "In barrels a day" and "in naira" do not. */
 export function isVolume({ unit = '' }: UnitValue = {}): boolean {

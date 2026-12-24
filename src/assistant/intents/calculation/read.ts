@@ -11,8 +11,17 @@ import type {
 } from '../../contract.ts';
 import { groupsBy, inAskedUnit, isVolume, monthsAskedFor } from '../../engine/index.ts';
 import { orderOf } from '../../respond/questions.ts';
-import { spansOf } from '../../taggers/span.ts';
-import { areListed, countWords, monthWords, ruledOut, settledView, unitWords } from '../claims.ts';
+import { spansOf, tokensOf, hasWord } from '../../taggers/span.ts';
+import { unique } from '../../../shared/unique.ts';
+import {
+  areListed,
+  asksYesNo,
+  countWords,
+  monthWords,
+  refuted,
+  settledView,
+  unitWords,
+} from '../claims.ts';
 
 /** One time in the question. */
 export interface Time {
@@ -42,27 +51,30 @@ export interface Request {
   isMonthly: boolean;
   /** "The highest average" or "which of 2024 and 2025", and not "the highest and the average". */
   isJoint: boolean;
-  /** "The average annual total": one figure, and not one for each year. */
-  isAcross: boolean;
+  /** "The average a quarter", "the average annual total": one figure, and not one for each. */
+  across: 'month' | 'quarter' | 'year' | undefined;
   /** "The highest month of each year", and not "the highest year". */
   isMonthOf: boolean;
   /** "Was June the highest month?" */
   focus?: string;
   /** "The highest daily production", which could mean single days. */
   isDaily: boolean;
+  /** "Was it above 1,500 every month?", "did it ever reach 2,000?", and "was it above 1,500?" */
+  wants: 'every' | 'any' | 'either' | undefined;
   uses: Span[];
   words: number[];
 }
 
-const offered = /^(max|min|rank|mean|sum|range|threshold)$/;
+const isPerDay = /(\/d| a day)$/;
+const offers = /^(max|min|rank|mean|sum|range|threshold)$/;
 /** Words that ask for every month in order. "Which months were the highest" asks for a few. */
 const inOrder = /^(rank|sort|order|arrang|first$|from$)/;
 
-export function read(question: TaggedQuestion, context: Context): Request | undefined {
-  const { tokens } = question;
+export function read(q: TaggedQuestion, ctx: Context): Request | undefined {
+  const { tokens } = q;
   const word = (index: number) => tokens[index]?.text ?? '';
-  const { isAsked, negating } = ruledOut(question);
-  const allOf = <Type extends SpanType>(type: Type) => spansOf(question, type);
+  const { isAsked, negating } = refuted(q);
+  const allOf = <Type extends SpanType>(type: Type) => spansOf(q, type);
 
   const measures = allOf('measure');
   const [measure] = measures;
@@ -83,7 +95,7 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
     ![...measures, ...operations].every(isAsked) ||
     measures.some(({ value }) => value.ids.join() !== measure?.value.ids.join()) ||
     periods.some(({ value }) => value.form === 'unread') ||
-    others.some(({ value }) => !offered.test(value.name)) ||
+    others.some(({ value }) => !offers.test(value.name)) ||
     moreUnits.length
   )
     return undefined;
@@ -127,14 +139,14 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
     if (value.name !== 'rank' || value.count || value.place) return value;
     // "The best and the worst months" are two, and not the best one and a whole ranking.
     if (others.length > 1) return { name: value.order === 'lowest' ? 'min' : 'max' };
-    const isAll = isMonthly || tokens.some(({ text }) => inOrder.test(text));
+    const isAll = isMonthly || hasWord(tokens, inOrder);
     return isAll ? value : { ...value, count: 3 };
   });
 
   // ---------- For which figures
 
   const isSpan = asked.some(({ value }) => !/^(month|latest|before-latest)$/.test(value.form));
-  const own = settledView(measure, context);
+  const own = settledView(measure, ctx);
   const { quantity = '' } = own?.measure ?? {};
   const isAmount = /^(rate|volume)$/.test(quantity);
   // "How much oil in 2025" asks for the volume, and "how much a day" does not.
@@ -180,10 +192,28 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
         (summary?.value.name === 'sum' && summary.end === measure?.start))) ||
     // One month or none, and nothing to work out.
     (!isSpan && asked.length < 2 && !lists.length && !tasks.length) ||
-    (!month && !areListed(question, asked)) ||
+    (!month && !areListed(q, asked)) ||
     (left.length && !asked.length && !tasks.length)
   )
     return undefined;
+  // "Gas flared per quarter, on average" is what a quarter had, and "the average by quarter" is one
+  // figure for each. For a daily rate, "in barrels" or "total" says that the volume is meant.
+  const rhythm = operations.find(({ value: { name, by } }) => name === 'list' && by);
+  const isAmountOf =
+    quantity === 'volume' ||
+    (quantity === 'rate' &&
+      (unit ? isVolume(unit.value) && unit.value.per === undefined : isSum) &&
+      !isPerDay.test(unit?.value.unit ?? ''));
+  const mean = named(/^mean$/);
+  // "Average ... per month" is one calculation already.
+  const every = rhythm?.value.by ?? (speaksOfMonths(mean) ? 'month' : undefined);
+  const isEachOne =
+    rhythm &&
+    rhythm.start !== summary?.end &&
+    !/^(per|a|quarterly|yearly|annual|annually|monthly)\b/i.test(rhythm.surface);
+  const isAcross =
+    mean && !extreme && !limit && isAmountOf && !isEachOne && (every !== 'month' || isSum);
+  const across = isAcross ? every : undefined;
   // The average of one month is that of its days.
   const isDay = isOne && summary?.value.name === 'mean' && quantity === 'volume' && !unit;
   const settled =
@@ -191,7 +221,7 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
     inAskedUnit(
       own,
       isDay ? { per: 'day' } : unit?.value,
-      isSum,
+      isSum || !!across,
       isMonthly || speaksOfMonths(summary),
     );
   if (own ? !settled : unit?.value.unsupported) return undefined;
@@ -206,7 +236,7 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
     months: view ? monthsAskedFor(value, view).filter((month) => !gone.includes(month)) : [],
   }));
   const all = times.flatMap((time) => time.months);
-  const months = [...new Set(all)].sort();
+  const months = unique(all).sort();
   // Two times that share months, such as "Q1" and "2026": one of them was meant otherwise.
   if (view && (all.length > months.length || (month && values.length && !months.includes(month))))
     return undefined;
@@ -235,8 +265,8 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
     ...negating(left),
     ...questions.filter(({ value }) => isClaimed[value.word]),
   ];
-  if (view) uses.push(...countWords(question, uses, view));
-  const used = new Set(uses.flatMap((span) => span.tokens));
+  if (view) uses.push(...countWords(q, uses, view));
+  const used = new Set(tokensOf(uses));
   const words = tokens.flatMap(({ index, text }) =>
     // "Rank the months by production", "months with more than 40 rigs".
     (/^(by|with)$/.test(text) && sought && used.has(index + 1)) ||
@@ -244,8 +274,8 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
       ? [index]
       : [],
   );
-  words.push(...monthWords(question, uses));
-  if (view && measure) words.push(...unitWords(question, measure, view));
+  words.push(...monthWords(q, uses));
+  if (view && measure) words.push(...unitWords(q, measure, view));
 
   return {
     ...(measure ? { measure } : {}),
@@ -259,11 +289,15 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
     isMonthly,
     isJoint,
     isMonthOf,
-    isAcross:
-      quantity === 'volume' &&
-      summary?.value.name === 'mean' &&
-      operations.some(({ start, value }) => value.by === by && start === summary.end),
+    across,
     ...(month ? { focus: month } : {}),
+    wants: !asksYesNo(q)
+      ? undefined
+      : hasWord(tokens, /^(every|each|all|always|stay|stayed|remain|remained)$/)
+        ? 'every'
+        : hasWord(tokens, /^(ever|once|any|hit|reach|reached|cross|crossed|pass|passed|touch)$/)
+          ? 'any'
+          : 'either',
     isDaily: !!extreme && quantity === 'rate' && tokens.some(({ text }) => text === 'daily'),
     uses,
     words,

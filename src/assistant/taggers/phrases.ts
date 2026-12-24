@@ -2,6 +2,7 @@
 //   'thank you very? much?'   a word with "?" may be missing
 //   'go|goes up'              one of these words
 import type { Question } from '../contract.ts';
+import { unique } from '../../shared/unique.ts';
 
 export interface Phrase<Meaning> {
   /** The index after the last word. */
@@ -12,7 +13,7 @@ export interface Phrase<Meaning> {
 export interface PhraseList<Meaning> {
   /** The longest phrase that starts at a word. `fits` may refuse one, and a shorter one is tried. */
   find(
-    question: Question,
+    q: Question,
     at: number,
     fits?: (phrase: Phrase<Meaning>) => boolean,
   ): Phrase<Meaning> | undefined;
@@ -35,7 +36,7 @@ export function phraseList<Meaning>(
   for (const list of byFirst.values()) list.sort((a, b) => b.words.length - a.words.length);
 
   return {
-    words: [...new Set(lines.flatMap(([text]) => text.match(/[^\s|?]+/g) ?? []))],
+    words: unique(lines.flatMap(([text]) => text.match(/[^\s|?]+/g) ?? [])),
     find({ tokens }, at, fits = () => true) {
       const fitting = byFirst.get(tokens[at]?.text ?? '') ?? [];
       for (const { words, meaning } of fitting) {
@@ -54,11 +55,11 @@ export function phraseList<Meaning>(
 /** Every phrase of a list in a question, from its start to its end. They do not overlap. */
 export function allPhrases<Meaning>(
   list: PhraseList<Meaning>,
-  question: Question,
+  q: Question,
 ): (Phrase<Meaning> & { start: number })[] {
   const found = [];
-  for (let at = 0; at < question.tokens.length;) {
-    const phrase = list.find(question, at);
+  for (let at = 0; at < q.tokens.length;) {
+    const phrase = list.find(q, at);
     if (phrase) found.push({ ...phrase, start: at });
     at = phrase?.end ?? at + 1;
   }

@@ -289,6 +289,20 @@ export const phrases = {
     oil in [FY2025] = 2025
     oil in [FY 2025] = 2025
     oil [throughout 2025] = 2025
+    oil [all through 2025] = 2025
+    oil [right through 2025] = 2025
+    oil [through the whole of 2025] = 2025
+    oil [through Q3 2025] = 2025-07..2025-09
+    oil [2024 through 2025] = 2024-01..2025-12
+    oil [through June 2026] = first..2026-06
+    oil in [2025], the [+second half of the year] = 2025-07..2025-12
+    oil in [2025] for the [+first three months of that year] = 2025-01..2025-03
+    oil in [2024] and imports in the [first half of the same year] = 2024, 2024-01..2024-06
+    oil in the [first quarter of the year] = 2026-01..2026-03
+    oil in the [second quarter of that year] = unread
+    oil in the [12 months to June 2026] = 2025-07..2026-06
+    oil in the [year ended March 2026] = 2025-04..2026-03
+    oil for the [six months ending December] = 2025-07..2025-12
     oil [during 2025] = 2025
     oil in '[25] = 2025
     oil [this year] = 2026
@@ -369,11 +383,10 @@ export const phrases = {
     oil in [recent months] = unread
     oil in the [last half] year = unread
     oil in the [next three months] = 2027-01..2027-03
-    oil in the [three months to August 2026] = unread
-    oil in the [last three months to August 2026] = unread
-    oil in the [12 months to June 2026] = unread
-    oil in the [three months ending August 2026] = unread
-    oil in the [year ended December 2025] = unread
+    oil in the [three months to August 2026] = 2026-06..2026-08
+    oil in the [last three months to August 2026] = 2026-06..2026-08
+    oil in the [three months ending August 2026] = 2026-06..2026-08
+    oil in the [year ended December 2025] = 2025
     oil in the [quarter ended June 2026] = unread
   `,
 
@@ -770,7 +783,6 @@ export const leftToTheCount = `
   crude oil production late last night
   crude oil production in 1998
   crude oil production in the 1990s
-  crude oil production in the eighth month of 2026
   crude oil production on the fifth of June
   crude oil production following June
   crude oil production 7 June

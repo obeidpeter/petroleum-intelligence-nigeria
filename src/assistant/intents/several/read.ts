@@ -2,9 +2,10 @@
 import type { Context, OperationValue, Span, TaggedQuestion, UnitValue } from '../../contract.ts';
 import { isPartOf, wholeOf } from '../../engine/index.ts';
 import { namesQuantity } from '../../lexicon/roots.ts';
-import { spansOf, surfaceOf } from '../../taggers/span.ts';
+import { hasWord, spansOf, surfaceOf, wordsOf } from '../../taggers/span.ts';
+import { unique } from '../../../shared/unique.ts';
 import { askedIn, countsBefore, linksBefore, phrasesIn, takenAway } from '../asked.ts';
-import { isYesNo } from '../claims.ts';
+import { asksYesNo } from '../claims.ts';
 import { isAlike, partOf, type Part } from '../figures.ts';
 import { inWantedUnit } from '../wanted.ts';
 
@@ -34,6 +35,10 @@ export interface Request {
   limited: string | undefined;
   /** Shares of one part in another, which a comparison of the two shows anyway. */
   shares: string[];
+  /** "Imports minus supply". "Without" says that one is in the other. */
+  isPlainMinus: boolean;
+  /** "Did imports exceed supply every month?" */
+  isEvery: boolean;
   uses: Span[];
   words: number[];
 }
@@ -64,49 +69,66 @@ const sidePhrases = [
 ];
 const addingPhrases = ['plus', 'together', 'altogether', 'put together', 'added to', 'combined'];
 
-export function read(question: TaggedQuestion, context: Context): Request | undefined {
-  const asked = askedIn(question);
+export function read(q: TaggedQuestion, ctx: Context): Request | undefined {
+  const asked = askedIn(q);
   if (!asked) return undefined;
   const { measures, periods, operations, units, negations, ruledOut } = asked;
   if (operations.some(({ value }) => notHere.has(value.name))) return undefined;
 
-  // "What is the difference between crude oil and condensate" is about the words. With "production"
-  // or a month it is about the figures.
+  // "What is the difference between crude oil and condensate" and "what is crude oil and what is
+  // condensate" are about the words. With "production" or a month they are about the figures.
   const isAboutWords =
     !periods.length &&
     !units.length &&
-    /\bwhat (is|are) (the )?(main |key )?differences? between\b/.test(
-      question.tokens.map(({ text }) => text).join(' '),
+    /\bwhat (is|are) (the )?(main |key )?differences? between\b|^what (is|are) .* and what (is|are) /.test(
+      wordsOf(q),
     ) &&
-    !question.tokens.some(({ text }) => namesQuantity(text));
+    !q.tokens.some(({ text }) => namesQuantity(text) && text !== 'flaring');
   if (isAboutWords) return undefined;
 
-  const minus = takenAway(asked, context);
+  const minus = takenAway(asked, ctx);
   const isUnclear = minus?.some(({ value }) => value.ids.length > 1);
   if (!minus || isUnclear || minus.length > 1 || (minus.length && measures.length !== 1))
     return undefined;
 
   const named = [...measures, ...minus].sort((a, b) => a.start - b.start);
-  const times = pair(named, periods);
-  const parts = times && partsOf(named, times, context);
-  if (!parts?.length || (parts.length < 2 && !ruledOut.length)) return undefined;
-  const wanted = inUnits(parts, named, units, countsBefore(question, units).length > 0);
+  // "When was flaring highest, and what were exports" asks for the highest of only one.
+  const at = q.tokens.findIndex(
+    ({ index, text }) => /^(what|how)$/.test(text) && q.tokens[index - 1]?.text === 'and',
+  );
+  const isBehind = ({ start }: Span) => start > at;
+  if (at > 0 && operations[0] && !operations.some(isBehind) && !named.every(isBehind))
+    if (named.some(isBehind)) return undefined;
+  const isInTurn =
+    named.length === periods.length && named.length > 1 && hasWord(q.tokens, /^respectively$/);
+  const times = isInTurn
+    ? new Map(named.map((span, at) => [span, [periods[at] as Span<'period'>]] as const))
+    : pairUp(named, periods, q.tokens);
+  const parts = times && partsOf(named, times, ctx);
+  // "Gas minus gas" has one figure, and nothing to take away from it.
+  const isOne = parts?.length === 1 && (minus.length > 0 || !ruledOut.length);
+  if (!parts?.length || isOne) return undefined;
+  const wanted = inUnits(parts, named, units, countsBefore(q, units).length > 0);
   if (!wanted) return undefined;
 
-  const beside = phrasesIn(question, sidePhrases);
+  const beside = phrasesIn(q, sidePhrases);
   // The "combined" of "combined oil" is a part of the name.
-  const adding = phrasesIn(question, addingPhrases).filter(
+  const adding = phrasesIn(q, addingPhrases).filter(
     (at) => !named.some((span) => span.tokens.includes(at)),
   );
   // "Did petrol imports exceed domestic petrol?" and "petrol imports against diesel imports"
-  const above = linksBefore(question, named, ['exceed', 'exceeds', 'exceeded']);
-  const facing = linksBefore(question, named, ['against']);
+  const above = linksBefore(q, named, ['exceed', 'exceeds', 'exceeded']);
+  const facing = linksBefore(q, named, ['against']);
   const task = minus.length
     ? 'minus'
     : above.length || (facing.length && !operations.length)
       ? 'against'
-      : taskOf(question, wanted, operations, adding, context);
-  if (!task) return undefined;
+      : taskOf(q, wanted, operations, adding, ctx);
+  // Several figures, of which one is ruled out: "how much higher was crude than not gas"
+  if (!task || (/^(against|sum|minus)$/.test(task) && parts.length < 2)) return undefined;
+  // "Crude in June minus condensate in May" is no part of anything.
+  const whenEach = new Set(parts.map((part) => part.periods.map(({ start }) => start).join()));
+  if (task === 'minus' && whenEach.size > 1) return undefined;
   if (task === 'each') divide(wanted, named, operations);
   // "Gas against domestic sales, plus domestic sales as a share of gas": the reply to the first two
   // has their share.
@@ -117,16 +139,22 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
       ? [id]
       : [],
   );
+  // "Plus the share for 2025" is asked for a time of its own.
+  const isOwnTime = ({ id, periods: own }: Part) =>
+    shares.includes(id) && own.some((span) => !parts[0]?.periods.includes(span));
+  if (parts.some(isOwnTime)) return undefined;
   return {
     task,
-    limited: task === 'side' ? limitedIn(question, wanted, named, context) : undefined,
+    limited: task === 'side' ? limitedIn(q, wanted, named, ctx) : undefined,
     parts: wanted.filter(({ id }) => !shares.includes(id)),
     shares,
     operations: [
       ...operations.map((span) => span.value),
       ...above.map(() => ({ name: 'compare', direction: 'up' }) as const),
     ],
-    isYesNo: isYesNo(question),
+    isYesNo: asksYesNo(q),
+    isEvery: operations.some(({ surface }) => /^(every|each) month$/i.test(surface)),
+    isPlainMinus: negations.some(({ surface }) => /^(minus|less)\b/i.test(surface)),
     uses: [
       ...named,
       ...periods,
@@ -134,9 +162,9 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
       ...units,
       ...negations,
       ...ruledOut,
-      ...countsBefore(question, [...named, ...units]),
+      ...countsBefore(q, [...named, ...units]),
       // "Which month is each for"
-      ...spansOf(question, 'question').filter(
+      ...spansOf(q, 'question').filter(
         ({ start, value }) =>
           beside.includes(start) || (value.word === 'when' && extremesOnly(operations)),
       ),
@@ -146,14 +174,14 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
       ...(task === 'sum' ? adding : []),
       ...(task === 'against'
         ? [
-            ...phrasesIn(question, ['which one']),
+            ...phrasesIn(q, ['which one']),
             ...above,
             ...facing,
-            ...linksBefore(question, named, ['to']),
+            ...linksBefore(q, named, ['to']),
             ...(shares.length ? adding : []),
           ]
         : []),
-      ...linksBefore(question, units, ['to', 'into', 'as']),
+      ...linksBefore(q, units, ['to', 'into', 'as']),
     ],
   };
 }
@@ -162,9 +190,10 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
  * The time of each measure. One time is meant for all measures, and one measure can have several
  * times. "Crude in May and gas in July" has one time for each. Anything else is not understood.
  */
-function pair(
+function pairUp(
   measures: readonly Span<'measure'>[],
   periods: readonly Span<'period'>[],
+  tokens: TaggedQuestion['tokens'],
 ): Map<Span<'measure'>, readonly Span<'period'>[]> | undefined {
   // "Crude, gas, May, July" is two runs, and "crude in May and gas in July" is four.
   const runs: (Span<'measure'> | Span<'period'>)[][] = [];
@@ -173,9 +202,35 @@ function pair(
     if (run?.[0]?.type === span.type) run.push(span);
     else runs.push([span]);
   }
+  /** "Latest gas": the time belongs to the name behind it, unless a comma parts them. */
+  const isBefore = (time: Span | undefined, name: Span | undefined) =>
+    !!time && time.end === name?.start && !tokens[name.start]?.gap.includes(',');
+  const isJoined = (span: Span | undefined) =>
+    /^(and|or|with|to|against|versus|than)$/.test(tokens[(span?.start ?? 0) - 1]?.text ?? '');
+  // "Crude in June and latest gas", "latest crude and gas in June"
+  const [[one] = [], [two, three, four] = [], [five] = []] = runs;
+  if (runs.length === 3 && runs.flat().length === 4 && two && three && !four && one && five)
+    if (isBefore(three, five) || (isBefore(one, two) && !isJoined(five)))
+      return new Map(
+        one.type === 'measure'
+          ? [
+              [one, [two as Span<'period'>]],
+              [five as Span<'measure'>, [three as Span<'period'>]],
+            ]
+          : [
+              [two as Span<'measure'>, [one]],
+              [three as Span<'measure'>, [five as Span<'period'>]],
+            ],
+      );
   const isEach = runs.length > 3;
   if (isEach && runs.length % 2) return undefined;
   const step = runs[0]?.[0]?.type === 'measure' ? 1 : -1;
+  // "Oil and latest gas, June 2026" does not say what June is for.
+  const isUnclear = runs.some(
+    (run, at) =>
+      run[0]?.type === 'period' && isJoined(run[0]) && isBefore(run.at(-1), runs[at + 1]?.[0]),
+  );
+  if (isEach && step === 1 && isUnclear) return undefined;
   return new Map(
     runs.flatMap((run, at) =>
       run.flatMap((span) =>
@@ -199,7 +254,7 @@ function partsOf(
       const view = measures.get(id);
       if (!view) continue;
       const own = parts.get(id);
-      const periods = [...new Set([...(own?.periods ?? []), ...(times.get(span) ?? [])])];
+      const periods = unique([...(own?.periods ?? []), ...(times.get(span) ?? [])]);
       parts.set(id, { ...partOf(view, periods), operations: [] });
     }
   return [...parts.values()];
@@ -236,12 +291,12 @@ const extremesOnly = (operations: readonly Span<'operation'>[]) =>
 
 /** Two names for one figure: "domestic gas flared", "how much of the associated gas was exported". */
 function limitedIn(
-  question: TaggedQuestion,
+  q: TaggedQuestion,
   parts: readonly Part[],
   [first, second = first, ...others]: readonly Span<'measure'>[],
-  context: Context,
+  ctx: Context,
 ): string | undefined {
-  const { tokens, original } = question;
+  const { tokens, original } = q;
   const [{ id: a } = { id: '' }, { id: b } = { id: '' }] = parts;
   const between = tokens.slice(first?.end, second?.start).map(({ text }) => text);
   const isOne =
@@ -251,9 +306,9 @@ function limitedIn(
   return isOne &&
     parts.length === 2 &&
     !others.length &&
-    !isPartOf(a, b, context) &&
-    !isPartOf(b, a, context)
-    ? surfaceOf(question, tokens.slice(first?.start, second?.end))
+    !isPartOf(a, b, ctx) &&
+    !isPartOf(b, a, ctx)
+    ? surfaceOf(q, tokens.slice(first?.start, second?.end))
     : undefined;
 }
 
@@ -268,7 +323,7 @@ function taskOf(
   parts: readonly Part[],
   operations: readonly Span<'operation'>[],
   adding: readonly number[],
-  context: Context,
+  ctx: Context,
 ): Task | undefined {
   const names = operations.map((span) => span.value.name).filter((name) => name !== 'list');
   const has = (...wanted: typeof names) => wanted.some((name) => names.includes(name));
@@ -279,7 +334,7 @@ function taskOf(
   if (sums.length === 1 && names.length === 1) {
     // "Total petrol imports and domestic petrol" is a total of both, if there is one.
     const isOneMonth = parts.every((part) => part.months.length === 1);
-    return wholeOf(ids, context) || (isOneMonth && isAlike(parts)) ? 'sum' : 'each';
+    return wholeOf(ids, ctx) || (isOneMonth && isAlike(parts)) ? 'sum' : 'each';
   }
   const isAcross =
     operations.every((span) => !/month/i.test(span.surface)) &&

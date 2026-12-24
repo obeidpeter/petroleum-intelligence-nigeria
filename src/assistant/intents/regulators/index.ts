@@ -3,52 +3,53 @@
 // over from which, and what a body does not do.
 import type { Context, Draft, IntentModule, TaggedQuestion } from '../../contract.ts';
 import { allPhrases } from '../../taggers/phrases.ts';
-import { range, spansOf } from '../../taggers/span.ts';
+import { range, spansOf, tokensOf } from '../../taggers/span.ts';
+import { unique } from '../../../shared/unique.ts';
 import { firstUnderstood, saidIn, smallWords } from '../subject-words.ts';
-import { confidence } from '../confidence.ts';
+import { certain } from '../confidence.ts';
 import { activities } from './duties.ts';
 import { draftOf, repliesTo, type Asked } from './frames.ts';
 import { roles } from './roles.ts';
 
-function find(question: TaggedQuestion, context: Context) {
-  const named = spansOf(question, 'entity').flatMap(({ value: { kind, ids }, tokens }) => {
-    const body = kind === 'body' ? context.lexicon.bodies.get(ids[0] ?? '') : undefined;
+function lookUpIn(q: TaggedQuestion, ctx: Context) {
+  const named = spansOf(q, 'entity').flatMap(({ value: { kind, ids }, tokens }) => {
+    const body = kind === 'body' ? ctx.lexicon.bodies.get(ids[0] ?? '') : undefined;
     return body && roles[body.id] ? [{ body, tokens }] : [];
   });
   const names = new Map(
     named.flatMap(({ body, tokens }) =>
       // The old name of a body that has a new one.
-      tokens.map(
-        (token) => [token, question.tokens[token]?.text === 'firs' ? 'firs' : body.id] as const,
-      ),
+      tokens.map((token) => [token, q.tokens[token]?.text === 'firs' ? 'firs' : body.id] as const),
     ),
   );
-  const found = allPhrases(activities, question).filter(
+  const found = allPhrases(activities, q).filter(
     ({ start, end }) => !range(start, end).some((at) => names.has(at)),
   );
-  const homes = spansOf(question, 'place').filter(({ value }) => value.kind !== 'country');
-  const denials = spansOf(question, 'polarity');
-  const said = saidIn(question, names);
+  const homes = spansOf(q, 'place').filter(({ value }) => value.kind !== 'country');
+  const denials = spansOf(q, 'polarity');
+  const said = saidIn(q, names);
   const asked: Asked = {
-    context,
+    ctx,
     said,
-    bodies: [...new Set(named.map(({ body }) => body))],
-    duties: [...new Set(found.map(({ meaning }) => meaning))],
+    bodies: unique(named.map(({ body }) => body)),
+    duties: unique(found.map(({ meaning }) => meaning)),
     homes: homes.map(({ surface }) => surface),
     isDenied: denials.length > 0 || /\bnot?\b/.test(said.text),
   };
   const tokens = [
     ...names.keys(),
     ...found.flatMap(({ start, end }) => range(start, end)),
-    ...[...homes, ...denials].flatMap((span) => span.tokens),
+    ...tokensOf([...homes, ...denials]),
   ];
+  // "How do I apply for a job in the Commission" is no question about its duties.
+  if (spansOf(q, 'topic').some(({ value }) => value.ids.includes('jobs'))) return undefined;
   // "Who handles the tax on petrol" is not two questions.
   if (asked.duties.length > 1 && !/\b(and|or)\b/.test(said.text)) return undefined;
-  return firstUnderstood(question, repliesTo(asked), ({ score = confidence.certain, knows }) => ({
+  return firstUnderstood(q, repliesTo(asked), ({ score = certain, knows }) => ({
     score,
     reason: 'which body does what',
     uses: [],
-    words: [...new Set([...tokens, ...said.places(smallWords, ...knows)])],
+    words: unique([...tokens, ...said.places(smallWords, ...knows)]),
   }));
 }
 
@@ -56,10 +57,10 @@ const regulators: IntentModule = {
   priority: 48,
   words: activities.words.filter((word) => word.length > 4),
 
-  score: (question, context) => find(question, context)?.score ?? null,
-  run(question, context): Draft | null {
-    const { candidate } = find(question, context) ?? {};
-    return candidate ? draftOf(candidate, context) : null;
+  score: (q, ctx) => lookUpIn(q, ctx)?.score ?? null,
+  run(q, ctx): Draft | null {
+    const { candidate } = lookUpIn(q, ctx) ?? {};
+    return candidate ? draftOf(candidate, ctx) : null;
   },
 };
 export default regulators;

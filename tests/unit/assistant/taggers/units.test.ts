@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { convert, readUnit, whyNotConverted } from '../../../../src/shared/conversion.ts';
 import { readAndTag } from '../../../../src/assistant/pipeline.ts';
+import { tokenise } from '../../../../src/assistant/normalise/tokenise.ts';
+import { quantitiesIn } from '../../../../src/assistant/intents/business.ts';
 import { amountsIn } from '../../../../src/assistant/taggers/units/read.ts';
 import { largeContext, realContext, tagged } from '../../../fixtures/assistant.ts';
 
@@ -182,6 +184,25 @@ test('the amounts of a question, with the decimals that were written', () => {
   // The year belongs to the period, so the caller leaves it out.
   assert.deepEqual(read('Were 40 rigs active in 2026?', [5]), [[40, undefined, 0, 1]]);
   assert.deepEqual(read('What was oil production in June?'), []);
+});
+
+test('the N before a sum is naira, and a unit may stand at its number', () => {
+  for (const [text, expected] of [
+    ['share capital of N2.5m', '2500000 naira'],
+    ['I have N750k to spend', '750000 naira'],
+    ['is the fee N1,200,000?', '1200000 naira'],
+    ['sold for n30m', '30000000 naira'],
+    ['a plant of 45mt', '45 tonnes'],
+    ['a tank of 33000ltr', '33000 litres'],
+    ['a tank of 33000 l', '33000 litres'],
+    ['a plant of 60MW', '60 megawatts'],
+  ] as const) {
+    const [first] = quantitiesIn(readAndTag(text, realContext));
+    assert.equal(`${first?.value} ${first?.unit}`, expected, text);
+  }
+  // A letter in a word or on its own is no sum.
+  for (const text of ['an n-type cell', 'n of 20', 'OML 20n'])
+    assert.ok(!tokenise(text).some((token) => token.text === 'naira'), text);
 });
 
 test('every unit that is recognised can be read by the conversions', () => {

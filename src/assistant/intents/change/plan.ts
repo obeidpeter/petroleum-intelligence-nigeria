@@ -22,6 +22,8 @@ export type Plan =
       /** "Above the average of 2025". */
       isAverage?: true;
     }
+  /** "Higher in 2025 than in 2024 every month": two times of equally many months. */
+  | { shape: 'each'; groups: readonly [Group, Group]; subject: Group }
   /** Three or more side by side. */
   | { shape: 'many'; groups: readonly Group[] }
   /** "Is it rising": the latest month against the one before it and against a year before. */
@@ -61,6 +63,8 @@ export interface Request {
   percent: boolean;
   /** "Year-on-year", which most people expect in percent. */
   isRate: boolean;
+  /** "Every month" and "each month", which one month can prove wrong. */
+  isEvery: boolean;
   chart: boolean;
   total: boolean;
   average: boolean;

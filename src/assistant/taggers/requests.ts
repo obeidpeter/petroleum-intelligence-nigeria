@@ -1,5 +1,6 @@
 import type { Token } from '../contract.ts';
 import { politeWords } from '../lexicon/words.ts';
+import { hasWord } from './span.ts';
 
 /**
  * Whether "share" is a request here and not a part of something: "please share the figures", "can
@@ -11,7 +12,7 @@ export function asksToShare(tokens: readonly Token[], at: number): boolean {
   if (!before || /[,.;:?!]/.test(word.gap)) return true;
   if (/^(you|to|and|kindly)$/.test(before.text) || politeWords.has(before.text)) return true;
   // "Compare the flared share with the domestic share" asks for no favour.
-  if (after?.text === 'with') return !tokens.slice(0, at).some(({ text }) => /^compar/.test(text));
+  if (after?.text === 'with') return !hasWord(tokens.slice(0, at), /^compar/);
   return /^(me|us)$/.test(after?.text ?? '');
 }
 

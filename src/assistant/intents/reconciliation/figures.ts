@@ -7,9 +7,9 @@ import { formatPeriod, formatPeriods } from '../../../shared/periods.ts';
 import { isWithin } from '../../../shared/tolerance.ts';
 import type { Entity } from '../../../shared/types.ts';
 import type { Context, Draft, SeriesView } from '../../contract.ts';
-import { add, point, viewIn } from '../../engine/index.ts';
-import { monthsTable, statOf, textBlock } from '../../respond/blocks.ts';
-import { figure, listOf, resultText, upperFirst } from '../../respond/words.ts';
+import { addUp, point, viewIn } from '../../engine/index.ts';
+import { monthsTable, statOf, prose } from '../../respond/blocks.ts';
+import { figure, listOf, textOf, capital, lowerFirst } from '../../respond/words.ts';
 import type { WrittenAmount } from '../../taggers/units/read.ts';
 import { differ, pairOf } from './differ.ts';
 import { also, passagesOn } from './passages.ts';
@@ -39,11 +39,11 @@ function verdictOn({ value, decimals }: WrittenAmount, right: number, digits = 9
 }
 
 /** "Did Nigeria produce 1.8 million barrels a day in June?" */
-export function claim(
+export function claimIn(
   view: SeriesView,
   month: string,
   amount: WrittenAmount,
-  context: Context,
+  ctx: Context,
 ): Draft | null {
   const { measure } = view;
   const own = view.points.get(month);
@@ -55,26 +55,24 @@ export function claim(
 
   const verdict = verdictOn(amount, value, asked.measure.digits);
   // The amount can be the reconciled figure, which the annual report has.
-  const [, other = 0] = pairOf(view, month, context);
+  const [, other = 0] = pairOf(view, month, ctx);
   if (verdict === 'No' && verdictOn(amount, convert(other, measure.unit, unit) ?? 0) !== 'No')
-    return differ({ view, time: month, isChoice: false }, context);
+    return differ({ view, time: month, isChoice: false }, ctx);
   const said = figure(amount.value, unit, amount.decimals);
-  const published = resultText(point(view, month));
-  const answer = resultText(point(asked, month));
+  const published = textOf(point(view, month));
+  const answer = textOf(point(asked, month));
   return replyTo(
     {
-      title: `${verdict}. ${upperFirst(subjectOf(view))}: ${answer} in ${formatPeriod(month)}`,
+      title: `${verdict}. ${capital(subjectOf(view))}: ${answer} in ${formatPeriod(month)}`,
       reading: `Whether ${subjectOf(view, month)}${month === view.latest ? ', the latest published month,' : ''} was ${said}.`,
       views: [view],
       months: [month],
       blocks: [
         statOf(measure, own),
-        ...(asked === view
-          ? []
-          : [textBlock('In the unit asked for', `${published} is ${answer}.`)]),
+        ...(asked === view ? [] : [prose('In the unit asked for', `${published} is ${answer}.`)]),
         ...(measure.quantity === 'rate' && amount.unit && !isDaily(amount.unit)
           ? [
-              textBlock(
+              prose(
                 'How the amount was read',
                 `The published figure is an average for each day, so ${figure(amount.value, amount.unit, amount.decimals)} is read as an amount a day.`,
               ),
@@ -83,7 +81,37 @@ export function claim(
       ],
       passages: verdict === 'No' ? passagesOn(measure.id, 'news', month) : [],
     },
-    context,
+    ctx,
+  );
+}
+
+/** "Crude 1,513.43 kb/d, condensate 174.28 kb/d: is this correct?" */
+export function claimsIn(
+  claims: readonly (readonly [view: SeriesView, amount: WrittenAmount])[],
+  month: string,
+  ctx: Context,
+): Draft | null {
+  const drafts = claims.flatMap(([view, amount]) => claimIn(view, month, amount, ctx) ?? []);
+  if (drafts.length < claims.length || drafts.some(({ kind }) => kind !== 'answer')) return null;
+  const wrong = drafts.filter(({ title }) => title.startsWith('No'));
+  const when = ` in ${formatPeriod(month)}`;
+  const isMixed = wrong.length > 0 && wrong.length < drafts.length;
+  const lines = drafts.map((draft, at) => {
+    const { value, unit = '', decimals } = claims[at]![1];
+    const line = draft.title.replace(/^[^.]+\. /, '').replace(when, '');
+    const own = isMixed && wrong.includes(draft) ? `, not ${figure(value, unit, decimals)}` : '';
+    return `${at ? lowerFirst(line) : line}${own}`;
+  });
+  const verdict = isMixed ? 'Not all of it' : wrong.length ? 'No' : 'Yes';
+  return replyTo(
+    {
+      title: `${verdict}. ${lines.join('; ')}${when}`,
+      reading: drafts.map(({ reading }) => reading).join(' '),
+      views: claims.map(([view]) => view),
+      months: [month],
+      blocks: drafts.flatMap(({ blocks = [] }) => blocks),
+    },
+    ctx,
   );
 }
 
@@ -92,11 +120,11 @@ export function equal(
   first: WrittenAmount,
   second: WrittenAmount,
   links: Draft['links'],
-  context: Context,
+  ctx: Context,
 ): Draft | null {
   const [from = '', to = ''] = [first.unit, second.unit];
   const value = convert(first.value, from, to);
-  const terms = context.data.glossary.filter(({ id }) =>
+  const terms = ctx.data.glossary.filter(({ id }) =>
     links?.some(({ to: page }) => page === `glossary/${id}`),
   );
   if (value === undefined || !terms.length) return null;
@@ -108,11 +136,11 @@ export function equal(
     {
       title: `${verdict}. ${written} is ${answer}`,
       reading: `Whether ${written} and ${figure(second.value, to, second.decimals)} are the same.`,
-      blocks: [textBlock('The same amount', `${written} = ${answer}`)],
+      blocks: [prose('The same amount', `${written} = ${answer}`)],
       cites: terms.flatMap(({ cites }) => cites.slice(0, 2)),
       links,
     },
-    context,
+    ctx,
   );
 }
 
@@ -121,7 +149,7 @@ export function statusOf(
   view: SeriesView,
   wanted: 'revised' | 'provisional',
   time: string,
-  context: Context,
+  ctx: Context,
 ): Draft | null {
   const { points } = view;
   const isMonth = time.length > 4;
@@ -135,20 +163,20 @@ export function statusOf(
   const results = months.map((month) => point(view, month));
   const [only] = results;
   const isRevised = wanted === 'revised';
-  const now = isMonth && only && isSo && isRevised ? `. It is now ${resultText(only)}` : '';
+  const now = isMonth && only && isSo && isRevised ? `. It is now ${textOf(only)}` : '';
   return replyTo(
     {
-      title: `${upperFirst(subjectOf(view))}: ${formatPeriods(months)} ${months.length > 1 ? 'are' : 'is'} ${isSo ? '' : 'not marked as '}${wanted}${now}`,
+      title: `${capital(subjectOf(view))}: ${formatPeriods(months)} ${months.length > 1 ? 'are' : 'is'} ${isSo ? '' : 'not marked as '}${wanted}${now}`,
       reading: `Which figures for ${subjectOf(view, time)} are ${wanted}.`,
       operation: isMonth ? 'describe' : 'list',
       views: [view],
       // The answer is about all of the year that was asked for.
       months: time ? monthsOf(time) : months,
       // Of a hundred months without a mark, the newest are enough.
-      blocks: [monthsTable('The months', isSo ? results : results.slice(-3), context)],
+      blocks: [monthsTable('The months', isSo ? results : results.slice(-3), ctx)],
       passages: isSo && !isRevised ? [also.provisional] : [],
     },
-    context,
+    ctx,
   );
 }
 
@@ -156,16 +184,16 @@ export function statusOf(
 export function balance(
   { total, parts, tolerance, exceptions }: Entity.Balance,
   asked: string | undefined,
-  context: Context,
+  ctx: Context,
 ): Draft | null {
-  const views = [total, ...parts].flatMap((id) => context.measures.get(id) ?? []);
+  const views = [total, ...parts].flatMap((id) => ctx.measures.get(id) ?? []);
   const [whole, ...others] = views;
   const month =
     asked ?? whole?.months.findLast((own) => views.every(({ points }) => points.has(own)));
   if (!whole || !month) return null;
   const absent = views.find(({ points }) => !points.has(month));
   if (absent) return withoutFigure(absent, month);
-  const sum = add(others.map((view) => point(view, month)));
+  const sum = addUp(others.map((view) => point(view, month)));
   const given = point(whole, month);
   const [a, b] = [sum.value ?? 0, given.value ?? 0];
   const { absolute = 0, relative = 0 } = tolerance;
@@ -178,13 +206,13 @@ export function balance(
       views,
       months: [month],
       blocks: [
-        textBlock(
+        prose(
           'The sum',
-          `The parts come to ${resultText(sum)}, and the source gives ${resultText(given)} for ${subjectOf(whole)}.${isEqual ? '' : ` ${note} The publisher does not explain it. This site shows each figure as printed.`}`,
+          `The parts come to ${textOf(sum)}, and the source gives ${textOf(given)} for ${subjectOf(whole)}.${isEqual ? '' : ` ${note} The publisher does not explain it. This site shows each figure as printed.`}`,
         ),
-        monthsTable('The figures', [sum, given], context),
+        monthsTable('The figures', [sum, given], ctx),
       ],
     },
-    context,
+    ctx,
   );
 }

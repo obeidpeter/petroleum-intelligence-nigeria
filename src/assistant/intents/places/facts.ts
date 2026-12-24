@@ -3,13 +3,13 @@ import { statusText } from '../../../shared/asset-words.ts';
 import { oncePer } from '../../../shared/once.ts';
 import type { Entity } from '../../../shared/types.ts';
 import type { Context, Draft, DraftBlock, ParsedQuery, Score } from '../../contract.ts';
-import { wordsOf } from '../../lexicon/names.ts';
+import { splitName } from '../../lexicon/names.ts';
 import { rootOf } from '../../lexicon/roots.ts';
 import { linkingWords } from '../../lexicon/words.ts';
 import type { Maybe } from '../../respond/blocks.ts';
-import { linkToRecord, nameOf } from '../../respond/links.ts';
-import { listOf, upperFirst } from '../../respond/words.ts';
-import { confidence } from '../confidence.ts';
+import { linkToRecord, nameFor } from '../../respond/links.ts';
+import { listOf, capital } from '../../respond/words.ts';
+import { certain } from '../confidence.ts';
 import type { Reader } from '../phrases.ts';
 
 export type Asset = Entity.Asset;
@@ -38,13 +38,29 @@ export const runBy = ({ operator }: Asset): string =>
 
 /** For a line in a list, and for a question about nothing in particular. */
 export const inShort = (asset: Asset): string =>
-  `${asset.geography}. ${statusText(asset)}. ${upperFirst(runBy(asset))}.`;
+  `${asset.geography}. ${statusText(asset)}. ${capital(runBy(asset))}.`;
 
 /** Everything that a record says about its subject. */
 const textOf = oncePer((asset: Asset) =>
   [asset.name, ...asset.aliases, asset.geography, asset.operator, ...sentencesOf(asset)].join(' '),
 );
 export const isTold = (pattern: RegExp, asset: Asset): boolean => pattern.test(textOf(asset));
+
+/**
+ * The same without what a record says of others: "the partnership covers only Warri and Port
+ * Harcourt" stands in the record of Kaduna, which is no refinery of that partnership.
+ */
+const ownTextOf = oncePer((asset: Asset) => {
+  const ofOthers = /(,|^|(?<=\.)) [^.,;]*\bonly (\p{Lu}[^.;]*)/u;
+  const [clause, , others] = ofOthers.exec(asset.description) ?? [];
+  if (!clause || !others) return textOf(asset);
+  const names = others.match(/\p{Lu}\w+/gu) ?? [];
+  return [asset.name, ...asset.aliases, asset.geography, asset.operator, ...sentencesOf(asset)]
+    .map((text) => text?.replace(clause, ''))
+    .filter((text) => !names.some((name) => text?.includes(name)))
+    .join(' ');
+});
+export const isOwn = (pattern: RegExp, asset: Asset): boolean => pattern.test(ownTextOf(asset));
 
 /** Words for one matter begin like this, in a question and in a source. */
 export const matters = [
@@ -58,6 +74,8 @@ export const matters = [
   'renam|former|called|previous|old',
   'lease|licence|block|oml',
   'reserve|stock',
+  'partner|agreement|deal|contract',
+  'cover|includ',
 ];
 /** Words that only join others. "The depots near Dangote refinery" and "without a permit" say more. */
 export const isJoint = (word: string): boolean =>
@@ -79,29 +97,39 @@ export function patternOf(word: string): RegExp {
     : new RegExp(/\d/.test(word) ? `\\b${start}\\b` : `\\b(${matter ?? start})`, 'i');
 }
 
+const wordsIn = (text: string) => ` ${splitName(text).join(' ')} `;
+
 /** Whether a text has a name in it, word for word. */
 export const speaksOf = (text: string, name: string): boolean =>
-  ` ${wordsOf(text).join(' ')} `.includes(` ${wordsOf(name).join(' ')} `);
+  wordsIn(text).includes(wordsIn(name));
+
+const whereabouts = oncePer(({ name, aliases, geography }: Asset) =>
+  wordsIn([name, ...aliases, geography].join(' ')),
+);
+
+/** The records with one of these towns in a name or in what they say about the place. */
+export function inTowns(towns: readonly string[]): (asset: Asset) => boolean {
+  const names = towns.map(wordsIn);
+  return (asset) => names.some((name) => whereabouts(asset).includes(name));
+}
 
 /** The names of places in a list. The id of one that is no state is its name in words. */
-export const placesOf = (ids: readonly string[], context: Context): string =>
-  listOf(
-    ids.map((id) => nameOf(`state/${id}`, context) ?? id.split('-').map(upperFirst).join(' ')),
-  );
+export const placesOf = (ids: readonly string[], ctx: Context): string =>
+  listOf(ids.map((id) => nameFor(`state/${id}`, ctx) ?? id.split('-').map(capital).join(' ')));
 
 export const idsOf = (assets: readonly Asset[]): string[] => assets.map(({ id }) => `asset/${id}`);
 
 /** A plan without the parts that are the same in every reply about the map. */
 export const planOf = (
   reader: Reader,
-  context: Context,
+  ctx: Context,
   {
     blocks,
     operation = 'describe',
     entities = [],
     pages = entities,
     kind,
-    sure = 'certain',
+    sure = certain,
     ...rest
   }: Pick<Draft, 'title' | 'reading' | 'cites'> & {
     kind?: Maybe<'not_covered'>;
@@ -111,10 +139,10 @@ export const planOf = (
     /** The records it links to, when they are others. */
     pages?: readonly string[];
     blocks: readonly Maybe<DraftBlock>[];
-    sure?: keyof typeof confidence;
+    sure?: number;
   },
 ): Plan => ({
-  score: { score: confidence[sure], reason: rest.reading, ...reader.understood() },
+  score: { score: sure, reason: rest.reading, ...reader.understood() },
   draft: {
     ...rest,
     kind: kind || 'answer',
@@ -129,7 +157,7 @@ export const planOf = (
     links: [
       ...pages.flatMap((name) => {
         const [of, id = ''] = name.split('/');
-        return linkToRecord(of as 'asset' | 'layer' | 'state', id, context) ?? [];
+        return linkToRecord(of as 'asset' | 'layer' | 'state', id, ctx) ?? [];
       }),
       { label: 'Open the map', to: 'map' },
     ],

@@ -5,52 +5,57 @@
 // a glossary term when the question asks what it means. So a subject goes by itself once the data
 // covers it.
 import type { Entity, SiteData } from '../../../shared/types.ts';
-import type { Context, Question, Tagger } from '../../contract.ts';
-import { spanOf } from '../span.ts';
+import type { Context, Question, Span, Tagger } from '../../contract.ts';
+import { spanOf, indexesOf } from '../span.ts';
 import { formless, readSentences, type Sentence } from './reading.ts';
 import { elsewhere, subjects } from './subjects.ts';
 
-const topics: Tagger = {
-  words: ['expensive', 'thieves', 'congested', 'congestion'],
+/** Subjects that are about what happens where the visitor is. */
+const atHand: ReadonlySet<string> = new Set(['emergency', 'local-supply']);
 
-  tag(question, context) {
-    const names = namesOf(question, context, 'topic');
-    const terms = namesOf(question, context, 'term');
-    return readSentences(question, context).flatMap((sentence) =>
-      find(sentence, names, context)
-        .filter(({ tokens }) => !asksForMeaning(sentence, subjectOf(question, tokens), terms))
-        .map(({ id, tokens }) =>
-          spanOf(question, 'topic', tokens, { ids: [id] }, { transparent: true }),
-        ),
+const subjectOfSpan = ({ value }: Span): readonly string[] => ('ids' in value ? value.ids : []);
+
+const topicTag: Tagger = {
+  words: ['expensive', 'thieves', 'congested', 'congestion', 'swallow', 'swallowed', 'drank'],
+
+  tag(q, ctx) {
+    const names = namesFor(q, ctx, 'topic');
+    const terms = namesFor(q, ctx, 'term');
+    return readSentences(q, ctx).flatMap((sentence) =>
+      findIn(sentence, names, ctx)
+        .filter(({ tokens }) => !asksForMeaning(sentence, subjectOf(q, tokens), terms))
+        .map(({ id, tokens }) => spanOf(q, 'topic', tokens, { ids: [id] }, { transparent: true })),
     );
   },
 
-  settle(own, { type, value, tokens }, question) {
-    const isSame = subjectOf(question, own.tokens).every((token) => tokens.includes(token));
+  settle(own, { type, value, tokens }, q) {
+    const isSame = subjectOf(q, own.tokens).every((token) => tokens.includes(token));
     const kind = type === 'entity' && value.kind;
+    // What is lacking or on fire here is no question for a national figure.
+    if (type === 'measure' && subjectOfSpan(own).every((id) => atHand.has(id))) return 'own';
     if (kind === 'table' || (type === 'measure' && value.ids.length === 1 && !value.partial))
       return isSame ? 'rival' : undefined;
     // "How much crude oil was stolen" is not answered by what crude theft means.
     return kind === 'term' && !isSame ? 'own' : undefined;
   },
 };
-export default topics;
+export default topicTag;
 
 /** Words that ask about a subject without saying more about it. "How much is" asks for a price. */
-const asks = /^(how|much|many|do|does|did|the|a|an|of|nigerian?|explain)$/;
-const subjectOf = (question: Question, tokens: readonly number[]) =>
-  tokens.filter((token) => !asks.test(question.tokens[token]?.text ?? ''));
+const forTopic = /^(how|much|many|do|does|did|the|a|an|of|nigerian?|explain)$/;
+const subjectOf = (q: Question, tokens: readonly number[]) =>
+  tokens.filter((token) => !forTopic.test(q.tokens[token]?.text ?? ''));
 
 interface Named {
   id: string;
   tokens: readonly number[];
 }
 
-const namesOf = (question: Question, { lexicon }: Context, kind: 'topic' | 'term'): Named[] =>
-  lexicon.find(question, [kind]).flatMap(({ start, end, entries }) =>
+const namesFor = (q: Question, { lexicon }: Context, kind: 'topic' | 'term'): Named[] =>
+  lexicon.find(q, [kind]).flatMap(({ start, end, entries }) =>
     entries.map(({ id }) => ({
       id,
-      tokens: question.tokens.slice(start, end).map(({ index }) => index),
+      tokens: indexesOf(q.tokens.slice(start, end)),
     })),
   );
 
@@ -58,7 +63,7 @@ const namesOf = (question: Question, { lexicon }: Context, kind: 'topic' | 'term
  * The notation of subjects.ts as a regular expression. A mark may stand between two words, and
  * neighbours belong together: "crude oil", "Rivers and Delta".
  */
-function pattern(words: string): RegExp {
+function toRegExp(words: string): RegExp {
   const one = words
     .replace(/<\w+>|\\\w|(?<![a-z])[a-z]{4,}(?![a-z*[])/g, (word) =>
       /^[<\\]/.test(word) ? word : formless(word),
@@ -76,12 +81,12 @@ const rules = subjects.map(({ ways, not, always, ...rest }, at) => {
     ...rest,
     // Of two entries, the names of the subject are for the last one.
     hasNames: !subjects.some(({ id }, other) => other > at && id === rest.id),
-    ways: ways.map((way) => way.split(' & ').map(pattern)),
-    not: others.length ? pattern(others.join('|')) : undefined,
+    ways: ways.map((way) => way.split(' & ').map(toRegExp)),
+    not: others.length ? toRegExp(others.join('|')) : undefined,
   };
 });
 
-function find(sentence: Sentence, names: readonly Named[], { data }: Context): Named[] {
+function findIn(sentence: Sentence, names: readonly Named[], { data }: Context): Named[] {
   const known = new Map(data.topics.map((topic) => [topic.id, topic]));
   const inSentence = new Set(sentence.tokens.flat());
   const named = names.filter(({ tokens }) => inSentence.has(tokens[0] as number));
@@ -93,7 +98,7 @@ function find(sentence: Sentence, names: readonly Named[], { data }: Context): N
     if (!topic || (last && found.length)) continue;
     let tokens: readonly number[] | undefined;
     for (const parts of ways) {
-      const own = tokens ? undefined : match(parts, sentence);
+      const own = tokens ? undefined : matchOf(parts, sentence);
       if (own && isFree(own)) tokens = own;
     }
     if (hasNames) tokens ??= named.find((name) => name.id === id && isFree(name.tokens))?.tokens;
@@ -123,7 +128,7 @@ const hasMonth = (example: string, text: string) =>
   );
 
 /** The words of every part. When some stand there twice, the ones nearest to the first part. */
-function match(parts: readonly RegExp[], { text, tokens }: Sentence): number[] | undefined {
+function matchOf(parts: readonly RegExp[], { text, tokens }: Sentence): number[] | undefined {
   let from: number | undefined;
   const found: (readonly number[])[] = [];
   for (const part of parts) {
@@ -137,9 +142,9 @@ function match(parts: readonly RegExp[], { text, tokens }: Sentence): number[] |
   return found.flat();
 }
 
-const meansWhat = pattern('mean|define|definition|stand for');
-const whatIs = pattern('what (is|are)|explain|about|difference');
-const aboutNow = pattern('<year>|today|now|current|latest|this');
+const meansWhat = toRegExp('mean|define|definition|stand for');
+const whatIs = toRegExp('what (is|are)|explain|about|difference');
+const aboutNow = toRegExp('<year>|today|now|current|latest|this');
 
 /** "What is crude oil theft", "explain fuel subsidy": the glossary has the answer. */
 function asksForMeaning(

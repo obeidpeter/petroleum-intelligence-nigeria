@@ -25,7 +25,7 @@ const otherNouns =
   'returns|certificate|investment|investor|investors|tanker|tankers|truck|trucks|tank|tanks|' +
   'shop|software|contract|contracts|worker|workers|vendor|vendors';
 /** Words that may stand in the name of a figure and do not make one: "the daily volume of gas". */
-const between =
+const fillsIn =
   'the|our|nigeria|active|daily|monthly|average|total|combined|of|for|in|about|gross|net';
 /** After one of these, or a preposition, the words before are complete: "the highest in 2026". */
 const goesOn =
@@ -35,17 +35,17 @@ const abbreviations = /^(excl|incl|vs|avg|ave|max|min|approx|prod|dom)$/i;
 
 /** One sentence of a question. Outside of it there are no words. */
 export class Sentence {
-  readonly question: Question;
-  readonly context: Context;
+  readonly q: Question;
+  readonly ctx: Context;
   readonly start: number;
   /** The index after the last word. */
   readonly end: number;
 
-  constructor(question: Question, context: Context, start: number) {
-    this.question = question;
-    this.context = context;
+  constructor(q: Question, ctx: Context, start: number) {
+    this.q = q;
+    this.ctx = ctx;
     this.start = start;
-    const { tokens } = question;
+    const { tokens } = q;
     const end = tokens.findIndex(
       ({ index, gap }) =>
         index > start &&
@@ -56,7 +56,7 @@ export class Sentence {
   }
 
   word(at: number): string {
-    return at < this.start || at >= this.end ? '' : (this.question.tokens[at]?.text ?? '');
+    return at < this.start || at >= this.end ? '' : (this.q.tokens[at]?.text ?? '');
   }
 
   /** Whether the word is one of these: "in|on|at". */
@@ -84,17 +84,17 @@ export class Sentence {
 
   /** The signs before the word. */
   gap(at: number): string {
-    return this.question.tokens[at]?.gap ?? '';
+    return this.q.tokens[at]?.gap ?? '';
   }
 
   /** 3 for "3" and "three". */
   number(at: number): number | undefined {
-    return this.word(at) ? numberIn(this.question.tokens[at]) : undefined;
+    return this.word(at) ? numberIn(this.q.tokens[at]) : undefined;
   }
 
   /** 2 for "second". */
   place(at: number): number | undefined {
-    return this.word(at) ? placeIn(this.question.tokens[at]) : undefined;
+    return this.word(at) ? placeIn(this.q.tokens[at]) : undefined;
   }
 
   /** "May" is missing from the words for time, because it is more often a verb. */
@@ -133,7 +133,7 @@ export class Sentence {
     const word = this.word(at);
     if (!word || figureWords.has(word) || this.isOther(at)) return false;
     return (
-      measureWords(this.context.lexicon).has(word) ||
+      measureWords(this.ctx.lexicon).has(word) ||
       namesQuantity(word) ||
       Object.hasOwn(bareProducts, word)
     );
@@ -142,7 +142,7 @@ export class Sentence {
   /** The "to" in "gas to power" and "crude to refineries": part of the name of a figure. */
   isInName(at: number): boolean {
     const words = ` ${this.word(at)} ${this.word(at + 1)} `;
-    return [...this.context.measures.values()].some(({ measure }) =>
+    return [...this.ctx.measures.values()].some(({ measure }) =>
       `${measure.shortName.toLowerCase()} `.includes(words),
     );
   }
@@ -163,13 +163,11 @@ export class Sentence {
   /** "Crude oil production" and "the volume of gas" start here, but not "gas plant". */
   startsFigure(at: number): boolean {
     // "Associated gas production", "Bonny Light price"
-    let isFound = this.context.lexicon
-      .find(this.question, ['measure'])
-      .some(({ start }) => start === at);
+    let isFound = this.ctx.lexicon.find(this.q, ['measure']).some(({ start }) => start === at);
     let index = at;
     for (; index < this.end && (index === at || !breaks(this.gap(index))); index++)
       if (this.isMeasured(index)) isFound = true;
-      else if (!figureWords.has(this.word(index)) && !this.is(index, between)) break;
+      else if (!figureWords.has(this.word(index)) && !this.is(index, fillsIn)) break;
     return isFound && !(this.isOther(index) && !breaks(this.gap(index)));
   }
 
@@ -193,10 +191,10 @@ export class Sentence {
 }
 
 /** The sentences of a question. */
-export function sentencesOf(question: Question, context: Context): Sentence[] {
+export function sentencesOf(q: Question, ctx: Context): Sentence[] {
   const sentences: Sentence[] = [];
-  for (let start = 0; start < question.tokens.length;) {
-    const sentence = new Sentence(question, context, start);
+  for (let start = 0; start < q.tokens.length;) {
+    const sentence = new Sentence(q, ctx, start);
     sentences.push(sentence);
     start = sentence.end;
   }

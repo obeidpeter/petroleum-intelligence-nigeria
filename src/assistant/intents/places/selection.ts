@@ -4,9 +4,9 @@
 import { statusNames } from '../../../shared/asset-words.ts';
 import type { Context, Span } from '../../contract.ts';
 import { listOf, lowerFirst } from '../../respond/words.ts';
-import { spansOf } from '../../taggers/span.ts';
+import { spansOf, indexesOf } from '../../taggers/span.ts';
 import type { Reader } from '../phrases.ts';
-import { isJoint, isTold, matters, patternOf, placesOf, speaksOf, type Asset } from './facts.ts';
+import { inTowns, isJoint, isOwn, matters, patternOf, placesOf, type Asset } from './facts.ts';
 
 type Place = Span<'place'>['value'];
 export interface Names {
@@ -26,24 +26,25 @@ const statuses: readonly (readonly [words: string, meant: string])[] = [
   ['(under|in) construction|being (built|constructed)', 'under-construction'],
   ['planned|proposed', 'planned'],
   ['(under|in|being) re~', 'rehabilitation'],
-  ['idle|shut( down)?|closed|stopped|down', 'idle'],
+  // One that is being restored is shut as well.
+  ['idle|shut( down)?|closed|stopped|down', 'idle rehabilitation'],
 ];
 
 const anyFacility =
   '((petroleum|oil and gas|oil|gas|energy) )?(facilit~|infrastructure|assets?|records|projects?)|everything|anything';
 /** Words of a request for a list. They add no condition, or one that was read already. */
 const forList =
-  'get|got|exist~|locat~|situated|found|tak~|carr~|where|near|around|along|pass~|cross~|go(es)?|runs?|reach~|how many|total|every|names?|status~|plants?|states?|kinds?|types?|layers?|now|today|most';
+  'get|got|exist~|cover~|includ~|belong~|part of|locat~|situated|found|tak~|carr~|where|near|around|along|pass~|cross~|go(es)?|runs?|reach~|how many|total|every|names?|status~|plants?|states?|kinds?|types?|layers?|(right )?now|today|current~|present~|moment|still|most';
 
 export type Selection = NonNullable<ReturnType<typeof readSelection>>;
 
-export function readSelection(reader: Reader, names: Names, context: Context) {
-  const { has, take, text, question } = reader;
-  const { assets, layers } = context.data;
+export function readSelection(reader: Reader, names: Names, ctx: Context) {
+  const { has, take, text, q } = reader;
+  const { assets, layers } = ctx.data;
   // "What is a refinery" asks for a meaning, "who owns NNPC" is not about the map, and "does your
   // map show every depot" is about this site.
   if (
-    /^ (what|define|explain) ((is|be) an? |are L $|.* (mean|stand))|who.* B|by nigeria |^ (is|are|do|does) .*(all|every|full|exact) /.test(
+    /^ (what|define|explain) ((is|be) an? |are L $|.* (mean|stand))|who.* B|by nigeria |^ (is|are|do|does) (?!all .*(shut|closed|idle|down|work|run|operat)).*(all|every|full|exact) /.test(
       text,
     )
   )
@@ -67,22 +68,17 @@ export function readSelection(reader: Reader, names: Names, context: Context) {
     // The Niger Delta goes on at sea, where a record has no state. It names the Niger Delta or the
     // state off whose coast it lies.
     const coast = areas.some(({ id }) => id === 'niger-delta')
-      ? ['Niger Delta', ...states.map((id) => `${placesOf([id], context)} State`)]
+      ? ['Niger Delta', ...states.map((id) => `${placesOf([id], ctx)} State`)]
       : [];
     const isIn = ({ states: own, offshore, geography }: Asset) =>
       own.some((id) => states.includes(id)) ||
       (offshore && coast.some((name) => geography.includes(name)));
     tests.push((asset) => isIn(asset) !== isOutside);
-    const own = areas.map(
-      ({ id, kind }) => (kind === 'state' ? '' : 'the ') + placesOf([id], context),
-    );
+    const own = areas.map(({ id, kind }) => (kind === 'state' ? '' : 'the ') + placesOf([id], ctx));
     said.push(`${isOutside ? 'outside' : 'in'} ${listOf(own, 'or')}`);
   }
-  const towns = places.filter(isTown).map(({ id }) => placesOf([id], context));
-  if (towns[0])
-    tests.push(({ name, aliases, geography }) =>
-      towns.some((town) => speaksOf([name, ...aliases, geography].join(' '), town)),
-    );
+  const towns = places.filter(isTown).map(({ id }) => placesOf([id], ctx));
+  if (towns[0]) tests.push(inTowns([...new Set(towns)]));
   const isSea = take('offshore|at sea');
   if (isSea !== take('onshore|on land')) {
     tests.push(({ offshore }) => offshore === isSea);
@@ -96,9 +92,9 @@ export function readSelection(reader: Reader, names: Names, context: Context) {
   // A record names the company that runs it first. Its first word is what people call it.
   const company =
     (names.B[0]
-      ? question.tokens[names.B[0].start]
+      ? q.tokens[names.B[0].start]
       : isWho &&
-        question.tokens.find(
+        q.tokens.find(
           ({ text: word }) =>
             !/^(all|first|green|general|star|west|universal|nigerian?|african|oriental)$/.test(
               word,
@@ -112,7 +108,7 @@ export function readSelection(reader: Reader, names: Names, context: Context) {
   const byState = !places[0] && has('(which|what|by|per|each) states?');
   const [, meant = ''] = statuses.find(([words]) => take(words)) ?? [];
   // "The largest" and "refineries by capacity". Without a state, most is said of a size.
-  const extreme = spansOf(question, 'operation').find(({ value }) => /^m(ax|in)$/.test(value.name));
+  const extreme = spansOf(q, 'operation').find(({ value }) => /^m(ax|in)$/.test(value.name));
   const isSize = take('(installed )?(capacit~|sizes?)');
   if (extreme) reader.add(extreme.tokens);
   const size = extreme?.value.name;
@@ -127,10 +123,10 @@ export function readSelection(reader: Reader, names: Names, context: Context) {
     for (const { text: word, surface } of tokens)
       if (!isJoint(word)) {
         const pattern = patternOf(word);
-        tests.push((asset) => isTold(pattern, asset));
+        tests.push((asset) => isOwn(pattern, asset));
         loose.push(surface);
       }
-    reader.add(tokens.map(({ index }) => index));
+    reader.add(indexesOf(tokens));
   }
   const named = [...towns, ...(loose[0] ? [`“${loose.join(' ')}”`] : [])];
   if (named[0]) said.push(`whose record names ${listOf(named)}`);
@@ -140,7 +136,7 @@ export function readSelection(reader: Reader, names: Names, context: Context) {
   // And "what does NNPC do" does not ask what NNPC runs.
   const isFacility = kinds.size || isAnyKind || has('o[mp]l \\d+');
   // "How much gas do power plants get" asks for an amount, and not for the plants.
-  if (loose[0] && spansOf(question, 'question').some(({ value }) => value.word === 'how-much'))
+  if (loose[0] && spansOf(q, 'question').some(({ value }) => value.word === 'how-much'))
     return undefined;
   if (!isFacility && (loose[0] || (company && !isWho && !isMap))) return undefined;
   // Words that no record has were not understood.
@@ -157,7 +153,7 @@ export function readSelection(reader: Reader, names: Names, context: Context) {
     /** Those that also have the status. */
     found: scope.filter(({ status }) => !meant || meant.includes(status)),
     /** The statuses asked for, in words. */
-    status: meant.includes('idle ')
+    status: meant.includes('idle planned')
       ? 'not operating'
       : meant &&
         meant
@@ -181,10 +177,10 @@ export function readSelection(reader: Reader, names: Names, context: Context) {
 }
 
 /** Takes the words that say what happened, and gives what to look for in a record. */
-function dated({ question, take }: Reader): RegExp[] {
+function dated({ q, take }: Reader): RegExp[] {
   const isEvent = new RegExp(`^(${matters.join('|')})`);
   take(`(${matters.join('|')})~|each`);
-  return question.tokens.flatMap(({ text }) => (isEvent.test(text) ? patternOf(text) : []));
+  return q.tokens.flatMap(({ text }) => (isEvent.test(text) ? patternOf(text) : []));
 }
 
 const callOf = ({ operator = '' }: Asset) => operator.toLowerCase().split(/[ ,]/)[0];

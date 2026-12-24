@@ -1,10 +1,11 @@
 // Every amount that the business routes know, as lines that a question can pick from: rows of an
 // official schedule, planning allowances, and costs that need a quote.
-import { formatMoney } from '../../../shared/format.ts';
-import { findFee, sameFee, type FeeName } from '../../../shared/costs.ts';
-import { oncePer } from '../../../shared/once.ts';
-import type { Entity, SiteData } from '../../../shared/types.ts';
-import { conceptsIn, type Route } from '../business.ts';
+import { byId } from '../../shared/by-id.ts';
+import { formatMoney } from '../../shared/format.ts';
+import { findFee, sameFee, type FeeName } from '../../shared/costs.ts';
+import { oncePer } from '../../shared/once.ts';
+import type { Entity, SiteData } from '../../shared/types.ts';
+import { conceptsIn, type Route } from './business.ts';
 
 type Cost = Route['costs'][number];
 
@@ -52,7 +53,7 @@ const isExtra = ({ row }: FeeName) => /-(?:processing|service-charge)$/.test(row
 export const linesOf = oncePer((data: SiteData): readonly Line[] =>
   data.routes.flatMap((route) => {
     const feeOf = (name: FeeName): Fee | undefined => {
-      const table = data.fees.find(({ id }) => id === name.table);
+      const table = byId(data.fees, name.table);
       const row = findFee(data.fees, name);
       if (!table || !row) return undefined;
       const extra = extraOf(table, row);
@@ -149,6 +150,8 @@ export function sayFee({ row, extra }: Fee): string {
   if (row.amount === 0) return 'no fee';
   const own = `${amountOf(row)}${perText(row.per)}`;
   if (!extra) return own;
+  if (stepNote.test(extra.note ?? ''))
+    return `${own} and a processing fee of ${amountOf(extra)} or more`;
   const sum = sumOf({ row, extra });
   return `${own} and a ${extraName({ extra })} of ${amountOf(extra)}${sum ? `, together ${formatMoney(sum, row.currency)}${row.per ? ' a year' : ''}` : ''}`;
 }
@@ -160,8 +163,24 @@ export function sayShort(fee: Fee): string {
   return `${formatMoney(sum, fee.row.currency)}${perText(fee.row.per)} with the ${extraName(fee)}`;
 }
 
+/** "The amount is for a plant up to 100MT. Above that, add NGN 5,000 a year for each further 10MT". */
+const stepNote = /up to (\d+)MT\. Above that, add NGN ([\d,]+) .*further (\d+)MT/;
+
+/** What such a fee comes to for a plant of this size. */
+export function furtherSteps({ row, extra }: Fee, tonnes: number) {
+  const [, ...found] = stepNote.exec(extra?.note ?? '') ?? [];
+  const [upTo, more, each] = found.map((text) => Number(text.replace(',', '')));
+  if (!upTo || !more || !each || !extra) return undefined;
+  const count = Math.max(0, Math.ceil((tonnes - upTo) / each));
+  const add = (amount: number) => formatMoney(amount, row.currency);
+  return {
+    total: (row.amount ?? 0) + (extra.amount ?? 0) + count * more,
+    text: `${amountOf(row)} for the licence${count ? ',' : ' and'} ${amountOf(extra)} for processing${count ? ` up to ${upTo} tonnes and ${count} × ${add(more)} for the further ${each} tonnes each` : ''}`,
+  };
+}
+
 /** Only two parts of one fee in one currency are added, and only when they cover the same. */
 export const sumOf = ({ row, extra }: Pick<Fee, 'row' | 'extra'>): number | undefined =>
-  extra?.currency === row.currency && extra.per === row.per
+  extra?.currency === row.currency && extra.per === row.per && !stepNote.test(extra.note ?? '')
     ? (row.amount ?? 0) + (extra.amount ?? 0)
     : undefined;

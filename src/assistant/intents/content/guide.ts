@@ -2,25 +2,33 @@
 // that answers, the rest of its paragraph, and the sections of the law behind it.
 import type { Context, TaggedQuestion } from '../../contract.ts';
 import { linkToRecord } from '../../respond/links.ts';
-import { recordHeadline } from '../../respond/words.ts';
+import { listOf, recordHeadline } from '../../respond/words.ts';
+import { formatDate } from '../../../shared/format.ts';
 import type { Passage } from '../passages.ts';
 import type { Cite, Part, TextRecord } from '../texts.ts';
-import { blocksOf, contentQuery, stepFor, takenIn, textBlock, type Reply } from '../reply.ts';
+import { prose } from '../../respond/blocks.ts';
+import { blocksOf, contentQuery, stepFor, takenIn, type Reply } from '../reply.ts';
 
-export function guideReply(
-  question: TaggedQuestion,
-  passage: Passage,
-  context: Context,
-): Reply | undefined {
+export function guideReply(q: TaggedQuestion, passage: Passage, ctx: Context): Reply | undefined {
   const { record, part } = passage;
-  const score = stepFor(passage, question);
-  const taken = score && takenIn(question, passage, context);
-  const link = linkToRecord('guide', record.id, context);
+  const score = stepFor(passage, q);
+  const taken = score && takenIn(q, passage, ctx);
+  const link = linkToRecord('guide', record.id, ctx);
   if (!taken || !link) return undefined;
   const behind = part.role === 'summary' ? paragraphBehind(passage) : undefined;
   // "Do I need a licence": a list of cases says less than the summary of the section.
   const summary = record.parts.find(({ role }) => role === 'summary');
-  const wantsYes = /^(do|does|is|are|must|should|can|may)$/.test(question.tokens[0]?.text ?? '');
+  const wantsYes = /^(do|does|is|are|must|should|can|may)$/.test(q.tokens[0]?.text ?? '');
+  const draft = blocksOf(passage, 'Answer', behind ? 'In short' : 'More from this paragraph');
+  // The guide was written before the days that it names.
+  const passed = ctx.data.calendar.flatMap(({ kind, date = '', endDate = date }) =>
+    kind === 'licensing' &&
+    date &&
+    endDate < ctx.now &&
+    JSON.stringify(draft).includes(formatDate(endDate))
+      ? formatDate(endDate)
+      : [],
+  );
   return {
     score,
     reason: `a section of a guide speaks of ${Math.round(passage.score * 100)}% of the question`,
@@ -29,14 +37,20 @@ export function guideReply(
     draft: {
       kind: 'answer',
       title: record.name,
-      reading: `${recordHeadline(record.name, `a section of the guide to the ${guideName(record, context)}`)}.`,
+      reading: `${recordHeadline(record.name, `a section of the guide to the ${guideName(record, ctx)}`)}.`,
       query: contentQuery([`guide/${record.id}`]),
       blocks: [
-        ...blocksOf(passage, 'Answer', behind ? 'In short' : 'More from this paragraph'),
-        ...(behind?.part ? [textBlock('In detail', behind.part.sentences.join(' '))] : []),
-        ...(!behind && wantsYes && summary
-          ? [textBlock('In short', summary.sentences.join(' '))]
+        ...draft,
+        ...(passed.length
+          ? [
+              prose(
+                'What has passed',
+                `Today is ${formatDate(ctx.now)}, so ${listOf(passed)} ${passed.length > 1 ? 'have' : 'has'} passed.`,
+              ),
+            ]
           : []),
+        ...(behind?.part ? [prose('In detail', behind.part.sentences.join(' '))] : []),
+        ...(!behind && wantsYes && summary ? [prose('In short', summary.sentences.join(' '))] : []),
       ],
       cites: behind ? behind.cites : part.cites,
       links: [link],

@@ -1,5 +1,6 @@
 // Where data/ says that two official figures differ, and why. The words of an answer come from
 // there: from the guide on methods, the notes on single months and the tables that compare sources.
+import { byId } from '../../../shared/by-id.ts';
 import type { Context, SeriesView } from '../../contract.ts';
 import { sentencesOf } from '../../respond/words.ts';
 
@@ -124,11 +125,11 @@ export const also = {
 } satisfies Record<string, Explained>;
 
 export const paragraphOf = ({ section, has }: Explained, { data }: Context) =>
-  data.guide.find(({ id }) => id === section)?.paragraphs.find(({ text }) => text.includes(has));
+  byId(data.guide, section)?.paragraphs.find(({ text }) => text.includes(has));
 
 /** The sentence of the paragraph that says how the figures differ, without its full stop. */
-export const saidIn = (item: Explained, context: Context): string =>
-  sentencesOf(paragraphOf(item, context)?.text ?? '')
+export const saidIn = (item: Explained, ctx: Context): string =>
+  sentencesOf(paragraphOf(item, ctx)?.text ?? '')
     .find((sentence) => sentence.includes(item.says ?? ''))
     ?.replace(/\.$/, '') ?? '';
 

@@ -1,8 +1,9 @@
 import type { Context, OperationValue, SeriesView, TaggedQuestion } from '../../contract.ts';
 import { monthsAskedFor } from '../../engine/index.ts';
 import { spansOf } from '../../taggers/span.ts';
+import { unique } from '../../../shared/unique.ts';
 import { addMonths, formatPeriod, monthsBetween, wholeSpans } from '../../../shared/periods.ts';
-import { isYesNo, openingVerb, unitAskedFor, unitWords, wordBefore } from '../claims.ts';
+import { asksYesNo, openingVerb, unitAskedFor, unitWords, wordBefore } from '../claims.ts';
 import type { Group, Plan, Request } from './plan.ts';
 import { inOrder, shifted, sideWords, timeOf, type Time } from './words.ts';
 
@@ -14,16 +15,18 @@ const comparative =
   /(?<!\bg[eo]ts? )\b(than|above|below|higher|lower|more|less|fewer|better|worse|bigger|smaller|greater)\b/i;
 
 /** Undefined when the question is for another intent. */
-export function read(question: TaggedQuestion, context: Context): Request | undefined {
-  const operations = spansOf(question, 'operation');
+export function read(q: TaggedQuestion, ctx: Context): Request | undefined {
+  const operations = spansOf(q, 'operation');
   const find = (name: OperationValue['name']) =>
     operations.find(({ value }) => value.name === name);
-  const by = find('list')?.value.by;
+  const list = find('list');
+  const by = list?.value.by;
+  const isEvery = /^(every|each)\b/i.test(list?.surface ?? '');
   const largest = find('largest-change')?.value;
-  const asking = spansOf(question, 'question');
-  const measures = spansOf(question, 'measure');
-  const periods = spansOf(question, 'period');
-  const ids = [...new Set(measures.flatMap(({ value }) => value.ids))];
+  const asking = spansOf(q, 'question');
+  const measures = spansOf(q, 'measure');
+  const periods = spansOf(q, 'period');
+  const ids = unique(measures.flatMap(({ value }) => value.ids));
   // Two figures that are both clear are for the intent about several measures.
   const isClear = ids.length === 1 && !measures.some(({ value }) => value.partial);
   if (
@@ -32,17 +35,17 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
       ({ value: { word } }) =>
         /^(why|who|where|meaning|how-much-is)$/.test(word) || (word === 'when' && !largest),
     ) ||
-    spansOf(question, 'polarity').some(({ optional }) => !optional) ||
+    spansOf(q, 'polarity').some(({ optional }) => !optional) ||
     periods.some(({ value }) => value.form === 'unread') ||
     (!isClear && measures.length > 1)
   )
     return undefined;
 
-  const view = isClear ? context.measures.get(ids[0] as string) : undefined;
-  const units = spansOf(question, 'unit');
+  const view = isClear ? ctx.measures.get(ids[0] as string) : undefined;
+  const units = spansOf(q, 'unit');
   const unit = view && unitAskedFor(view, units, Boolean(find('sum')));
   // Without a clear figure, "latest" is that of the first one. The question back has its own months.
-  const base = view ?? [...context.measures.values()][0];
+  const base = view ?? [...ctx.measures.values()][0];
   if (unit === null || !base?.latest) return undefined;
   const { latest } = base;
   const all = monthsAskedFor(undefined, base);
@@ -50,7 +53,7 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
   const present: Group = { months: [latest], name: formatPeriod(latest) };
   const about = `${present.name} is the latest published month.`;
   // The same months count once: "June 2026, yes, June".
-  const read = periods.map((span) => timeOf(question, span, base));
+  const read = periods.map((span) => timeOf(q, span, base));
   const times = [...new Map(read.map((time) => [time.months.join(), time])).values()];
   const [first, second, third] = times;
 
@@ -74,17 +77,18 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
       isCompared,
       claim,
       which,
-      isYesNo: isYesNo(question),
+      isYesNo: asksYesNo(q),
       percent: operations.some(({ value }) => value.percent),
       isRate: Boolean(difference?.against),
+      isEvery,
       chart,
       total: Boolean(find('sum')),
       average: Boolean(mean),
       uses,
       words: [
-        ...sideWords(question, { chart, which, times }),
-        ...(view && measures[0] ? unitWords(question, measures[0], view) : []),
-        ...(view ? [] : openingVerb(question)),
+        ...sideWords(q, { chart, which, times }),
+        ...(view && measures[0] ? unitWords(q, measures[0], view) : []),
+        ...(view ? [] : openingVerb(q)),
       ],
       ...chosen,
     }
@@ -105,12 +109,19 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
     }
     if (largest)
       return second || isOneMonth ? undefined : ofSteps(first, largest.direction ?? 'any');
-    if (isMixed || (mean && !second && reference.test(wordBefore(question, mean.start, periods))))
+    if (isMixed || (mean && !second && reference.test(wordBefore(q, mean.start, periods))))
       return third ? undefined : ofAverage();
     if (by && by !== 'month') return second || isOneMonth ? undefined : split(by, first?.months);
     if (!first) return withoutTime();
     if (third) return { plan: { shape: 'many', groups: inOrder(times) } };
-    if (second) return two(first, second);
+    if (second) {
+      const pair = two(first, second);
+      const { subject, groups } = pair.plan;
+      if (!isEvery || !subject) return pair;
+      return first.months.length === second.months.length
+        ? { plan: { shape: 'each', groups, subject } }
+        : undefined;
+    }
     return first.isMonth ? ofMonth(first) : ofSpan(first);
   }
 
@@ -123,8 +134,8 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
     const groups = inOrder([a, b]) as [Group, Group];
     // In "was May higher than June" it is May, unless "than" stands before it.
     const isAfter = reference.test(a.opening ?? '') && !reference.test(b.opening ?? '');
-    const subject = claim && comparative.test(said) ? { subject: isAfter ? b : a } : {};
-    return { plan: { shape: 'two' as const, groups, ...subject }, remark };
+    const subject = claim && comparative.test(said) ? (isAfter ? b : a) : undefined;
+    return { plan: { shape: 'two' as const, groups, ...(subject && { subject }) }, remark };
   }
 
   function againstLatest(time: Group, own: Group = present) {

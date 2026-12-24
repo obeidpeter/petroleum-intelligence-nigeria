@@ -1,18 +1,18 @@
 // "What is X", "meaning of X", "X explained": the definition, when X is all that the question names.
 import type { Context, Token } from '../../contract.ts';
 import { listOf, recordHeadline } from '../../respond/words.ts';
-import { spansOf } from '../../taggers/span.ts';
+import { spansOf, tokensOf, indexesOf, hasWord } from '../../taggers/span.ts';
 import type { Entity } from '../../../shared/types.ts';
-import { confidence } from '../confidence.ts';
+import { certain, possible } from '../confidence.ts';
 import { saysSomething } from '../text-words.ts';
 import type { Reply } from '../reply.ts';
 import { answerFrom, entryOf, termOf } from './entry.ts';
 import type { Request } from './read.ts';
 
-export function defineReply(request: Request, context: Context): Reply | undefined {
-  const { question, terms, isExplicit, isWhatIs, phrase, tail, sector } = request;
-  const { tokens, spans } = question;
-  const entries = terms.flatMap(({ id }) => termOf(id, context) ?? []);
+export function defineReply(request: Request, ctx: Context): Reply | undefined {
+  const { q, terms, isExplicit, isWhatIs, phrase, tail, sector } = request;
+  const { tokens, spans } = q;
+  const entries = terms.flatMap(({ id }) => termOf(id, ctx) ?? []);
   const [term, ...others] = entries;
   if (!term || entries.length !== terms.length) return undefined;
   const inName = new Set(terms.flatMap((it) => it.tokens));
@@ -22,15 +22,17 @@ export function defineReply(request: Request, context: Context): Reply | undefin
   if (others.length && !isListOf(request)) return undefined;
   /** "Condensate production" is the name of a figure, and its meaning is that of condensate. */
   const inFigure = new Set(
-    spansOf(question, 'measure')
-      .filter(({ tokens: at }) => isExplicit && at.some((index) => inName.has(index)))
-      .flatMap((span) => span.tokens),
+    tokensOf(
+      spansOf(q, 'measure').filter(
+        ({ tokens: at }) => isExplicit && at.some((index) => inName.has(index)),
+      ),
+    ),
   );
   /** "Is NMDPRA a government agency": the definition says what it is. */
   const isKind =
     /^(is|are)$/.test(tokens[0]?.text ?? '') &&
     terms[0]?.tokens[0] === 1 &&
-    [...phrase, ...tail].some(({ text }) => kindWords.test(text));
+    hasWord([...phrase, ...tail], kindWords);
   /** "Overriding" in "an overriding royalty interest": then the name is that of something else. */
   const isOther = (token: Token) =>
     says(token) &&
@@ -43,7 +45,7 @@ export function defineReply(request: Request, context: Context): Reply | undefin
     !more.length &&
     tokens.every((token) => inName.has(token.index) || isKind || !asksMore.test(token.text));
   if (!isExplicit && !(isWhatIs && !more.length) && !isBare) return undefined;
-  const asked = spansOf(question, 'question').filter(
+  const asked = spansOf(q, 'question').filter(
     ({ value }) => value.word !== 'meaning' && !(isExplicit && value.word === 'which'),
   );
   if (asked.some((span) => !span.optional)) return undefined;
@@ -61,16 +63,16 @@ export function defineReply(request: Request, context: Context): Reply | undefin
   if (isElsewhere) return undefined;
   const title = listOf(entries.map((entry) => entry.term));
   return {
-    score: isExplicit || isWhatIs || isKind ? confidence.certain : confidence.possible,
+    score: isExplicit || isWhatIs || isKind ? certain : possible,
     reason: `the question asks for the meaning of "${title}"`,
     uses: spans.filter(
       (span) =>
         !span.optional &&
         (isIn(span.tokens) || span.type === 'question' || span.type === 'measure'),
     ),
-    words: tokens.filter((token) => !says(token) || !isOther(token)).map(({ index }) => index),
+    words: indexesOf(tokens.filter((token) => !says(token) || !isOther(token))),
     loose: true,
-    draft: answerFrom(entries, 'define', context, {
+    draft: answerFrom(entries, 'define', ctx, {
       title,
       reading: `${recordHeadline(title, others.length ? 'glossary terms' : 'glossary term')}.`,
       blocks: others.length
@@ -81,7 +83,7 @@ export function defineReply(request: Request, context: Context): Reply | undefin
 }
 
 /** "Explain upstream, midstream and downstream": names with nothing but commas and "and" between. */
-function isListOf({ question: { tokens }, terms }: Request): boolean {
+function isListOf({ q: { tokens }, terms }: Request): boolean {
   const at = terms.flatMap((term) => term.tokens).sort((a, b) => a - b);
   const names = new Set(at);
   return tokens

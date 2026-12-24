@@ -2,6 +2,8 @@
 import type { Context, Draft, DraftBlock, ParsedQuery, SeriesView } from '../../contract.ts';
 import { answerFrom, type Frame } from '../../respond/quote.ts';
 import type { Words } from '../subject-words.ts';
+import { prose } from '../../respond/blocks.ts';
+import { unique } from '../../../shared/unique.ts';
 
 export interface SiteReply extends Omit<Frame, 'query'> {
   /** The words it understands besides those about the site. */
@@ -11,33 +13,31 @@ export interface SiteReply extends Omit<Frame, 'query'> {
   /** Addresses for respond/quote.ts. */
   from?: string;
   query?: Partial<ParsedQuery>;
+  /** The pages say nothing of what is asked. The texts are the nearest that they have. */
+  isUnsaid?: boolean;
 }
 
-export function draftOf(reply: SiteReply, context: Context): Draft | null {
+export function draftOf(reply: SiteReply, ctx: Context): Draft | null {
   const { from = '', title, reading, query, before, after, cites, links, results } = reply;
   const frame = { title, reading, before, after, cites, links, results };
-  return answerFrom(from, { ...frame, query: { intent: 'meta', ...query } }, context);
+  const draft = answerFrom(from, { ...frame, query: { intent: 'meta', ...query } }, ctx);
+  return draft && reply.isUnsaid ? { ...draft, kind: 'not_covered' } : draft;
 }
 
-export const siteBlock = (label: string, text: string): DraftBlock => ({
-  type: 'text',
-  label,
-  text,
-});
+export const siteBlock = (label: string, text: string): DraftBlock => prose(label, text);
 
 export const sourceOf = (id: string, { data }: Context) =>
   data.sources.find((source) => source.id === id);
 
 /** "NUPRC", or the full name of a publisher that is not known by its letters. */
-export function publisherOf(id: string, context: Context): string {
-  const { publisher = id, publisherId = '' } = sourceOf(id, context) ?? {};
+export function publisherOf(id: string, ctx: Context): string {
+  const { publisher = id, publisherId = '' } = sourceOf(id, ctx) ?? {};
   return /^(nuprc|nmdpra|cbn|nbs)$/.test(publisherId) ? publisherId.toUpperCase() : publisher;
 }
 
 /** Each publisher once. */
-export const publishersOf = (ids: readonly string[], context: Context): string[] => [
-  ...new Set(ids.map((id) => publisherOf(id, context))),
-];
+export const publishersOf = (ids: readonly string[], ctx: Context): string[] =>
+  unique(ids.map((id) => publisherOf(id, ctx)));
 
 export const citing = (ids: readonly string[]) => ids.map((source) => ({ source }));
 
@@ -66,6 +66,4 @@ export const sourceIn = ({ measure, points, latest }: View): string =>
   points.get(latest)?.sources[0] ?? measure.sources[0] ?? '';
 
 /** The documents behind the main figures. */
-export const mainSources = (context: Context): string[] => [
-  ...new Set(mainViews(context).map(sourceIn)),
-];
+export const mainSources = (ctx: Context): string[] => unique(mainViews(ctx).map(sourceIn));

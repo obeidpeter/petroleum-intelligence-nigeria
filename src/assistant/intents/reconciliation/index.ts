@@ -5,7 +5,7 @@ import { readRequest } from './read.ts';
 
 const reconciliation: IntentModule = {
   priority: 90,
-  score: (question, context) => readRequest(question, context) ?? null,
-  run: (question, context) => readRequest(question, context)?.run() ?? null,
+  score: (q, ctx) => readRequest(q, ctx) ?? null,
+  run: (q, ctx) => readRequest(q, ctx)?.run() ?? null,
 };
 export default reconciliation;

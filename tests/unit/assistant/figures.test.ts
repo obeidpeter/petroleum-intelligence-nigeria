@@ -164,6 +164,7 @@ test('what a figure lacks is said for the right reason', () => {
 
 test('more ways to ask for a figure', () => {
   checkReplies(`
+    crude oil production in the eighth month of 2026 => answer: {crude 2026-08} | August 2026
     crude production in March 2026 according to NUPRC => answer: {crude 2026-03}
     diesel supply in May 2026 according to the NMDPRA => answer: {diesel-supply 2026-05}
     diesel supply in May 2026 according to NUPRC => not_covered

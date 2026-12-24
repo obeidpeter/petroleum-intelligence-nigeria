@@ -1,14 +1,16 @@
 // The tables of data/tables/: how many licences there are, and what the World Bank saw from space.
 // A table answers only for its own rows and columns, so every word has to be understood.
+import { byId } from '../../../shared/by-id.ts';
 import type { Context, DraftBlock, TaggedQuestion } from '../../contract.ts';
 import { linkToRecord } from '../../respond/links.ts';
 import { figure, listOf, lowerFirst, recordHeadline } from '../../respond/words.ts';
-import { spansOf } from '../../taggers/span.ts';
+import { namesOfKind, spansOf, wordsOf } from '../../taggers/span.ts';
 import { formatDate } from '../../../shared/format.ts';
 import type { Entity } from '../../../shared/types.ts';
-import { confidence } from '../confidence.ts';
-import { wordsOf } from '../passages.ts';
-import { contentQuery, textBlock, wholeQuestion, type Reply } from '../reply.ts';
+import { certain } from '../confidence.ts';
+
+import { covers, prose } from '../../respond/blocks.ts';
+import { contentQuery, wholeQuestion, type Reply } from '../reply.ts';
 import { isAsking } from '../text-words.ts';
 import { terrainsIn } from './blocks.ts';
 
@@ -18,38 +20,35 @@ type Row = Table['rows'][number];
 const tableOf = (id: string | undefined, { data }: Context) =>
   data.tables.find((table) => table.id === id);
 
-export const tablesReply = (question: TaggedQuestion, context: Context): Reply | undefined =>
-  licencesReply(question, context) ?? yearReply(question, context) ?? wholeTable(question, context);
+export const tablesReply = (q: TaggedQuestion, ctx: Context): Reply | undefined =>
+  licencesReply(q, ctx) ?? yearReply(q, ctx) ?? wholeTable(q, ctx);
 
 const cellOf = ({ columns }: Table, row: Row, column: string) =>
   row[columns.findIndex(({ id }) => id === column)];
 
 /** The answer, what belongs to it, and the notes of the table. */
 function replyFrom(
-  question: TaggedQuestion,
+  q: TaggedQuestion,
   table: Table,
   blocks: DraftBlock[],
-  context: Context,
+  ctx: Context,
   {
     kind = 'answer',
     title = table.title,
   }: { kind?: 'answer' | 'not_covered'; title?: string } = {},
 ): Reply {
   return {
-    score: confidence.certain,
+    score: certain,
     reason: `the table "${table.shortTitle}" has this row and column`,
-    ...wholeQuestion(question),
+    ...wholeQuestion(q),
     draft: {
       kind,
       title,
       reading: `${recordHeadline(table.title, 'table')}.`,
       query: contentQuery([`table/${table.id}`]),
-      blocks: [
-        ...blocks,
-        ...(table.notes.length ? [textBlock('Notes', table.notes.join(' '))] : []),
-      ],
+      blocks: [...blocks, ...(table.notes.length ? [prose('Notes', table.notes.join(' '))] : [])],
       cites: [{ source: table.source }],
-      links: [linkToRecord('table', table.id, context) ?? []].flat(),
+      links: [linkToRecord('table', table.id, ctx) ?? []].flat(),
     },
   };
 }
@@ -58,14 +57,14 @@ function replyFrom(
 
 /** Beside the words of asking. "Production" alone is missing: the register does not have it. */
 const ofLicences =
-  /^(register|waters?|oil|gas|petroleum|licences?|leases?|titles?|held|hold|types?|terrains?|exist|existing|remain|remaining|left|with|contracts?|mining|prospecting|exploration|area|areas)$/;
+  /^(register|waters?|oil|gas|petroleum|licences?|leases?|titles?|held|hold|lie|lies|lying|located|situated|types?|terrains?|exist|existing|remain|remaining|left|with|contracts?|mining|prospecting|exploration|area|areas)$/;
 const contracts = [
   ['sole-risk', /\bsole risk\b/],
   ['joint-venture', /\b(joint ventures?|jvs?)\b/],
   ['production-sharing', /\b(production sharing|pscs?)\b/],
 ] as const;
 const ofExpiry =
-  /\b(have |has )?(no|without)( an?)? (expiry )?date|\bexpir\w+( date)?( in| by)?( the year)?( 20\d\d)?/;
+  /\b(have |has )?(no|without)( an?)? (expiry )?date|\b(expir\w+|(run|runs|running) out|laps(e|es|ed|ing)|come to an end)( date)?( in| by| during| within)?( the year)?( 20\d\d)?/;
 const columnFor: Partial<Record<string, readonly [column: string, words: string]>> = {
   Onshore: ['onshore', 'onshore'],
   'Shallow water': ['shelf', 'on the continental shelf, in shallow water'],
@@ -76,11 +75,11 @@ const columnFor: Partial<Record<string, readonly [column: string, words: string]
 const lettersIn = (row: Row): string[] => String(row[0]).match(/\b[A-Z]{3}\b/g) ?? [];
 
 /** The types that a question names, by their letters or by a term of the glossary that has them. */
-function typesIn(question: TaggedQuestion, { data }: Context) {
-  const words = wordsOf(question);
+function typesIn(q: TaggedQuestion, { data }: Context) {
+  const words = wordsOf(q);
   const letters = new Set<string>();
   const at = new Set<number>();
-  for (const { value, tokens } of spansOf(question, 'entity')) {
+  for (const { value, tokens } of spansOf(q, 'entity')) {
     if (value.kind !== 'term') continue;
     const own = value.ids
       .flatMap((id) => data.glossary.find((term) => term.id === id)?.aliases ?? [])
@@ -94,21 +93,21 @@ function typesIn(question: TaggedQuestion, { data }: Context) {
   return { letters, at };
 }
 
-function licencesReply(question: TaggedQuestion, context: Context): Reply | undefined {
-  const words = wordsOf(question);
+function licencesReply(q: TaggedQuestion, ctx: Context): Reply | undefined {
+  const words = wordsOf(q);
   if (!/\b(how many|number of|count of|total)\b/.test(words)) return undefined;
-  const { letters, at } = typesIn(question, context);
+  const { letters, at } = typesIn(q, ctx);
   const contract = contracts.find(([, name]) => name.test(words));
   const expiry = ofExpiry.exec(words)?.[0];
   if (!letters.size && !contract && !/\b(licences?|leases?|titles?)\b/.test(words))
     return undefined;
-  const { terrains, words: terrainWords } = terrainsIn(question);
+  const { terrains, words: terrainWords } = terrainsIn(q);
   // The words of the contract and of the date are taken out, and the rest has to be known.
   const others = `${words.replace(contract?.[1] ?? /$^/, '')} `
     .replace(expiry ?? /$^/, '')
     .split(' ');
   const known = new Set(
-    question.tokens
+    q.tokens
       .filter(({ index }) => at.has(index) || terrainWords.includes(index))
       .map(({ text }) => text),
   );
@@ -118,9 +117,9 @@ function licencesReply(question: TaggedQuestion, context: Context): Reply | unde
   // No table has two of these at once.
   if ([expiry && (letters.size || 1), contract && 1, columns.length].filter(Boolean).length > 1)
     return undefined;
-  if (expiry) return letters.size ? undefined : expiryReply(question, expiry, context);
+  if (expiry) return letters.size ? undefined : expiryReply(q, expiry, ctx);
 
-  const table = tableOf(contract ? 'licences-by-contract' : 'licence-counts', context);
+  const table = tableOf(contract ? 'licences-by-contract' : 'licence-counts', ctx);
   const all = table?.rows.at(-1);
   if (!table || !all || columns.includes(undefined)) return undefined;
   const asked = table.rows.filter((row) => lettersIn(row).some((name) => letters.has(name)));
@@ -135,7 +134,7 @@ function licencesReply(question: TaggedQuestion, context: Context): Reply | unde
   const name = (row: Row) => lowerFirst(String(row[0]));
   const what = asked.length ? listOf(asked.map(name)) : 'licences and leases for oil and gas';
   const how = contract
-    ? ` are listed as ${lowerFirst(table.columns.find(({ id }) => id === contract[0])?.label ?? '')}`
+    ? ` are listed as ${lowerFirst(byId(table.columns, contract[0])?.label ?? '')}`
     : columns.length
       ? ` ${listOf(columns.map((it) => it![1]))}`
       : '';
@@ -144,27 +143,27 @@ function licencesReply(question: TaggedQuestion, context: Context): Reply | unde
     (row) => valueOf(row),
   );
   return replyFrom(
-    question,
+    q,
     table,
     [
-      textBlock(
+      prose(
         'Answer',
         `${total()} ${what}${how}, in ${register(table)}.${contract ? ` That is of ${total(['all'])} in all.` : ''}`,
       ),
       ...(parts.length
-        ? [textBlock('By type', `${listOf(parts.map((row) => `${valueOf(row)} ${name(row)}`))}.`)]
+        ? [prose('By type', `${listOf(parts.map((row) => `${valueOf(row)} ${name(row)}`))}.`)]
         : []),
-      ...(contract && table.method ? [textBlock('How they are counted', table.method)] : []),
+      ...(contract && table.method ? [prose('How they are counted', table.method)] : []),
     ],
-    context,
+    ctx,
     { title: `${total()} ${what}${how}` },
   );
 }
 
 const register = ({ asOf }: Table) => `NUPRC’s register${asOf ? ` of ${formatDate(asOf)}` : ''}`;
 
-function expiryReply(question: TaggedQuestion, asked: string, context: Context): Reply | undefined {
-  const table = tableOf('licences-by-expiry', context);
+function expiryReply(q: TaggedQuestion, asked: string, ctx: Context): Reply | undefined {
+  const table = tableOf('licences-by-expiry', ctx);
   const year = Number(/20\d\d/.exec(asked)?.[0]);
   const row = table?.rows.find(([name]) => {
     const label = String(name);
@@ -185,20 +184,20 @@ function expiryReply(question: TaggedQuestion, asked: string, context: Context):
       : 'have no expiry date, because their conversion is in progress'
     : `have a printed expiry date ${label === String(year) ? `in ${label}` : `in the group “${label}”`}`;
   return replyFrom(
-    question,
+    q,
     table,
     [
-      textBlock('Answer', `${row[1]} licences and leases ${when}, in ${register(table)}.`),
+      prose('Answer', `${row[1]} licences and leases ${when}, in ${register(table)}.`),
       ...(isGroup
         ? [
-            textBlock(
+            prose(
               'Why a group',
               `The table counts these years together and has no count for ${year} alone.`,
             ),
           ]
         : []),
     ],
-    context,
+    ctx,
     { title: `${row[1]} licences and leases ${when}` },
   );
 }
@@ -220,25 +219,25 @@ const ofYears = [
   },
 ];
 
-function yearReply(question: TaggedQuestion, context: Context): Reply | undefined {
-  const words = wordsOf(question);
+function yearReply(q: TaggedQuestion, ctx: Context): Reply | undefined {
+  const words = wordsOf(q);
   const kind = ofYears.find(({ asks }) => asks.test(words));
-  const table = tableOf(kind?.id, context);
+  const table = tableOf(kind?.id, ctx);
   const others = words.split(' ').filter((word) => !isAsking(word) && !kind?.words.test(word));
   const [year] = others;
   if (!table || others.length > 1 || (year && !/^(19|20)\d\d$/.test(year))) return undefined;
   const row = year ? table.rows.find(([it]) => String(it) === year) : table.rows.at(-1);
   if (!row)
     return replyFrom(
-      question,
+      q,
       table,
       [
-        textBlock(
+        prose(
           'Why',
           `The table has ${listOf(table.rows.map(([it]) => String(it)))}, and no figure for ${year}.`,
         ),
       ],
-      context,
+      ctx,
       { kind: 'not_covered', title: `${table.shortTitle}: nothing for ${year}` },
     );
   const column =
@@ -247,18 +246,18 @@ function yearReply(question: TaggedQuestion, context: Context): Reply | undefine
       : /\bflares\b/.test(words)
         ? 'flares'
         : 'total';
-  const { label = '', unit = '' } = table.columns.find(({ id }) => id === column) ?? {};
+  const { label = '', unit = '' } = byId(table.columns, column) ?? {};
   const value = Number(cellOf(table, row, column));
   const months = cellOf(table, row, 'months');
   const amount = figure(value, unit || 'flares', String(value).split('.')[1]?.length ?? 0);
   return replyFrom(
-    question,
+    q,
     table,
     [
-      textBlock('Answer', `${label}, ${months ? `${String(months)} ` : ''}${row[0]}: ${amount}.`),
-      textBlock('What it covers', table.description),
+      prose('Answer', `${label}, ${months ? `${String(months)} ` : ''}${row[0]}: ${amount}.`),
+      covers(table),
     ],
-    context,
+    ctx,
     { title: `${table.shortTitle}, ${row[0]}: ${amount}` },
   );
 }
@@ -266,22 +265,20 @@ function yearReply(question: TaggedQuestion, context: Context): Reply | undefine
 // ---------- A table as a whole ----------
 
 /** "Licences by contract type": the name of a table and nothing else. */
-function wholeTable(question: TaggedQuestion, context: Context): Reply | undefined {
-  const [named, ...others] = spansOf(question, 'entity').filter(
-    ({ value }) => value.kind === 'table',
-  );
+function wholeTable(q: TaggedQuestion, ctx: Context): Reply | undefined {
+  const [named, ...others] = namesOfKind(q, 'table');
   const [id, ...more] = named?.value.ids ?? [];
-  const table = tableOf(id, context);
+  const table = tableOf(id, ctx);
   if (!named || !table || others.length || more.length) return undefined;
   // How two sources of one figure differ is for the intent about reconciliation.
   if (/^(crude-sources-compared|oil-2025-reconciled)$/.test(table.id)) return undefined;
-  const isName = question.tokens.every(
+  const isName = q.tokens.every(
     ({ index, text }) =>
       named.tokens.includes(index) || isAsking(text) || ofLicences.test(text) || text === 'table',
   );
-  if (!isName || spansOf(question, 'question').some((span) => !span.optional)) return undefined;
+  if (!isName || spansOf(q, 'question').some((span) => !span.optional)) return undefined;
   return replyFrom(
-    question,
+    q,
     table,
     [
       {
@@ -298,8 +295,8 @@ function wholeTable(question: TaggedQuestion, context: Context): Reply | undefin
           ),
         ),
       },
-      textBlock('What it shows', table.description),
+      prose('What it shows', table.description),
     ],
-    context,
+    ctx,
   );
 }

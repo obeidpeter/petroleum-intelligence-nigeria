@@ -9,6 +9,7 @@ import type {
   Draft,
   IntentModule,
   Option,
+  ParsedQuery,
   Role,
   Span,
   SpanType,
@@ -17,15 +18,18 @@ import type {
 } from './contract.ts';
 import { viewOf } from './engine/index.ts';
 import { arbitrate, rankIntents, type Candidate, type Verdict } from './intents/arbitrate.ts';
+import { withoutAsides } from './intents/asides.ts';
 import intentFolders from './intents/index.gen.ts';
-import { firstOf, leftOut } from './intents/parts.ts';
+import { afterStatement, firstOf, halvesOf, leftOut } from './intents/parts.ts';
+import { prose } from './respond/blocks.ts';
 import { figureNamed } from './intents/reply.ts';
 import { buildLexicon } from './lexicon/index.ts';
 import { readQuestion } from './normalise/index.ts';
 import { respond } from './respond/index.ts';
+import { listOf } from './respond/words.ts';
 import taggerFolders from './taggers/index.gen.ts';
 import { tag } from './taggers/resolve.ts';
-import { spansOf } from './taggers/span.ts';
+import { spansOf, hasWord } from './taggers/span.ts';
 
 const allIntents: Readonly<Record<string, IntentModule>> = intentFolders;
 const taggers: readonly Tagger[] = Object.values(taggerFolders);
@@ -45,14 +49,14 @@ const prepare = oncePer((data: SiteData) => {
 export function contextFor(data: SiteData, now: string, role: Role = 'public'): Context {
   const { lexicon, measures, contexts } = prepare(data);
   const key = `${now} ${role}`;
-  let context = contexts.get(key);
-  if (!context) {
+  let ctx = contexts.get(key);
+  if (!ctx) {
     // Yesterday's is of no use any more.
     if (contexts.size > 3) contexts.clear();
-    context = { data, now, role, lexicon, measures };
-    contexts.set(key, context);
+    ctx = { data, now, role, lexicon, measures };
+    contexts.set(key, ctx);
   }
-  return context;
+  return ctx;
 }
 
 /** Everything the assistant thought on the way to an answer, for tests and for debugging. */
@@ -76,20 +80,19 @@ export interface TraceOptions {
 /** What a question about figures is made of. */
 const figureSpans: ReadonlySet<SpanType> = new Set(['measure', 'period', 'operation', 'unit']);
 
-export function readAndTag(text: string, context: Context): TaggedQuestion {
-  const question = readQuestion(text, context.lexicon);
-  return { ...question, spans: tag(question, taggers, context) };
+export function readAndTag(text: string, ctx: Context): TaggedQuestion {
+  const q = readQuestion(text, ctx.lexicon);
+  return { ...q, spans: tag(q, taggers, ctx) };
 }
 
 export function trace(
   text: string,
-  context: Context,
+  ctx: Context,
   { intents = allIntents }: TraceOptions = {},
 ): Trace {
-  const read = (own: string) => {
-    const question = readAndTag(own, context);
-    const candidates = rankIntents(intents, question, context);
-    return { question, candidates, verdict: arbitrate(candidates, question, context) };
+  const read = (own: string, q = readAndTag(own, ctx)) => {
+    const candidates = rankIntents(intents, q, ctx);
+    return { q, candidates, verdict: arbitrate(candidates, q, ctx) };
   };
   /** Whether a question leads to a reply that takes every word of it into account. */
   const works = (option: Option) => {
@@ -98,45 +101,124 @@ export function trace(
   };
 
   /** "What was oil production in March, and can I export it?" The rest is named as not answered. */
-  const firstAlone = (question: TaggedQuestion): Draft | undefined => {
-    const { first, others = [] } = firstOf(question) ?? {};
+  const firstAlone = (q: TaggedQuestion): Draft | undefined => {
+    const { first, others = [] } = firstOf(q) ?? {};
+    // Each of the others is read as well, and with more of them that takes too long.
+    if (others.length > 6) return undefined;
     // "How much was crude, and how much was condensate by Shell": the last words may be about both.
     const mayBeAboutBoth = (other: string) => {
-      const { question: tagged, verdict: own } = read(other);
+      const { q: tagged, verdict: own } = read(other);
       const isAboutFigures =
         tagged.spans.some(({ type }) => figureSpans.has(type)) ||
-        tagged.tokens.some(({ text }) => /^(each|those|these|them)$/.test(text));
+        hasWord(tagged.tokens, /^(each|those|these|them)$/);
       const isAnswered = own.draft?.kind === 'answer' && own.draft.query.measures.length > 0;
       return isAboutFigures && !isAnswered;
     };
-    const draft = first && !others.some(mayBeAboutBoth) && read(first).verdict.draft;
-    return draft && draft.kind === 'answer'
+    const draft = first && read(first).verdict.draft;
+    return draft &&
+      draft.kind === 'answer' &&
+      !(draft.query.measures[0] && others.some(mayBeAboutBoth))
       ? { ...draft, blocks: [leftOut(others), ...(draft.blocks ?? [])] }
       : undefined;
   };
 
-  const { question, candidates, verdict } = read(text);
-  const reasons = spansOf(question, 'period').flatMap(({ value }) =>
-    value.form === 'month' ? (value.because ?? []) : [],
-  );
-  const tried = verdict.draft ?? askWhichWord(question);
-  const options = tried?.options?.filter(works) ?? [];
-  const isOpen = tried?.kind === 'clarify' && options.length < 2;
-  const draft =
-    tried && !isOpen
-      ? { ...tried, ...(tried.options ? { options } : {}) }
-      : (firstAlone(question) ?? withoutAnswer(question, verdict, context));
-  const corrections = question.tokens.flatMap((token) => token.corrected ?? []);
+  /** "I am a student. How much gas was flared in 2025?" Only the question is read. */
+  const questionAlone = (q: TaggedQuestion): Draft | undefined => {
+    const { said, question, isOnBusiness } = afterStatement(q) ?? {};
+    const draft = question ? read(question).verdict.draft : undefined;
+    const isFigure = (draft?.query.measures.length ?? 0) > 0;
+    // "No figure for June 2026" is about the question as well. After "I have a depot", how long a
+    // licence lasts is a question about the depot.
+    const isAbout =
+      (draft?.kind === 'answer' && (isFigure || !isOnBusiness)) ||
+      (draft?.kind === 'not_covered' && isFigure);
+    return draft && isAbout
+      ? {
+          ...draft,
+          blocks: [
+            ...(draft.blocks ?? []),
+            prose('Left aside', `"${said}" stands before the question and was not read.`),
+          ],
+        }
+      : undefined;
+  };
+
+  /** "Crude exports and crude production in october": the half that the site has, and the other named. */
+  const oneHalf = (q: TaggedQuestion): Draft | undefined => {
+    for (const { own, dated, other } of halvesOf(q)) {
+      const { draft } = read(dated ?? own).verdict;
+      if (draft?.kind !== 'answer' || !draft.query.measures.length) continue;
+      const rest = read(other).verdict.draft;
+      if (rest?.kind === 'answer' || rest?.kind === 'not_covered')
+        return { ...draft, blocks: [leftOut([other]), ...(draft.blocks ?? [])] };
+    }
+    return undefined;
+  };
+
+  /** The reply to a message, and how it came about. */
+  const settle = (message: string, tagged?: TaggedQuestion) => {
+    const { q, candidates, verdict } = read(message, tagged);
+    const reasons = spansOf(q, 'period').flatMap(({ value }) =>
+      'because' in value ? (value.because ?? []) : [],
+    );
+    const tried = verdict.draft ?? askWhichWord(q);
+    const options = tried?.options?.filter(works) ?? [];
+    const isOpen = tried?.kind === 'clarify' && options.length < 2;
+    // A request for what is not public gets no answer to any part of it. A text that has the words
+    // of "how much does it cost, and how long does it take" need not give the amount.
+    const isWhole =
+      tried?.kind === 'not_covered'
+        ? tried.query.intent === 'restricted'
+        : tried?.query.intent !== 'content' || !hasWord(q.tokens, /^(much|cost|fee)s?$/);
+    const isAnswered = Boolean(tried && !isOpen && isWhole);
+    const isAboutFigures = (tried?.query.measures.length ?? 0) > 0;
+    const mayBeHalf =
+      !isAboutFigures && tried?.query.intent !== 'restricted' && spansOf(q, 'measure').length > 0;
+    const alone =
+      (isAnswered ? undefined : (firstAlone(q) ?? questionAlone(q))) ??
+      (mayBeHalf ? oneHalf(q) : undefined);
+    const draft =
+      alone ??
+      (tried && !isOpen
+        ? { ...tried, ...(tried.options ? { options } : {}) }
+        : withoutAnswer(q, verdict, ctx));
+    return {
+      question: q,
+      candidates,
+      verdict,
+      isSettled: isAnswered || alone !== undefined,
+      draft: { ...draft, reading: [draft.reading, ...reasons].join(' ') },
+      notUsed: alone ? [] : verdict.notUsed,
+      dropped: (verdict.draft?.options ?? []).filter((option) => !options.includes(option)),
+    };
+  };
+
+  /** "How many rigs were active in March? Asking for a friend." The remark is left aside. */
+  const tagged = readAndTag(text, ctx);
+  const aside = withoutAsides(tagged, ctx);
+  const inner = aside && settle(aside.question);
+  // Within a sentence, "for a report" says what a figure or a meaning is for, but it says which fee
+  // or which licence is asked for.
+  const isClear = (query: ParsedQuery) =>
+    !aside?.isInside ||
+    query.measures.length > 0 ||
+    /^(glossary|asset|state|meta)$/.test(query.intent);
+  const isWithout = inner?.isSettled && isClear(inner.draft.query);
+  const own = isWithout ? undefined : settle(text, tagged);
+  const { draft, notUsed, ...rest } = own ?? inner!;
+  const said = isWithout ? aside!.said : [];
+  const blocks = draft.blocks ?? [];
+  const leftAside = `${listOf(said.map((words) => `"${words}"`))} ${said.length > 1 ? 'were' : 'was'} not read as part of the question.`;
   return {
-    question,
-    candidates,
-    verdict,
+    question: tagged,
+    candidates: rest.candidates,
+    verdict: rest.verdict,
     response: respond(
-      { ...draft, reading: [draft.reading, ...reasons].join(' ') },
-      { corrections, notUsed: verdict.notUsed },
-      context,
+      { ...draft, blocks: said.length ? [...blocks, prose('Left aside', leftAside)] : blocks },
+      { corrections: tagged.tokens.flatMap(({ corrected }) => corrected ?? []), notUsed },
+      ctx,
     ),
-    dropped: (verdict.draft?.options ?? []).filter((option) => !options.includes(option)),
+    dropped: rest.dropped,
   };
 }
 
@@ -144,14 +226,14 @@ export function trace(
  * A question that names a measure or a time asks for a figure. The refusal then says what stood in
  * the way, even when no intent wanted the question.
  */
-function withoutAnswer(question: TaggedQuestion, { stopped }: Verdict, context: Context): Draft {
-  const lacking = figureNamed(question);
-  if (stopped) return refuse(question, stopped.account.blocking, context, lacking);
+function withoutAnswer(q: TaggedQuestion, { stopped }: Verdict, ctx: Context): Draft {
+  const lacking = figureNamed(q);
+  if (stopped) return refuse(q, stopped.account.blocking, ctx, lacking);
   const isRead = (span: Span) =>
     span.type === 'measure' || (span.type === 'period' && span.value.form !== 'unread');
-  const asksForFigure = spansOf(question, 'period').length > 0 || question.spans.some(isRead);
-  const { blocking } = account(question, { uses: question.spans.filter(isRead) });
+  const asksForFigure = spansOf(q, 'period').length > 0 || q.spans.some(isRead);
+  const { blocking } = account(q, { uses: q.spans.filter(isRead) });
   return asksForFigure && blocking.length
-    ? refuse(question, blocking, context, lacking)
-    : notUnderstood(question, context);
+    ? refuse(q, blocking, ctx, lacking)
+    : notUnderstood(q, ctx);
 }

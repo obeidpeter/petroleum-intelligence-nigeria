@@ -5,15 +5,18 @@ import { compareReply } from './compare.ts';
 import { defineReply } from './define.ts';
 import { detailReply } from './detail.ts';
 import { unknownReply } from './unknown.ts';
+import { quotaReply } from './quota.ts';
 import { read } from './read.ts';
 
-export default replyingWith(30, (question, context) => {
-  const request = read(question, context);
-  if (asksInstitution(question, context) || asksForFigure(question)) return undefined;
+export default replyingWith(30, (q, ctx) => {
+  const quota = quotaReply(q, ctx);
+  if (quota) return quota;
+  const request = read(q, ctx);
+  if (asksInstitution(q, ctx) || asksForFigure(q)) return undefined;
   return (
-    compareReply(request, context) ??
-    defineReply(request, context) ??
-    unknownReply(request, context) ??
-    (isForOthers(question) ? undefined : detailReply(question, context))
+    compareReply(request, ctx) ??
+    defineReply(request, ctx) ??
+    unknownReply(request, ctx) ??
+    (isForOthers(q) ? undefined : detailReply(q, ctx))
   );
 });

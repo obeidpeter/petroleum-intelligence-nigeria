@@ -20,10 +20,15 @@ const isJoined = RegExp(`;|compar|^[ ,-]+${joint} | ${joint}( (in|for|of|average
 const isList = /^[ ,-]+((and|or|then|in) )*$/;
 const leftOut =
   /[ ,-](exclud\w+|except|without|minus|less|but|not|besides|barring|other than|leaving out|exception of) /;
+/** "In June as a percentage of 2025": the month is in that year, which is also a time itself. */
+const isShare = /\b(share|proportion|fraction|percent\w*) of /;
 const isRepeating = RegExp(`^(,|[ ,]+((${joint}|${comparing}|from) )+)$`);
 
+/** "The 2025 average", "the 2025 monthly mean". */
+const averaged = /^[ -]((annual|yearly|monthly|daily) )?(average|avg|mean)\b/;
+
 const isUndated = (item?: Item): item is Item & { first: number } => item?.text === 'P';
-const date = (item: Item & { first: number }, year: number) => {
+const dayIn = (item: Item & { first: number }, year: number) => {
   item.first += year;
   item.text = 'D';
 };
@@ -38,7 +43,7 @@ export function settleYears(times: readonly Time[], between: Between, { limit }:
   const isLoneYear = (item?: Item): item is Item & { first: number } => {
     const { opener = 'from', isOpen, of } = ownerOf(item) ?? {};
     const isFree = item?.text === 'W' && !item.isWhole && of?.length === 1 && !isOpen;
-    return isFree && /^(from|during)$/.test(opener);
+    return isFree && /^(from|during|thru)$/.test(opener);
   };
 
   const taken = new Set<Item>();
@@ -47,12 +52,18 @@ export function settleYears(times: readonly Time[], between: Between, { limit }:
     const [previous, next] = [items[index - 1], items[index + 1]];
     const [before, after] = [words(previous, year), words(year, next)];
     const isLone = isLoneYear(year);
+    if (isUndated(previous) && isShare.test(before)) {
+      dayIn(previous, year.first as number);
+      continue;
+    }
     const isBehind = isUndated(previous) && !isJoined.test(before);
-    // "2025 without June and July": a year that keeps its own meaning.
-    const keeps = !isBehind && leftOut.test(after);
+    // "2025 without June and July": a year that keeps its own meaning. So does the one in "what
+    // share of the gas of 2025 was flared in June".
+    const isWhole = isShare.test(between(0, year.start)) && /[a-z]{4}/.test(after);
+    const keeps = !isBehind && (leftOut.test(after) || isWhole);
     const month = isBehind ? previous : next;
     if (!isUndated(month) || !(keeps || (isLone && (isBehind || !isJoined.test(after))))) continue;
-    date(month, year.first as number);
+    dayIn(month, year.first as number);
     if (keeps) continue;
     const { start, end } = ownerOf(year) as Time;
     month.extra = range(start, end);
@@ -87,19 +98,22 @@ export function settleYears(times: readonly Time[], between: Between, { limit }:
     const other = known.find((one) => months.indexOf(one) > index) ?? known.at(-1);
     const year = other ? yearOf(other) - at(other) : 12 * Math.floor((limit - last) / 12);
     const isLate = other && lastOf(other) <= limit && year + at(item) + lastOf(item) > limit;
-    date(item, year + at(item) - (isLate ? 12 : 0));
+    dayIn(item, year + at(item) - (isLate ? 12 : 0));
   }
   for (const item of months)
     if (item.isLast && months.some((other) => other !== item && other.first === item.first))
       (item.first as number) -= 12;
 
-  // "June 2025 and 2026" are two Junes. After a list, it could be either.
+  // "June 2025 and 2026" are two Junes, and "higher in June than the 2025 average" is about a year.
+  // After a list, it could be either.
   for (const [index, time] of left.entries()) {
     const [year] = time.of;
     const before = left[index - 1];
     const month = before?.of.at(-1);
     if (!isLoneYear(year) || !before || month?.text !== 'D') continue;
-    if (!isRepeating.test(words(month, year))) continue;
+    const gap = words(month, year);
+    const isAverage = RegExp(comparing).test(gap) && averaged.test(between(year.end));
+    if (!isRepeating.test(gap) || isAverage) continue;
     const own = month.first as number;
     const { start, end } = year;
     const by = year.first - yearOf(month);

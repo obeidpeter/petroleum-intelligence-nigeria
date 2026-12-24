@@ -2,10 +2,10 @@
 import { formatPeriods } from '../../../shared/periods.ts';
 import type { OperationValue } from '../../contract.ts';
 import { collect, nth } from '../../engine/index.ts';
-import { calcOf, statOf, textBlock, viewTable } from '../../respond/blocks.ts';
+import { calcOf, statOf, prose, viewTable } from '../../respond/blocks.ts';
 import type { Limit } from '../../respond/limits.ts';
 import { limitText } from '../../respond/questions.ts';
-import { resultText, upperFirst } from '../../respond/words.ts';
+import { textOf, capital } from '../../respond/words.ts';
 import type { Part } from './parts.ts';
 
 export function thresholdPart(
@@ -33,21 +33,21 @@ export function thresholdPart(
     operation: 'compare',
     text:
       of === 1
-        ? `${resultText(nearest)}, which is ${count ? '' : 'not '}${than}`
+        ? `${textOf(nearest)}, which is ${count ? '' : 'not '}${than}`
         : `${count === of ? `all ${of} months were` : `${count || 'none'} of the ${of} months ${count > 1 ? 'were' : 'was'}`} ${than}`,
     blocks:
       of === 1
         ? [
-            ...basis.points.map((point) => statOf(view.measure, point)),
-            ...(note ? [textBlock('Compared with', note)] : []),
+            ...basis.points.map((it) => statOf(view.measure, it)),
+            ...(note ? [prose('Compared with', note)] : []),
           ]
         : [
             calcOf(
               'Months',
-              `${count ? `${upperFirst(than)}: ${formatPeriods(own)}.` : `The ${isAbove ? 'highest' : 'lowest'} was ${resultText(nearest)} in ${formatPeriods(nearest.months)}.`} ${note}`.trim(),
+              `${count ? `${capital(than)}: ${formatPeriods(own)}.` : `The ${isAbove ? 'highest' : 'lowest'} was ${textOf(nearest)} in ${formatPeriods(nearest.months)}.`} ${note}`.trim(),
               result,
             ),
-            ...(count ? [viewTable(upperFirst(than), view, own)] : []),
+            ...(count ? [viewTable(capital(than), view, own)] : []),
           ],
     results: [result, nearest],
   };

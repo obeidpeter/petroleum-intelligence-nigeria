@@ -1,7 +1,7 @@
 // Replies about a figure over time: everything between two months, the latest movement, and the
 // change of every month or the largest of these.
 import type { Draft, SeriesView } from '../../contract.ts';
-import { compare, latest, point, steps, trend, type Step } from '../../engine/index.ts';
+import { compare, newest, point, stepsOf, trend, type Step } from '../../engine/index.ts';
 import { statsOf } from '../../respond/blocks.ts';
 import {
   changeBlocks,
@@ -16,6 +16,7 @@ import { changeText, fromTo, listOf } from '../../respond/words.ts';
 import { addMonths, formatPeriod, periodRange } from '../../../shared/periods.ts';
 import type { PlanOf, Request } from './plan.ts';
 import { missingText, replyFor } from './say.ts';
+import { unique } from '../../../shared/unique.ts';
 
 /** The first and the last month, the highest and the lowest, and how often the figure rose. */
 export function overSpan(view: SeriesView, { months }: PlanOf<'span'>, request: Request): Draft {
@@ -52,10 +53,10 @@ export function present(view: SeriesView, _plan: PlanOf<'now'>, request: Request
   const yearBefore = addMonths(month, -12);
   const periods = periodRange(yearBefore, month).filter((it) => it >= (view.first ?? ''));
   const whole = trend(view, periods);
-  const others = [...new Set([view.months.at(-2) ?? '', yearBefore])];
+  const others = unique([view.months.at(-2) ?? '', yearBefore]);
   const changes = others
     .filter((other) => view.points.has(other))
-    .map((other) => ({ other, change: compare(point(view, other), latest(view)) }));
+    .map((other) => ({ other, change: compare(point(view, other), newest(view)) }));
   const [first, second] = changes;
   if (!first)
     return missingText(view, request, { operation: 'trend', periods: [month], results: [whole] });
@@ -84,13 +85,15 @@ export function present(view: SeriesView, _plan: PlanOf<'now'>, request: Request
 
 const nouns = { up: 'rise', down: 'fall', any: 'change' };
 
-export function monthly(
+export function byMonth(
   view: SeriesView,
   { months, largest, isWithin, isYearly }: PlanOf<'steps'>,
   request: Request,
 ): Draft {
-  const { percent } = request;
-  const all = isYearly ? steps(view, months, 12) : steps(view, isWithin ? months.slice(1) : months);
+  const { percent, claim, isEvery, isYesNo } = request;
+  const all = isYearly
+    ? stepsOf(view, months, 12)
+    : stepsOf(view, isWithin ? months.slice(1) : months);
   const before = isYearly ? 'on the same month a year before' : 'on the month before';
   const [start, end] = [all[0], all.at(-1)];
   // Months before the first one are used, but nobody asked for them.
@@ -114,12 +117,15 @@ export function monthly(
   const count = (way: string) => all.filter(({ direction }) => direction === way).length;
   const noun = nouns[largest ?? 'any'];
   const range = start === end ? formatPeriod(end.to.month) : fromTo(start.to.month, end.to.month);
+  // "Did it rise every month?"
+  const isTrue = isEvery && isYesNo && claim ? count(claim) === all.length : undefined;
+  const verdict = isTrue === undefined ? '' : isTrue ? 'yes, ' : 'no, ';
   const names = listOf(top.map(({ to }) => formatPeriod(to.month)));
   return replyFor(view, request, {
     operation: 'difference',
     when: largest ? `largest ${noun} ${before}, ${range}` : range,
     said: !largest
-      ? `${countText(all.length, count('up'), count('down'))} ${before}`
+      ? `${verdict}${countText(all.length, count('up'), count('down'))} ${before}`
       : top[0]
         ? `${names}, ${changeText(top[0], { percentFirst: percent })}`
         : 'there was none',

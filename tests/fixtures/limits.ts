@@ -278,7 +278,7 @@ Was oil production 1.7 million barrels a day capacity in June 2026? => none
 Was gas production 245 Bscf net in June 2026? => none
 Does the annual report say 42 rigs for August 2025? => rigs-active 2025-08 | figures for active rigs in August 2025 differ | Another NUPRC file gives 42
 Did Nigeria produce 1.7 million barrels a day in June 2026 according to JODI? => none
-Was crude oil production 1.5 million barrels a day in June 2026 according to the CBN? => crude-cbn 2026-06 | No. | 1.56 mb/d
+Was crude oil production 1.5 million barrels a day in June 2026 according to the CBN? => crude-cbn 2026-06 | No. | 1.56 million barrels a day
 Was gas flared 15,000 MMSCF in December 2025 according to the annual report? => none
 Is it true that the press release said 1.7 million barrels a day for June 2026? => none
 The October 2026 news statement gave oil production as 1,687,710 million barrels. Which figure is correct? => combined 2026-10 | news item | 1,687.71 kb/d | !Yes
@@ -298,10 +298,10 @@ Was gas flared 20,618 MMSCF in December 2025 according to the annual report? => 
 Was oil production 1.7 million barrels a day in June 2025 or June 2026? => none
 Does OPEC agree with NUPRC on oil production? => none
 How much gas did satellites see flared in 2022? => none
-Is 2 million barrels a day the same as 1,500 kb/d? => - | No. 2 million barrels a day is 2,000 thousand barrels a day
-Is 1,500 kb/d equal to 15 million barrels a day? => - | No. 1,500 thousand barrels a day is 1.500 million
+Is 2 million barrels a day the same as 1,500 kb/d? => - | No. 2 million barrels a day is 2,000 kb/d
+Is 1,500 kb/d equal to 15 million barrels a day? => - | No. 1,500 kb/d is 1.500 million
 Is 40 million litres a day the same as 250,000 barrels a day? => - | Yes, rounded. | 251,592 barrels a day
-Is 1.69 million barrels a day the same as 1,687.71 kb/d? => - | Yes, rounded. | 1,690 thousand barrels a day
+Is 1.69 million barrels a day the same as 1,687.71 kb/d? => - | Yes, rounded. | 1,690 kb/d
 `);
 
 /** The text of a reply as a visitor sees it, with figures as they are printed. */

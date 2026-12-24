@@ -3,23 +3,24 @@
 import type { Body, Context, Draft, DraftBlock, Operation } from '../../contract.ts';
 import { linkToRecord } from '../../respond/links.ts';
 import { answerFrom } from '../../respond/quote.ts';
-import { listOf, upperFirst } from '../../respond/words.ts';
+import { listOf, capital } from '../../respond/words.ts';
 import {
   asking,
-  comparing,
+  versusWords,
   describing,
-  fitting,
+  fitsTo,
   oneOf,
   type Said,
   type Words,
 } from '../subject-words.ts';
-import { confidence } from '../confidence.ts';
+import { certain, likely } from '../confidence.ts';
 import { general, licences, trade, type Duty } from './duties.ts';
 import { bodiesIn, roles, sentenceAbout, shortName } from './roles.ts';
 import { statements, type Statement } from './statements.ts';
+import { prose } from '../../respond/blocks.ts';
 
 export interface Asked {
-  context: Context;
+  ctx: Context;
   /** The question in plain words, with the id of a body for its name. */
   said: Said;
   /** The bodies and the activities named, each once, in order. */
@@ -39,7 +40,7 @@ export interface Reply extends Pick<Statement, 'title' | 'reading' | 'from' | 'i
 }
 
 /** The bodies in the first line and in the reading are what the answer is about. */
-export function draftOf(reply: Reply, context: Context): Draft | null {
+export function draftOf(reply: Reply, ctx: Context): Draft | null {
   const { title, reading, from, intent = 'regulator', operation = 'describe', after = [] } = reply;
   const about = bodiesIn(`${title} ${reading}`);
   return answerFrom(
@@ -49,9 +50,9 @@ export function draftOf(reply: Reply, context: Context): Draft | null {
       reading,
       query: { intent, operation, entities: about.map((id) => `body/${id}`) },
       after,
-      links: about.flatMap((id) => linkToRecord('body', id, context) ?? []),
+      links: about.flatMap((id) => linkToRecord('body', id, ctx) ?? []),
     },
-    context,
+    ctx,
   );
 }
 
@@ -99,11 +100,10 @@ function aboutDuties({ said, duties, homes, isDenied }: Asked, body?: Body): Rep
     from: about.map(({ from }) => from).join(' ') + (isOwner ? '' : ` ${termOf(body)}`),
     after: place
       ? [
-          {
-            type: 'text',
-            label: upperFirst(place.trim()),
-            text: 'The body is the same in every state. Planning, fire and other local rules differ and are not covered here.',
-          },
+          prose(
+            capital(place.trim()),
+            'The body is the same in every state. Planning, fire and other local rules differ and are not covered here.',
+          ),
         ]
       : [],
   };
@@ -128,7 +128,7 @@ const responsible: Reader = (asked) => {
   // "Is it NUPRC or NMDPRA?" may stand behind the question. Any other body is another subject.
   if (bodies.length && !/\bor\b/.test(text)) return undefined;
   const reply = aboutDuties(asked);
-  return { ...reply, knows: [asking, describing, comparing, ...reply.knows] };
+  return { ...reply, knows: [asking, describing, versusWords, ...reply.knows] };
 };
 
 /** "Does NNPC regulate filling stations?" */
@@ -147,13 +147,7 @@ const yesOrNo: Reader = (asked) => {
   return { ...reply, knows: [...reply.knows, oneOf('pay')] };
 };
 
-const describe: Reader = ({
-  said: { text },
-  bodies: [body, second],
-  duties,
-  isDenied,
-  context,
-}) => {
+const describe: Reader = ({ said: { text }, bodies: [body, second], duties, isDenied, ctx }) => {
   const role = body && roles[body.id];
   // "What does FRSC do for tankers?"
   const isElsewhere = duties.some(({ title }) => !bodiesIn(title).includes(body?.id ?? ''));
@@ -172,7 +166,7 @@ const describe: Reader = ({
   const verdict = /^(nuprc|nmdpra)$/.test(body.id) ? 'Yes. ' : 'No. ';
   const own = `${termOf(body)} ${isRegulator ? 'pia-overview/2' : (role.from ?? '')}`;
   const [title, verb, from = own] = isDenied
-    ? [`${upperFirst(name)} does not ${does}`, 'does not do', reasons]
+    ? [`${capital(name)} does not ${does}`, 'does not do', reasons]
     : isName
       ? [
           `${name} stands for ${role.stands ?? body.name.replace(' (former)', '')}`,
@@ -180,15 +174,15 @@ const describe: Reader = ({
           termOf(body) || own,
         ]
       : [
-          (isRegulator ? verdict : '') + sentenceAbout(body, context, text),
+          (isRegulator ? verdict : '') + sentenceAbout(body, ctx, text),
           isRegulator ? 'is' : 'does',
         ];
   return {
     // What a name means is a matter for the glossary, and the guide has more on the Minister.
     score:
       isDenied || isRegulator || (isDuty.test(text) && !isName && body.id !== 'mpr')
-        ? confidence.certain
-        : confidence.likely,
+        ? certain
+        : likely,
     knows: [asking, describing, oneOf(isDenied ? 'not no' : '')],
     title,
     reading: `What ${name} ${verb}.`,
@@ -196,12 +190,13 @@ const describe: Reader = ({
   };
 };
 
-const compare: Reader = ({ said, bodies, duties, context }) => {
-  if (bodies.length !== 2 || duties.length || !said.has(comparing, oneOf('what'))) return undefined;
+const compare: Reader = ({ said, bodies, duties, ctx }) => {
+  if (bodies.length !== 2 || duties.length || !said.has(versusWords, oneOf('what')))
+    return undefined;
   const isSame = /^(is|are)\b.*\bsame\b/.test(said.text);
   return {
-    knows: [asking, comparing, describing],
-    title: (isSame ? 'No. ' : '') + bodies.map((body) => sentenceAbout(body, context)).join('. '),
+    knows: [asking, versusWords, describing],
+    title: (isSame ? 'No. ' : '') + bodies.map((body) => sentenceAbout(body, ctx)).join('. '),
     reading: `How ${listOf(bodies.map(shortName))} differ.`,
     operation: 'compare',
     from: bodies.map((body) => termOf(body) || roles[body.id]?.from).join(' '),
@@ -212,7 +207,7 @@ const registering = oneOf(
   'private company business register registration apply application step process requirement first before service level start any must online type obtain renew sell cooking lpg petrol fuel customer people keep record',
 );
 
-const register: Reader = ({ said, bodies, duties, isDenied, context }) => {
+const register: Reader = ({ said, bodies, duties, isDenied, ctx }) => {
   const { text } = said;
   const asksHow =
     /\b(regist\w+|appl(y|ying|ication)|levels?)\b/.test(text) ||
@@ -226,7 +221,7 @@ const register: Reader = ({ said, bodies, duties, isDenied, context }) => {
     ? bodies
     : duties
         .filter(isKept)
-        .flatMap(({ title }) => context.lexicon.bodies.get(bodiesIn(title)[0] ?? '') ?? []);
+        .flatMap(({ title }) => ctx.lexicon.bodies.get(bodiesIn(title)[0] ?? '') ?? []);
   const own = body && roles[body.id]?.register;
   const isLevel = body?.id === 'ndpc';
   if (!own || second || !(isLevel || duties.every(isKept))) return undefined;
@@ -244,7 +239,7 @@ const register: Reader = ({ said, bodies, duties, isDenied, context }) => {
 const readers: readonly Reader[] = [yesOrNo, compare, register, responsible, describe];
 
 export const repliesTo = (asked: Asked): Reply[] => [
-  ...fitting(statements, asked.said).map(({ entry, knows }) => ({
+  ...fitsTo(statements, asked.said).map(({ entry, knows }) => ({
     ...entry,
     knows: [asking, bodyWords, knows],
   })),

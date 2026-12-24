@@ -1,8 +1,9 @@
 // Several months as one figure, and months put together into quarters or years.
 import { quarterOf } from '../../shared/periods.ts';
 import type { Calculation, Context, PeriodValue, SeriesView } from '../contract.ts';
-import { mean, share, sumVolume } from './calculate.ts';
+import { mean, shareIn, sumVolume } from './calculate.ts';
 import { totalIn } from './units.ts';
+import { unique } from '../../shared/unique.ts';
 
 /** A quarter, a year, or any other time with a name. */
 export interface Group {
@@ -18,7 +19,7 @@ export interface Group {
 export function groupsBy(by: 'quarter' | 'year', months: readonly string[]): Group[] {
   const labelOf = (month: string) =>
     by === 'year' ? month.slice(0, 4) : quarterOf(month).split('-').reverse().join(' ');
-  return [...new Set(months.map(labelOf))].map((label) => ({
+  return unique(months.map(labelOf)).map((label) => ({
     label,
     months: months.filter((month) => labelOf(month) === label),
     size: by === 'year' ? 12 : 3,
@@ -48,7 +49,7 @@ export function overall(
   const simple = mean(view, months);
   if (how || formula?.kind !== 'share') return simple;
   const [part, whole] = [measures.get(formula.part), measures.get(formula.whole)];
-  const { value, digits, notes } = part && whole ? share(part, whole, simple.used) : simple;
+  const { value, digits, notes } = part && whole ? shareIn(part, whole, simple.used) : simple;
   return { ...simple, value, digits, notes };
 }
 
@@ -59,13 +60,13 @@ export function overall(
 export function overallFor(
   view: SeriesView,
   months: readonly string[],
-  context: Pick<Context, 'measures'>,
+  ctx: Pick<Context, 'measures'>,
   how?: 'mean' | 'sum',
   asked?: string,
 ): (part: readonly string[]) => Calculation {
   const unit = asked && totalIn(sumVolume(view, months), asked).unit;
   return (part) => {
-    const result = overall(view, part, context, how);
+    const result = overall(view, part, ctx, how);
     return unit ? totalIn(result, unit) : result;
   };
 }

@@ -12,7 +12,7 @@ const questions: Record<string, [intent: string, first: RegExp]> = {
   'What is the difference between LPG and CNG?': ['glossary', /^LPG and CNG/],
   'What is the difference between an LPG and a CNG business?': ['route', /to start/],
   'What does condensate production mean?': ['glossary', /^Condensate/],
-  'How much is an oil prospecting licence?': ['none', /not understood/],
+  'How much is an oil prospecting licence?': ['none', /No direct answer/],
   // A name of a body, a company or a grade.
   'Is NMDPRA a government agency?': ['glossary', /Regulatory Authority/],
   'Is NNPC a company?': ['glossary', /^NNPC Limited/],
@@ -29,7 +29,7 @@ const questions: Record<string, [intent: string, first: RegExp]> = {
   // A figure or something else that has the same words.
   'When is the next deadline for a gas flaring report?': ['content', /flaring report to NUPRC/],
   'How much gas goes to power stations?': ['series', /^Gas to power plants/],
-  'How much gas do power plants get?': ['none', /not understood/],
+  'How much gas do power plants get?': ['series', /^Gas to power plants/],
   // Two questions in one message.
   'What was oil production in March, and can I export it?': ['series', /March 2026/],
   'In Rivers, what was oil production in March?': ['none', /not output by state/],

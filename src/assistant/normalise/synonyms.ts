@@ -8,7 +8,7 @@ interface Entry {
 
 /** The entries by their first word, the longest first. */
 const entryLists = new Map<string, Entry[]>();
-for (const [from, to] of Object.entries(synonyms)) {
+for (const [from, to] of synonyms) {
   const words = from.split(' ');
   const first = words[0] as string;
   const list = entryLists.get(first) ?? [];
@@ -26,7 +26,7 @@ export const hasSynonym = (words: readonly string[]): boolean =>
   );
 
 /** Every word in the table, so that none of them is taken for a misspelt one. */
-export const synonymWords: readonly string[] = Object.entries(synonyms).flatMap((entry) =>
+export const synonymWords: readonly string[] = synonyms.flatMap((entry) =>
   entry.flatMap((words) => words.split(' ')),
 );
 

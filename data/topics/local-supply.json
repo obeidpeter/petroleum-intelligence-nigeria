@@ -1,0 +1,23 @@
+{
+  "id": "local-supply",
+  "label": "Where petrol and gas can be bought today",
+  "aliases": [
+    "fuel queue",
+    "fuel queues",
+    "queue for petrol",
+    "no fuel in my area",
+    "no gas in my area",
+    "stations without fuel"
+  ],
+  "reason": "The site does not show where fuel or gas is on sale or has run out. For the whole country it shows how much petrol was supplied in a month, and how many days the stock would last.",
+  "nearest": [
+    {
+      "label": "Days of petrol in stock",
+      "to": "explore/petrol-stock-days"
+    },
+    {
+      "label": "Petrol supply",
+      "to": "explore/petrol-supply"
+    }
+  ]
+}

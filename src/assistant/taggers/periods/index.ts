@@ -21,8 +21,8 @@ export default {
   // Those that no other list has.
   words: [...monthNames, 'onwards', 'between', 'preceding', 'corresponding'],
 
-  tag(question, context) {
-    const [items, today] = readLine(question, context);
+  tag(q, ctx) {
+    const [items, today] = readLine(q, ctx);
     const line = rules.reduce<readonly Item[]>((left, rule) => rewrite(left, rule, today), items);
     const between: Between = (start, end = Infinity) =>
       line
@@ -34,7 +34,7 @@ export default {
       .filter(({ text }) => /^[A-DF-Z]$/.test(text))
       .map((item): Time => ({ ...item, of: item.of ?? [item] }));
     return readingsOf(times, between, today).map(({ tokens, value }) =>
-      spanOf(question, 'period', tokens, value),
+      spanOf(q, 'period', tokens, value),
     );
   },
 } satisfies Tagger;
@@ -55,7 +55,7 @@ function readingsOf(all: readonly Time[], between: Between, today: Today): Readi
   for (const [index, time] of times.entries()) {
     const { start, end, opener, of } = time;
     const [first] = of as [Item];
-    const value = valueOf(times, index, between);
+    const value = valueAt(times, index, between);
     // "The two quarters" are the times before it, or the months of the last one.
     const before = times[index - 1]?.of;
     const months = before && lastOf(before.at(-1) as Item) + 1 - (before[0]?.first ?? 0);
@@ -78,15 +78,15 @@ function readingsOf(all: readonly Time[], between: Between, today: Today): Readi
 }
 
 /** The words that open a time at one end. */
-const sides = /^(since|after|until|before)$/;
+const onSides = /^(since|after|until|before)$/;
 const endOf = (first: Item, end: Item) => (end.text === 'S' ? shiftFrom(first, end) : end);
 
-function valueOf(times: readonly Time[], index: number, between: Between): PeriodValue {
+function valueAt(times: readonly Time[], index: number, between: Between): PeriodValue {
   const { start, opener = '', isOpen, of } = times[index] as Time;
   const [first, last] = of as [Item, Item?];
   const lost = of.find(({ text }) => text === 'X');
   if (lost) return lost.value as PeriodValue;
-  if (first.value) return last || sides.test(opener) ? unread : first.value;
+  if (first.value) return last || onSides.test(opener) ? unread : first.value;
   const before = between(0, start);
   if (first.text === 'S' && !last) return shifted(times, index, before + opener);
   if (first.first === undefined) return unread;
@@ -97,7 +97,10 @@ function valueOf(times: readonly Time[], index: number, between: Between): Perio
     / (figure|data|number|report)s? $/.test(before) ||
     (times.length > 1 && RegExp(` ${comparing} `).test(before));
   const side = isOpen || (opener === 'from' && !isSource) ? 'since' : opener;
-  if (!sides.test(side)) return nameMonths(first);
+  const own = nameMonths(first);
+  if (side === 'thru' && own.form === 'span')
+    return { ...own, because: `"Through" was read as the months of ${own.label} alone.` };
+  if (!onSides.test(side)) return own;
   // "In 2026, after June" does not go on in 2027.
   return first.extra ? unread : sideOf(first, side);
 }

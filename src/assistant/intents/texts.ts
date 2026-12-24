@@ -1,10 +1,10 @@
 // The written texts of data/ as sentences with their words: the glossary, the guides and the
-// calendar. Made once for the first question of a day.
+// calendar. Made once for the first question of a day. wording/ makes the same of the business routes.
 import { oncePer } from '../../shared/once.ts';
 import type { Context } from '../contract.ts';
 import { splitWords, stemOf, stemsOf } from './text-words.ts';
 
-export type TextKind = 'term' | 'guide' | 'event';
+export type TextKind = 'term' | 'guide' | 'event' | 'route';
 
 export interface Cite {
   source: string;
@@ -21,11 +21,11 @@ export interface TextRecord {
   parts: readonly Part[];
 }
 
-/** A paragraph, a definition, its example or a summary. A summary has no sources of its own. */
+/** A paragraph, a definition, its example, a line of a fee table or a summary, which has no sources. */
 export interface Part {
   sentences: readonly string[];
   cites: readonly Cite[];
-  role?: 'summary' | 'example';
+  role?: 'summary' | 'example' | 'fee';
 }
 
 /** Not the end of a sentence: "Order No. 9 of 2026", "4.30 p.m. West Africa Time". */
@@ -48,9 +48,10 @@ const hasOwnName =
   /[,;:]|\b(if|when|that|which|who|unless|because|where|before|after|as|so|until|while|or|whether|how|for|and (it|them))\b/i;
 
 /** "The Minister chairs it", "the same share" and "the other 13" cannot be understood without the sentence before. */
-function leansBack(sentence: string): boolean {
+export function leansBack(sentence: string): boolean {
   if (opensWithReference.test(sentence)) return true;
-  if (/\b(also|the same|the other \w+|later (is|are))\b/.test(sentence)) return true;
+  if (/^\w+ \w+ then\b|\b(also|the same|the other \w+|later (is|are))\b/.test(sentence))
+    return true;
   const [, before] = /^(.*?)\b(?:it|them)\b/.exec(sentence) ?? [];
   return before !== undefined && !hasOwnName.test(before);
 }
@@ -62,12 +63,18 @@ function leansBack(sentence: string): boolean {
 const wordsOfSentence = (sentence: string): ReadonlySet<string> =>
   stemsOf(sentence.replace(/^\w+’s documents (?:also )?(?:do not agree|differ)\b/, ''));
 
-const partOfText = (text: string, cites: readonly Cite[]): Part => ({
+export const partOfText = (text: string, cites: readonly Cite[]): Part => ({
   sentences: splitSentences(text),
   cites,
 });
 
-const textsOf = ({ data }: Context): (TextRecord & { aliases: readonly string[] })[] => [
+type Source = TextRecord & {
+  aliases: readonly string[];
+  /** What the texts next to it are about as well, so that no sentence gains by repeating it. */
+  scope?: string;
+};
+
+const textsOf = ({ data }: Context): Source[] => [
   ...data.glossary.map(({ id, term, aliases, definition, example, cites }) => ({
     kind: 'term' as const,
     id,
@@ -83,6 +90,7 @@ const textsOf = ({ data }: Context): (TextRecord & { aliases: readonly string[] 
     id,
     aliases,
     guide,
+    scope: guideName({ guide, name: title }, data),
     name: title,
     parts: [
       { ...partOfText(summary, []), role: 'summary' as const },
@@ -121,47 +129,50 @@ export const union = (sets: readonly ReadonlySet<string>[]): Set<string> =>
 /** What a section is about besides its title. The results of an earlier round have their own year. */
 const guideName = (
   { guide, name }: Pick<TextRecord, 'guide' | 'name'>,
-  { data }: Context,
+  data: Context['data'],
 ): string =>
   guide === 'licensing-round' && !/\d{4}/.test(name)
     ? `${data.blocks[0]?.round ?? ''} licensing round, bid round`
     : (guide?.replaceAll('-', ' ') ?? '');
 
-/** Every text with its words, and how much each word counts. Made for the first question of a day. */
-export const library = oncePer((context: Context) => {
-  const found = new Map<string, number>();
-  let count = 0;
-  const texts = textsOf(context).map(({ aliases, parts, ...record }): Indexed => {
-    const title = splitWords([record.name, ...aliases].join(' ; ')).map(stemOf);
-    const scope = stemsOf(guideName(record, context));
-    const names = union([new Set(title), scope]);
-    const indexed = parts.map((item) => {
-      const words = item.sentences.map(wordsOfSentence);
-      const starts: number[] = [];
-      item.sentences.forEach((sentence, at) =>
-        starts.push(at && leansBack(sentence) ? (starts[at - 1] ?? 0) : at),
-      );
-      const all = union(words);
-      for (const stem of all) found.set(stem, (found.get(stem) ?? 0) + 1);
-      count++;
-      const stems = words.map((own, at) => {
-        const from = starts[at] ?? at;
-        return { own, from, whole: from < at ? union(words.slice(from, at + 1)) : own };
+/** Every text with its words, and how much each word counts. */
+export const libraryOf = (sources: (ctx: Context) => Source[]) =>
+  oncePer((ctx: Context) => {
+    const found = new Map<string, number>();
+    let count = 0;
+    const texts = sources(ctx).map(({ aliases, parts, scope: about = '', ...record }): Indexed => {
+      const title = splitWords([record.name, ...aliases].join(' ; ')).map(stemOf);
+      const scope = stemsOf(about);
+      const names = union([new Set(title), scope]);
+      const indexed = parts.map((item) => {
+        const words = item.sentences.map(wordsOfSentence);
+        const starts: number[] = [];
+        item.sentences.forEach((sentence, at) =>
+          starts.push(at && leansBack(sentence) ? (starts[at - 1] ?? 0) : at),
+        );
+        const all = union(words);
+        for (const stem of all) found.set(stem, (found.get(stem) ?? 0) + 1);
+        count++;
+        const stems = words.map((own, at) => {
+          const from = starts[at] ?? at;
+          return { own, from, whole: from < at ? union(words.slice(from, at + 1)) : own };
+        });
+        return { ...item, all, stems };
       });
-      return { ...item, all, stems };
+      return {
+        ...record,
+        title,
+        others: aliases
+          .map((alias) => splitWords(alias).map(stemOf))
+          .filter((words) => words.length > 1),
+        parts: indexed,
+        names,
+        scope,
+        all: union([names, ...indexed.map((it) => it.all)]),
+      };
     });
-    return {
-      ...record,
-      title,
-      others: aliases
-        .map((alias) => splitWords(alias).map(stemOf))
-        .filter((words) => words.length > 1),
-      parts: indexed,
-      names,
-      scope,
-      all: union([names, ...indexed.map((it) => it.all)]),
-    };
+    const weight = (stem: string) => Math.log(1 + count / (1 + (found.get(stem) ?? 0)));
+    return { texts, weight };
   });
-  const weight = (stem: string) => Math.log(1 + count / (1 + (found.get(stem) ?? 0)));
-  return { texts, weight };
-});
+
+export const library = libraryOf(textsOf);

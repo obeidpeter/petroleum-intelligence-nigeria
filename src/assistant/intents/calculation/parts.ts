@@ -15,7 +15,7 @@ import {
   dailyLine,
   placesTable,
   statsNamed,
-  textBlock,
+  prose,
   workingOf,
 } from '../../respond/blocks.ts';
 import { changeCalc, differenceText } from '../../respond/changes.ts';
@@ -27,7 +27,7 @@ import {
   monthText,
   placedText,
   placeText,
-  resultText,
+  textOf,
   sayResult,
 } from '../../respond/words.ts';
 import { thresholdPart } from './threshold.ts';
@@ -53,7 +53,7 @@ export function partFor(
   task: OperationValue,
   view: SeriesView,
   months: readonly string[],
-  context: Context,
+  ctx: Context,
   unit?: string,
 ): Part | undefined {
   if (task.name === 'threshold') {
@@ -66,7 +66,7 @@ export function partFor(
   if (task.name === 'difference') return fromAverage(view, months, task);
   return task.name === 'rank' && !task.place
     ? ranking(view, months, task)
-    : extremePart(view, months, task, context);
+    : extremePart(view, months, task, ctx);
 }
 
 /** `pooled` is for a share, which is worked out from the totals. */
@@ -119,7 +119,7 @@ function extremePart(
   view: SeriesView,
   months: readonly string[],
   task: OperationValue,
-  context: Context,
+  ctx: Context,
 ): Part {
   const { place = 1 } = task;
   const order = orderOf(task);
@@ -130,7 +130,7 @@ function extremePart(
     operation: place > 1 ? 'rank' : extremeOf(order),
     head: `${name} month for`,
     name,
-    text: month ? `${resultText(result)} in ${formatPeriods(result.months)}` : '',
+    text: month ? `${textOf(result)} in ${formatPeriods(result.months)}` : '',
     blocks: month
       ? [
           ...statsNamed(view, { [name]: month }),
@@ -138,7 +138,7 @@ function extremePart(
           ...(place > 1
             ? [placesTable('In order', view.measure, rank(view, months, place, order).ranked)]
             : []),
-          ...workingOf(view.measure, month, context),
+          ...workingOf(view.measure, month, ctx),
         ]
       : [],
     results: [result],
@@ -189,7 +189,7 @@ function ranking(view: SeriesView, months: readonly string[], task: OperationVal
     text: texts.length > 3 ? `from ${texts[0]} to ${texts.at(-1)}` : listOf(texts),
     blocks: [
       placesTable('In order', view.measure, ranked.slice(0, longestTable)),
-      ...(note ? [textBlock('Not in the table', note)] : []),
+      ...(note ? [prose('Not in the table', note)] : []),
     ],
     results: [{ ...result, months: isAll ? result.months : ranked.map(({ month }) => month) }],
   };
@@ -203,7 +203,7 @@ function gapPart(view: SeriesView, months: readonly string[]): Part {
     operation: 'difference',
     head: 'gap between the highest and the lowest month for',
     name: 'range',
-    text: resultText(result),
+    text: textOf(result),
     blocks: [
       calcOf('Highest less lowest', `${high} less ${low}.`, result),
       ...statsNamed(view, { highest: highest[0], lowest: lowest[0] }),

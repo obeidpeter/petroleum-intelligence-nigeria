@@ -4,6 +4,7 @@ import type { Context, DraftBlock } from '../../contract.ts';
 import { basisText, capacityText, isAhead, statusText } from '../../../shared/asset-words.ts';
 import { sentencesBlock, type Maybe } from '../../respond/blocks.ts';
 import { listOf, lowerFirst } from '../../respond/words.ts';
+import { certain, weak } from '../confidence.ts';
 import type { Reader } from '../phrases.ts';
 import {
   idsOf,
@@ -17,7 +18,8 @@ import {
   type Asset,
   type Plan,
 } from './facts.ts';
-import { phrases, readRequest, type Facet, type Request } from './request.ts';
+import { requests, readRequest, type Facet, type Request } from './request.ts';
+import { unique } from '../../../shared/unique.ts';
 
 /** What one record says to one part of a question. */
 interface Reply {
@@ -34,9 +36,9 @@ interface Reply {
 export function aboutRecords(
   reader: Reader,
   named: readonly (readonly Asset[])[],
-  context: Context,
+  ctx: Context,
 ): Plan {
-  const all = [...new Set(named.flat())];
+  const all = unique(named.flat());
   const request = readRequest(reader, all, named.length > 1);
   const { facets, missing, told, isCompared } = request;
   // "The Butane Energy plant commissioned in August 2026" fits one of three plants.
@@ -46,15 +48,15 @@ export function aboutRecords(
   const names = listOf(assets.map(({ name }) => name));
   const replies = assets.map((asset) => ({
     asset,
-    own: facets.map((facet) => sayings[facet](asset, request, context)),
+    own: facets.map((facet) => sayings[facet](asset, request, ctx)),
   }));
   const isAlone = assets.length === 1;
   const isMissing = missing[0];
-  return planOf(reader, context, {
+  return planOf(reader, ctx, {
     kind:
       (isMissing || replies.every(({ own }) => own[0] && own.every(({ isDenied }) => isDenied))) &&
       'not_covered',
-    sure: isMissing ? 'weak' : 'certain',
+    sure: isMissing ? weak : certain,
     title: isMissing
       ? `${names}: the record does not say`
       : isCompared
@@ -108,17 +110,17 @@ export function bestOf(asset: Asset, patterns: readonly RegExp[], needed = /./) 
   return best;
 }
 
-const sayings: Record<Facet, (asset: Asset, request: Request, context: Context) => Reply> = {
-  location(asset, { has, facets }, context) {
+const sayings: Record<Facet, (asset: Asset, request: Request, ctx: Context) => Reply> = {
+  location(asset, { has, facets }, ctx) {
     const { geography, states, offshore, precisionNote } = asset;
-    const isExact = has(phrases.exact);
+    const isExact = has(requests.exact);
     const isDenied = isExact && !facets[1];
     return {
       says: isDenied
         ? 'no surveyed position'
-        : has(phrases.states) && states[1]
-          ? placesOf(states, context)
-          : (has(phrases.shore) && !/shore/i.test(geography)
+        : has(requests.states) && states[1]
+          ? placesOf(states, ctx)
+          : (has(requests.shore) && !/shore/i.test(geography)
               ? `${offshore ? 'off' : 'on'}shore, `
               : '') + geography,
       isDenied,
@@ -142,7 +144,7 @@ const sayings: Record<Facet, (asset: Asset, request: Request, context: Context) 
     return {
       says:
         runBy(asset) +
-        (has(phrases.owns) ? `; ${withoutStop(text) || 'the record names no owner'}` : ''),
+        (has(requests.owns) ? `; ${withoutStop(text) || 'the record names no owner'}` : ''),
       notes: [],
     };
   },
@@ -150,8 +152,8 @@ const sayings: Record<Facet, (asset: Asset, request: Request, context: Context) 
     const { value = 0, unit = '' } = asset.capacity ?? {};
     if (
       !asset.capacity ||
-      (has(phrases.stores) && / per |MW/.test(unit)) ||
-      (has(phrases.daily) && !unit.includes(' per ')) ||
+      (has(requests.stores) && / per |MW/.test(unit)) ||
+      (has(requests.daily) && !unit.includes(' per ')) ||
       !new RegExp(asked, 'i').test(unit)
     )
       return {

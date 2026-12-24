@@ -12,8 +12,10 @@ import { monthNames } from '../../../shared/periods.ts';
 import type { Context, PeriodValue, Question, Token } from '../../contract.ts';
 import { measureWords } from '../../lexicon/names.ts';
 import { attachedUnits } from '../../lexicon/synonyms.ts';
+import { numberIn, placeIn } from '../numbers.ts';
 import { figureWords } from '../../lexicon/words.ts';
 import { countOf, type Months } from './months.ts';
+import { hasWord } from '../span.ts';
 
 /** What the rules make of words. */
 export interface Meaning extends Months {
@@ -119,8 +121,6 @@ function monthOf(word: string): string | undefined {
   );
   return index < 0 ? undefined : partOf(1, index + 1);
 }
-const numerals = 'one two three four five six seven eight nine ten eleven twelve'.split(' ');
-const ordinals = 'first second third fourth'.split(' ');
 
 /** A number before one of these is an amount: "2000 barrels" is no year, "June 5 rigs" no day. */
 const isUnit = (word = '') =>
@@ -129,6 +129,14 @@ const isUnit = (word = '') =>
     /^(barrel|bbl|lit|tonne|dollar|\w+illion|thousand|\w*watt|\w*scf|people|jobs|wells|rigs|blocks|companies|times)/.test(
       word,
     ));
+/** "June 2026 kbpd", "exports in 2025 barrels", "2021 percent": the unit stands after the year. */
+export const isYearAt = (tokens: readonly Token[], at: number): boolean => {
+  const [before = '', , after] = [-1, 0, 1].map((step) => tokens[at + step]?.text);
+  return (
+    /^(19|20)\d\d$/.test(tokens[at]?.surface ?? '') &&
+    (monthOf(before) !== undefined || /^(in|since|during)$/.test(before) || after === 'percent')
+  );
+};
 /** And after one of these: "₦2025", "OML 118", "PIA 2021". */
 const beforeAmounts = /^(naira|[op][mp]l|block|section|number|no|act|pia|law)$/;
 function textOf(tokens: readonly Token[], at: number): string {
@@ -143,13 +151,13 @@ function textOf(tokens: readonly Token[], at: number): string {
   if (month) return month;
   if (/^(19|20)\d\d$/.test(text)) {
     const isOther = surface.includes(',') || beforeAmounts.test(before);
-    return isOther || isUnit(after) ? text : `Y${text}`;
+    return isOther || (isUnit(after) && !isYearAt(tokens, at)) ? text : `Y${text}`;
   }
   if (/^\d\d$/.test(text) && sign.endsWith("'")) return `Y20${text}`;
   const isCount = /^\d{1,3}$/.test(text) && !isUnit(after);
-  const count = isCount ? Number(text) : numerals.indexOf(text) + 1;
+  const count = isCount ? Number(text) : numberIn({ text });
   if (count) return `N${count}`;
-  const place = ordinals.indexOf(text) + 1 || /^(\d\d?)(st|nd|rd|th)$/.exec(text)?.[1];
+  const place = placeIn({ text });
   if (place) return `O${place}`;
 
   // Written as one word: "nov26", "q2", "2q26", "2026h1", "fy2025".
@@ -191,9 +199,7 @@ export function readLine({ tokens }: Question, { lexicon, now }: Context): [Item
   }
   const month = countOf(now.slice(0, 7));
   // "Is the December figure out yet?" is about the month that is not over, not one a year back.
-  const isAwaited = tokens.some(({ text }) =>
-    /^(yet|still|unpublished|unreleased|awaited|pending)$/.test(text),
-  );
+  const isAwaited = hasWord(tokens, /^(yet|still|unpublished|unreleased|awaited|pending)$/);
   const measures = measureWords(lexicon);
   return [
     items,

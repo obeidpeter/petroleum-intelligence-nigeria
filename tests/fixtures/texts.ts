@@ -330,7 +330,7 @@ export const calendarQuestions: readonly OwnQuestion[] = [
   {
     q: 'Is registration for the bid round still open?',
     on: '2027-01-20',
-    first: ['15 January 2027', 'passed'],
+    first: ['No. Registration closed on 15 January 2027'],
     never: ['is open', 'still open'],
   },
   {

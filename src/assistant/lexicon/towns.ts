@@ -2,7 +2,7 @@
 // map record. A question about "a refinery in Eleme" is about those, although no record is a town.
 import { oncePer } from '../../shared/once.ts';
 import type { SiteData } from '../../shared/types.ts';
-import { wordsOf } from './names.ts';
+import { splitName } from './names.ts';
 import { otherCountries } from './places.ts';
 
 export interface Town {
@@ -28,15 +28,15 @@ export const townsOf = oncePer((data: SiteData): ReadonlyMap<string, Town> => {
     [
       ...data.states.flatMap(({ name, boundaryName, aliases }) => [name, boundaryName, ...aliases]),
       ...Object.keys(otherCountries),
-    ].map((name) => wordsOf(name).join('-')),
+    ].map((name) => splitName(name).join('-')),
   );
   const add = (name: string, states: readonly string[], place = name) => {
-    const id = wordsOf(name).join('-');
+    const id = splitName(name).join('-');
     if (taken.has(id)) return;
     const town = towns.get(id) ?? { id, names: [], states: new Set() };
     towns.set(id, town);
     for (const form of new Set([name, place, ...(shortNames[id] ?? [])])) {
-      const words = wordsOf(form);
+      const words = splitName(form);
       if (!town.names.some((known) => known.join() === words.join())) town.names.push(words);
     }
     for (const state of states) town.states.add(state);

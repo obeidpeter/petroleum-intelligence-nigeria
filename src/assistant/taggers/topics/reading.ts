@@ -7,10 +7,11 @@ import { oncePer } from '../../../shared/once.ts';
 import type { SiteData } from '../../../shared/types.ts';
 import type { Context, Question, Span, Token } from '../../contract.ts';
 import { otherNames } from '../../lexicon/common-words.ts';
-import { wordsOf } from '../../lexicon/names.ts';
+import { splitName } from '../../lexicon/names.ts';
 import { smallWords, timeWords } from '../../lexicon/words.ts';
-import places from '../places/index.ts';
+import placeTag from '../places/index.ts';
 import { range } from '../span.ts';
+import { unique } from '../../../shared/unique.ts';
 
 export interface Sentence {
   text: string;
@@ -31,10 +32,10 @@ interface Marked {
  * The question in sentences. A comma does not end one: "production fell in October, how come?" In
  * "the price of petrol, and what was oil production in June?" the second question starts at "and".
  */
-export function readSentences(question: Question, context: Context): Sentence[] {
-  const names = findNames(question, context);
+export function readSentences(q: Question, ctx: Context): Sentence[] {
+  const names = findNames(q, ctx);
   const sentences: { text: string; tokens: (readonly number[])[] }[] = [];
-  const { tokens } = question;
+  const { tokens } = q;
   const ends = (at: number) =>
     !tokens[at] ||
     endsSentence(tokens[at]) ||
@@ -76,23 +77,23 @@ export function formless(word: string): string {
 /** Whether a sentence ends before this word. */
 const endsSentence = (token: Token | undefined) => /[.;?!]/.test(token?.gap ?? '');
 
-function findNames(question: Question, context: Context): Marked[] {
-  const { tokens } = question;
-  const { layers, companies, mapped } = knownNames(context.data);
-  const { bodies } = context.lexicon;
-  const assets = context.lexicon.find(question, ['asset']).map(({ start, end, entries }) => ({
+function findNames(q: Question, ctx: Context): Marked[] {
+  const { tokens } = q;
+  const { layers, companies, mapped } = knownNames(ctx.data);
+  const { bodies } = ctx.lexicon;
+  const assets = ctx.lexicon.find(q, ['asset']).map(({ start, end, entries }) => ({
     start,
     end,
-    marks: [...new Set(entries.map(({ id }) => layers.get(id) ?? ''))],
+    marks: unique(entries.map(({ id }) => layers.get(id) ?? '')),
     isRecord: true as const,
   }));
   const found: Marked[] = assets.filter(
     (asset) => !assets.some((other) => other !== asset && contains(other, asset)),
   );
-  for (const { start, end, value } of places.tag(question, context) as Span<'place'>[])
+  for (const { start, end, value } of placeTag.tag(q, ctx) as Span<'place'>[])
     if (!found.some((asset) => contains(asset, { start, end })))
       found.push({ start, end, marks: [value.kind === 'country' ? 'country' : 'area'] });
-  for (const { start, end, entries } of context.lexicon.find(question, ['body']))
+  for (const { start, end, entries } of ctx.lexicon.find(q, ['body']))
     if (entries.some(({ id, by }) => by !== 'id' && bodies.get(id)?.term && id !== 'nnpc'))
       found.push({ start, end, marks: ['regulator'] });
 
@@ -111,7 +112,7 @@ function findNames(question: Question, context: Context): Marked[] {
       found.push({ start, end: start + 2, marks: [mark] });
     }
   });
-  for (const { index } of tokens.filter((_, at) => isUnknownName(tokens, at, context)))
+  for (const { index } of tokens.filter((_, at) => isUnknownName(tokens, at, ctx)))
     if (!found.some((name) => contains(name, { start: index, end: index + 1 })))
       found.push({ start: index, end: index + 1, marks: ['name'] });
   return found;
@@ -170,7 +171,7 @@ const knownNames = oncePer((data: SiteData) => {
     if (!operator) continue;
     for (const [name] of description.toLowerCase().matchAll(/\b[op][mp]l \d+/g)) mapped.add(name);
     // "First" and "Universal" are no names without the word after them.
-    if (layer === 'field') companies.add(wordsOf(operator).slice(0, 2).join(' '));
+    if (layer === 'field') companies.add(splitName(operator).slice(0, 2).join(' '));
   }
   return { layers, companies, mapped };
 });

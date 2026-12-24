@@ -2,7 +2,7 @@
 // some routes have a total. The others are named as such, and never as cheaper or dearer.
 import { formatCount, formatMoney, formatMoneyRange } from '../../../shared/format.ts';
 import type { Draft, Operation } from '../../contract.ts';
-import { listOf, upperFirst } from '../../respond/words.ts';
+import { listOf, capital } from '../../respond/words.ts';
 import {
   allowances,
   namedIn,
@@ -64,7 +64,7 @@ const toAll = { label: 'See all business routes', to: 'business' };
 export function listRoutes(
   routes: Routes,
   what: string,
-  business: Business,
+  biz: Business,
   noteOf: (route: Route) => string = ({ startup, tier }) =>
     startup ? `${money(startup)} to start` : tier.toLowerCase(),
 ): Draft | null {
@@ -73,7 +73,7 @@ export function listRoutes(
         ...replyAbout(
           routes,
           {
-            title: `${upperFirst(formatCount(routes.length, 'business route'))}${what}`,
+            title: `${capital(formatCount(routes.length, 'business route'))}${what}`,
             operation: 'list',
             blocks: [
               {
@@ -87,7 +87,7 @@ export function listRoutes(
             ],
             cites: citesFor(routes),
           },
-          business,
+          biz,
         ),
         reading: `The business routes on this site${what}.`,
         links: [toAll],
@@ -101,7 +101,7 @@ export function rankRoutes(
   from: 'lowest' | 'highest',
   place: number,
   amount: Amount,
-  business: Business,
+  biz: Business,
 ): Draft | null {
   const costed = sorted(routes, amount);
   if (from === 'highest') costed.reverse();
@@ -122,7 +122,7 @@ export function rankRoutes(
       cites: citesFor(costed),
       links: [toAll],
     },
-    business,
+    biz,
   );
   return {
     ...draft,
@@ -131,7 +131,7 @@ export function rankRoutes(
 }
 
 /** Whether a sum covers the start and the working capital of each route. */
-export function withinBudget(routes: Routes, budget: number, business: Business): Draft {
+export function withinBudget(routes: Routes, budget: number, biz: Business): Draft {
   const [, , both] = amounts;
   const costed = sorted(routes, both);
   const [first] = routes;
@@ -162,7 +162,13 @@ export function withinBudget(routes: Routes, budget: number, business: Business)
             costed.flatMap((route) =>
               amounts
                 .slice(routes.length > 1 && !fitting.includes(route) ? 2 : 0)
-                .map((amount) => [`${route.name}, ${amount}`, rangeOf(route, amount)] as const),
+                .map(
+                  (amount) =>
+                    [
+                      `${route.name}, ${amount.replace('of ', '')}`,
+                      rangeOf(route, amount),
+                    ] as const,
+                ),
             ),
           ),
           ...textOn(
@@ -174,7 +180,7 @@ export function withinBudget(routes: Routes, budget: number, business: Business)
         ],
         cites: citesFor(costed.length ? costed : routes),
       },
-      business,
+      biz,
     ),
     reading: `${routes.length > 3 ? 'All business routes' : listOf(routes.map(({ name }) => name))}, with a budget of ${sum}.`,
   };
@@ -184,7 +190,7 @@ export function withinBudget(routes: Routes, budget: number, business: Business)
 export function compareRoutes(
   routes: Routes,
   operation: Extract<Operation, 'compare' | 'difference' | 'min' | 'max'>,
-  business: Business,
+  biz: Business,
 ): Draft {
   const costed = sorted(routes, 'to start');
   const others = routes.filter((route) => !isCosted(route));
@@ -218,7 +224,10 @@ export function compareRoutes(
           costed.flatMap((route) =>
             amounts
               .slice(0, 2)
-              .map((amount) => [`${route.name}, ${amount}`, rangeOf(route, amount)] as const),
+              .map(
+                (amount) =>
+                  [`${route.name}, ${amount.replace('of ', '')}`, rangeOf(route, amount)] as const,
+              ),
           ),
         ),
         ...gaps.map(({ end, value, text }) => ({
@@ -235,6 +244,6 @@ export function compareRoutes(
       ],
       cites: citesFor(routes),
     },
-    business,
+    biz,
   );
 }

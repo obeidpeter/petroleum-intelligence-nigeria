@@ -5,9 +5,9 @@ import { account } from '../../account/index.ts';
 import type { Context, Draft, SeriesView, Span, TaggedQuestion } from '../../contract.ts';
 import { point } from '../../engine/index.ts';
 import { smallWords } from '../../lexicon/words.ts';
-import { latestMonth, textBlock } from '../../respond/blocks.ts';
-import { measureInText, upperFirst } from '../../respond/words.ts';
-import { spansOf } from '../../taggers/span.ts';
+import { latestMonth, prose } from '../../respond/blocks.ts';
+import { measureInText, capital } from '../../respond/words.ts';
+import { spansOf, indexesOf, hasWord } from '../../taggers/span.ts';
 
 export interface MissingAsked {
   view: SeriesView;
@@ -20,34 +20,32 @@ const absent = /^(no|not|without|missing|blank|empty|absent|zero|unpublished)$/;
 const around = /^(count|value|table|published|yet|still|source|show|shows|give|gives)$/;
 
 /** Undefined when the month has a figure, or when a part of the question was not understood. */
-export function readMissing(question: TaggedQuestion, context: Context): MissingAsked | undefined {
-  const { spans, tokens } = question;
-  const [period, ...periods] = spansOf(question, 'period');
-  const measures = spansOf(question, 'measure');
+export function readMissing(q: TaggedQuestion, ctx: Context): MissingAsked | undefined {
+  const { spans, tokens } = q;
+  const [period, ...periods] = spansOf(q, 'period');
+  const measures = spansOf(q, 'measure');
   const [id = '', ...others] = new Set(measures.flatMap(({ value }) => value.ids));
-  const view = context.measures.get(id);
+  const view = ctx.measures.get(id);
   const isAsked =
     spans.some((span) => span.type === 'question' && span.value.word === 'why') &&
-    tokens.some(({ text }) => absent.test(text));
+    hasWord(tokens, absent);
   if (!isAsked || !view || others.length || periods.length || period?.value.form !== 'month')
     return undefined;
   const { month } = period.value;
   if (view.points.has(month)) return undefined;
-  const words = tokens
-    .filter(
+  const words = indexesOf(
+    tokens.filter(
       ({ text }) =>
         text === 'why' || [absent, around].some((it) => it.test(text)) || smallWords.has(text),
-    )
-    .map(({ index }) => index);
+    ),
+  );
   const uses = spans.filter(
     (span) =>
       span.type === 'measure' ||
       span.type === 'period' ||
       span.tokens.every((index) => words.includes(index)),
   );
-  return account(question, { uses, words }).blocking.length
-    ? undefined
-    : { view, month, uses, words };
+  return account(q, { uses, words }).blocking.length ? undefined : { view, month, uses, words };
 }
 
 /** Also for other questions about a month that has no figure, such as whether it was revised. */
@@ -60,7 +58,7 @@ export function withoutFigure(view: SeriesView, month: string): Draft {
     title:
       note || month <= latest
         ? `No figure for ${subject}`
-        : `${upperFirst(subject)} is not published yet`,
+        : `${capital(subject)} is not published yet`,
     reading: `Why there is no figure for ${subject}.`,
     query: {
       intent: 'none',
@@ -69,7 +67,7 @@ export function withoutFigure(view: SeriesView, month: string): Draft {
       periods: [month],
       entities: [],
     },
-    blocks: [...(note ? [textBlock('Why', note)] : []), latestMonth(view)],
+    blocks: [...(note ? [prose('Why', note)] : []), latestMonth(view)],
     results: [point(view, month)],
   };
 }

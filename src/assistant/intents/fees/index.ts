@@ -1,11 +1,13 @@
 // Amounts in the business routes: official fees by size, class or category, the cost of a whole
 // route, and one cost of it. Every amount says what it is: a fee, our allowance, or a quote to ask
 // for. Where it depends on a choice that the question leaves open, all of them are shown.
+import { range, wordsOf } from '../../taggers/span.ts';
+import { unique } from '../../../shared/unique.ts';
 import { formatDate, formatMoney, formatMoneyRange } from '../../../shared/format.ts';
 import type { Cell, Draft } from '../../contract.ts';
-import { listOf, upperFirst } from '../../respond/words.ts';
+import { listOf, capital } from '../../respond/words.ts';
 import {
-  against,
+  limitIn,
   allowances,
   asksForAmount,
   conceptOf,
@@ -20,6 +22,7 @@ import {
   replyAbout,
   scoreFor,
   sentencesIn,
+  sentencesWith,
   textCites,
   textOn,
   wordsLike,
@@ -31,10 +34,13 @@ import {
   type Route,
   askWhichBusiness,
 } from '../business.ts';
-import { confidence } from '../confidence.ts';
+import { isYesNo } from '../claims.ts';
+import { openPayments, openPaymentsOf } from '../open-payments.ts';
+import { certain } from '../confidence.ts';
 import {
   distinct,
   extraName,
+  furtherSteps,
   isFree,
   linesOf,
   perText,
@@ -43,54 +49,74 @@ import {
   sumOf,
   type Charged,
   type Line,
-} from './lines.ts';
+} from '../fee-lines.ts';
 
-export default intentFrom(41, ['incorporation', 'capital', 'startup', 'quote'], plan);
+export default intentFrom(41, ['incorporation', 'capital', 'startup', 'quote'], feePlan);
 
 const licenceWords = 'licen[cs]es?|permits?|approvals?|certificates?|authori[sz]ation';
-const amountWords = `${moneyWords}|${licenceWords}|${yearly}|how much|charging|pay|paid|free|money|total|sum|official|full|what|processing|service charge|included?|including|cheapest|lowest|per|expect|category|class|construct\\w*|on top|the two|both|together|difference|between|compare|versus|years?|renew(?:al|ing)?|each|all|agency|who|gives?|issues?|where|see|find|list|show|current(?:ly)?`;
+/** "What did the 2023 guide print": an amount that is no longer charged. */
+const olderGuide = '(pdf |old |word )*(guide|guidance|edition)( price)?|2023|prints?|printed';
+const amountWords = `${moneyWords}|${licenceWords}|${yearly}|how much|charging|pay|pays|paid|free|money|total|sum|official|full|what|processing|service charge|included?|including|cheapest|lowest|per|expect|category|class|construct\\w*|on top|the two|both|together|difference|between|compare|versus|years?|renew(?:al|ing)?|each|true|correct|right|really|all|altogether|everything|how long|lasts?|valid(?:ity)?|dear(?:er|est)?|cheaper|pricier|expensive|more|less|agency|who|gives?|issues?|where|see|find|list|show|current(?:ly)?`;
 const capitalWords = `${moneyWords}|how much|money|working|total|estimated|what|spend|break down|allowance|included?|not|leave|left out|exclud\\w+|based on|months|how many|assumes?|assumption|keep|carry|why|no|where|range|average|minimum|initial(?:ly)?|covers?|construct\\w*`;
 
 const stages: readonly (readonly [words: string, label: RegExp])[] = [
-  ['establish(?:ment)?|lte', /licence to establish/i],
-  ['licen[cs]e to (?:build|install)|construct(?:ion licen[cs]e)?|ltc', /licence to construct/i],
-  ['licen[cs]e to run|operat(?:e|ing licen[cs]e)|lto', /licence to operate/i],
+  ['establish(ment)?|lte', /licence to establish/i],
+  ['licen[cs]e to (build|install)|construct(ion licen[cs]e)?|ltc', /licence to construct/i],
+  ['licen[cs]e to run|operat(e|ing licen[cs]e)|lto', /licence to operate/i],
 ];
 
-function plan(business: Business): Plan | undefined {
-  const { question, named } = business;
+/** The licences before the one to operate. Each is paid for once. */
+const isFirst = /licence to (establish|construct)/i;
+
+function feePlan(biz: Business): Plan | undefined {
+  const { q, named } = biz;
   // The place where the work is done decides the fee: "calibrate a filling station tank".
   const testing = 'inspection-and-calibration';
   const [place, another] = named.filter(({ route: { id } }) => id !== testing);
-  const isWork = (business.route?.id ?? testing) === testing && !another;
-  const route = (isWork && place?.route) || business.route;
+  const isWork = (biz.route?.id ?? testing) === testing && !another;
+  const route = (isWork && place?.route) || biz.route;
   const asks =
-    asksForAmount(business) ||
-    has(question, 'free') ||
+    asksForAmount(biz) ||
+    has(q, 'free') ||
+    // "Major permit, everything included", "dearer at NUPRC", "is the licence ₦200,000".
+    ((has(
+      q,
+      'total|altogether|everything included|all in|in all|dearer|cheaper|pricier|expensive|pay (less|more)',
+    ) ||
+      sumClaimed(biz)) &&
+      has(q, `${licenceWords}|class`)) ||
+    // "20 tonne LPG plant licence to establish".
+    (stages.some(([words]) => has(q, words)) &&
+      sizeIn(biz) !== undefined &&
+      !has(q, 'do|does|can|must|(?<!what )is|when|who|where|how')) ||
     // Classes are told apart by their fees alone.
-    (route?.id === 'lubricants-distribution' && has(question, 'difference|compare|between|versus'));
+    (route?.id === 'lubricants-distribution' && has(q, 'difference|compare|between|versus'));
   // "Does NMDPRA set the price" asks who decides it.
-  const isDecision = has(question, '(?:sets?|fix(?:es)?|controls?|decides?) (?:\\w+ ){0,3}prices?');
+  const isDecision = has(q, '(sets?|fix(es)?|controls?|decides?) (\\w+ ){0,3}prices?');
   if (!asks || isDecision || (named.length > 1 && !route)) return undefined;
-  return officialFees({ ...business, route }) ?? (route && wholeOrPart(business, route));
+  return officialFees({ ...biz, route }) ?? (route && wholeOrPart(biz, route));
 }
 
-function officialFees(business: Business): Plan | undefined {
-  const { question, route, context, authorities } = business;
+function officialFees(biz: Business): Plan | undefined {
+  const { q, route, ctx, authorities } = biz;
   // "The cost to establish a station" is that of the whole business.
-  const isLicence = has(question, `${licenceWords}|lte|ltc|lto|fees?|charges?|${yearly}`);
-  const stage = isLicence ? stages.filter(([words]) => has(question, words)) : [];
-  const size = sizeIn(business);
+  const size = sizeIn(biz);
+  const isLicence =
+    has(q, `${licenceWords}|lte|ltc|lto|fees?|charges?|e [dr] ?\\d|${yearly}`) ||
+    // Only a fee depends on the litres that a station can hold: "how much for a 30,000 litre station".
+    (size?.unit === 'litres' && !has(q, 'start|open|build|construct|set ?up|buy|sell|own|launch'));
+  const stage = isLicence ? stages.filter(([words]) => has(q, words)) : [];
   const claimed = [
-    ...wordsLike(question, [amountWords, ...stage.map(([words]) => words)].join('|')),
+    ...wordsLike(q, [amountWords, ...stage.map(([words]) => words)].join('|')),
     ...(size?.tokens ?? []),
+    ...(sumClaimed(biz)?.tokens ?? []),
+    ...wordsLike(q, olderGuide),
   ];
-  const rest = business.rest(claimed, (item) => item.route === route);
+  const rest = biz.rest(claimed, (item) => item.route === route);
   const wanted = [...rest.values()];
   const isShare = size?.unit === 'share capital';
   // These ask for what a route needs to start, and not for a fee.
-  if (has(question, '(?<!share )capital|estimates?|budget|startup|breakdown|quotes?'))
-    return undefined;
+  if (has(q, '(?<!share )capital|estimates?|budget|startup|breakdown|quotes?')) return undefined;
   if (!wanted.length && !isShare && (route ? !isLicence && !authorities.length : !stage.length))
     return undefined;
 
@@ -98,7 +124,7 @@ function officialFees(business: Business): Plan | undefined {
   const isOther = (concept: string, line: Line) =>
     /ogisp$/.test(concept) &&
     wanted.some((item) => item !== concept && /ogisp$/.test(item) && line.concepts.has(item));
-  let lines = linesOf(context.data).filter(
+  let lines = linesOf(ctx.data).filter(
     (line): line is Charged =>
       line.fee !== undefined &&
       (!route || line.route === route) &&
@@ -118,19 +144,19 @@ function officialFees(business: Business): Plan | undefined {
     return wanted.every((concept) => own.has(concept));
   });
   // The fee of a new outlet is not that of a renewal, which only the text of the route has.
-  if (has(question, 'renew\\w*') && lines.some(({ label }) => /\bnew outlet\b/.test(label)))
+  if (has(q, 'renew\\w*') && lines.some(({ label }) => /\bnew outlet\b/.test(label)))
     return undefined;
   // What comes back every year is not what is paid once before building.
-  if (has(question, `${yearly}|renew\\w*`))
+  if (has(q, `${yearly}|renew\\w*`))
     narrow(
       ({ label, permit, fee }) =>
-        !/licence to (establish|construct)/i.test(label) &&
+        !isFirst.test(label) &&
         (/^(annum|year)$/.test(fee.row.per ?? '') || /year|December/.test(permit?.validity ?? '')),
     );
   for (const name of ['certificate', 'category d'])
-    if (has(question, name)) narrow(({ label }) => label.toLowerCase().includes(name));
-  if (route) lines = chosen(lines, business, size);
-  if (!wanted.length && !stage.length && has(question, licenceWords))
+    if (has(q, name)) narrow(({ label }) => label.toLowerCase().includes(name));
+  if (route) lines = feesFor(lines, biz, size);
+  if (!wanted.length && !stage.length && has(q, licenceWords))
     lines = lines.filter(
       ({ label, authority }) =>
         /licen[cs]e|permit|certificate of|class/i.test(label) && /(NMDPRA|NUPRC)/.test(authority),
@@ -138,39 +164,57 @@ function officialFees(business: Business): Plan | undefined {
   lines = distinct(lines);
   if (!lines.length) return undefined;
   if (!route && !authorities.length) {
-    const routes = [...new Set(lines.map((line) => line.route))];
+    const routes = unique(lines.map((line) => line.route));
     if (stage.length && !wanted.length && !isShare)
-      return routes.length > 1 ? askWhichBusiness(business, routes, claimed, 'The fee') : undefined;
+      return routes.length > 1 ? askWhichBusiness(biz, routes, claimed, 'The fee') : undefined;
     if (lines.length > 3) return undefined;
   }
   return {
-    score: scoreFor(business, confidence.certain, 'official fees', [
-      ...business.words,
-      ...claimed,
-      ...rest.keys(),
-    ]),
-    draft: () => feesReply(lines, business, size),
+    score: scoreFor(biz, certain, 'official fees', [...biz.words, ...claimed, ...rest.keys()]),
+    draft: () => feesReply(lines, biz, size),
   };
 }
 
 // ---------- What the fee depends on ----------
 
+/** Costs whose note says what the guide of an earlier year printed. */
+const printed = ({ cost }: Line) =>
+  sentencesIn(cost?.note ?? '').find((item) => /guide( of 2023)? prints/.test(item));
+
+/** "Is the licence to establish a station ₦200,000?" The sum that the reply says yes or no to. */
+const sumClaimed = ({ q }: Business): Quantity | undefined =>
+  isYesNo(q) ? quantitiesIn(q).find(({ unit }) => /^(naira|US\$)$/.test(unit)) : undefined;
+
 /** "10 tonnes", "60,000 litres", "two trucks", "5 million share capital". */
-function sizeIn({ question }: Business): Quantity | undefined {
-  const isShare = has(question, 'share capital');
-  for (const quantity of quantitiesIn(question)) {
-    const next = Math.max(...quantity.tokens) + 1;
+function sizeIn({ q }: Business): Quantity | undefined {
+  const isShare = has(q, 'share capital');
+  const quantities = quantitiesIn(q);
+  for (const [at, one] of quantities.entries()) {
+    let next = Math.max(...one.tokens) + 1;
+    while (/^(underground|storage|petrol|diesel|fuel)$/.test(q.tokens[next]?.text ?? '')) next++;
+    // "Three 33,000 litre tanks" hold 99,000 litres. "Three underground tanks" are three.
+    const [count] = quantities.slice(0, at);
+    const isEach =
+      count?.unit === '' &&
+      count.tokens.at(-1) === one.tokens[0]! - 1 &&
+      /^tanks$/.test(q.tokens[next]?.text ?? '');
+    const quantity = isEach
+      ? { ...one, value: one.value * count.value, tokens: [...count.tokens, ...one.tokens] }
+      : one;
     const unit = isShare
       ? 'share capital'
-      : quantity.unit.split(' ').at(-1) || conceptOf(question.tokens[next]?.text ?? '');
-    if (/^(tonnes|kilograms|litres|share capital|tank|tanker|mmscf\S*)$/i.test(unit))
+      : quantity.unit.split(' ').at(-1) || conceptOf(q.tokens[next]?.text ?? '');
+    if (/^(tonnes|kilograms|litres|share capital|tank|tanker|year|mmscf\S*)$/i.test(unit))
       return {
         ...quantity,
         unit,
         tokens: [
           ...quantity.tokens,
-          ...(quantity.unit || isShare ? [] : [next]),
-          ...wordsLike(question, 'share capital|storage|capacity|tanks?|carry'),
+          ...(quantity.unit || isShare ? [] : range(one.tokens.at(-1)! + 1, next + 1)),
+          ...wordsLike(
+            q,
+            'share capital|storage|capacity|tanks?|carry|(making|producing|keep|hold(s|ing)?|storing|store)(?= \\d)|a year',
+          ),
         ],
       };
   }
@@ -190,12 +234,12 @@ const telling =
     .map(conceptOf);
 
 /** Leaves the lines of the option that the question names, or all of them when it names none. */
-function chosen<L extends Line>(
+function feesFor<L extends Line>(
   lines: readonly L[],
-  { question, route }: Business,
+  { q, route }: Business,
   size?: Quantity,
 ): L[] {
-  const words = conceptsIn(question.tokens.map(({ text }) => text).join(' '));
+  const words = conceptsIn(wordsOf(q));
   let left = [...lines];
   /** The choices that the question decides. */
   const named = new Set<string>();
@@ -207,11 +251,10 @@ function chosen<L extends Line>(
       return {
         id: option.id,
         fit:
-          (size && isInBand(size, option.label)) ||
-          (code && has(question, `(?:class )?(?:e )?${code}`))
+          (size && isInBand(size, option.label)) || (code && has(q, `(?:class )?(?:e )?${code}`))
             ? 9
             : telling.filter((word) => own.has(word) && words.has(word)).length +
-              (seller && has(question, `${seller.toLowerCase()}s?`) ? 1 : 0),
+              (seller && has(q, `${seller.toLowerCase()}s?`) ? 1 : 0),
       };
     });
     const best = Math.max(...fits.map(({ fit }) => fit));
@@ -232,33 +275,68 @@ function chosen<L extends Line>(
 
 // ---------- Fees ----------
 
-function feesReply(all: readonly Charged[], business: Business, size?: Quantity): Draft {
-  const { question, route } = business;
+function feesReply(all: readonly Charged[], biz: Business, size?: Quantity): Draft {
+  const { q, route } = biz;
   let lines = all;
+  // The schedule has one fee for each of the first licences, and a renewal may cost something else.
+  const isNew = has(q, 'renew\\w*') && lines.every(({ label }) => isFirst.test(label));
+  const lasting = unique(lines.flatMap(({ permit }) => permit?.validity ?? [])).join(' ');
+  const again = sentencesIn(lasting).find((item) => /^(Renewal|Revalidation) costs/.test(item));
   // Only fees of one kind can be compared: the same table, currency and unit.
   const kinds = new Set(
     lines.map(({ fee: { table, row } }) =>
       [table.id, row.currency, row.per, /licence to (\w+)|class/i.exec(row.item)?.[1]].join(),
     ),
   );
-  if (has(question, 'cheapest|lowest') && kinds.size === 1) {
+  if (has(q, 'cheapest|lowest') && kinds.size === 1) {
     const total = ({ fee }: Charged) => sumOf(fee) ?? fee.row.amount ?? 0;
     lines = lines.toSorted((a, b) => total(a) - total(b)).slice(0, 1);
   }
   const worked = size && workedOut(lines, size);
+  const note = size && !worked ? sizeNote(lines, size) : '';
+  const claim = sumClaimed(biz);
+  const only = lines.length === 1 ? lines[0]?.fee : undefined;
+  const fees = worked ? [worked.block.value] : [only?.row.amount, only && sumOf(only)];
+  const isSo = claim && fees.includes(claim.value);
+  const old = has(q, olderGuide)
+    ? lines.flatMap((line) => {
+        const text = printed(line);
+        return text ? `${capital(line.label)}: ${text.replace(/\.$/, '')}` : [];
+      })
+    : [];
+  const lead = claim && (only || worked) ? (isSo ? 'Yes. ' : 'No. ') : '';
   const tables = [...new Map(lines.map(({ fee }) => [fee.table.id, fee.table])).values()];
   return replyAbout(
     route ?? [],
     {
       // Among many fees, the size decides only one of them.
-      title: (lines.length < 5 && worked?.title) || titleOf(lines, business),
+      title:
+        lead +
+        (!isNew
+          ? ''
+          : again
+            ? `${again} New: `
+            : 'This site has no renewal fee for this licence. New: ') +
+        (old.length && old.length < 4
+          ? old.join('; ')
+          : worked && (lines.length < 5 || worked.isOnly)
+            ? `${worked.title}${lines.length < 5 ? '' : `, one of ${lines.length} official fees`}`
+            : / above the limit/.test(note)
+              ? note.replace(/\.$/, '')
+              : titleOf(lines, biz)),
       operation: lines.length === 1 ? 'describe' : 'list',
       part: 'official fees',
       blocks: [
+        ...textOn(
+          'About a renewal',
+          isNew
+            ? `The table has the fees of a new licence. ${lasting || 'No text on this site says what a renewal costs, so ask the body that issues the licence.'}`
+            : undefined,
+        ),
         ...(worked ? [worked.block] : []),
         ...feeTable([...lines, ...alsoIn(lines)]),
-        ...textOn('The amount in your question', size && !worked ? sizeNote(lines, size) : ''),
-        ...notesOn(lines, business),
+        ...textOn('The amount in your question', note),
+        ...notesOn(lines, biz),
         ...textOn(
           'How current',
           tables
@@ -269,13 +347,16 @@ function feesReply(all: readonly Charged[], business: Business, size?: Quantity)
             .join(' '),
         ),
       ],
-      cites: feeCites([...lines, ...alsoIn(lines)]),
+      cites: [
+        ...feeCites([...lines, ...alsoIn(lines)]),
+        ...(isNew && lasting ? lines.flatMap(({ permit }) => permit?.cites ?? []) : []),
+      ],
       links: tables.map(({ id, title }) => ({
         label: `See the fee table "${title}"`,
         to: `fees/${id}`,
       })),
     },
-    business,
+    biz,
   );
 }
 
@@ -315,20 +396,20 @@ function rangeOf(lines: readonly Charged[]): string {
  * size, class or category: from the fee of one licence to that of another would mean nothing.
  */
 function titleOf(lines: readonly Charged[], { route, authorities }: Business): string {
-  if (lines.every(isFree)) return `${listOf(lines.map(({ label }) => upperFirst(label)))}: no fee`;
+  if (lines.every(isFree)) return `${listOf(lines.map(({ label }) => capital(label)))}: no fee`;
   // What is paid only in a further case stands in the table.
   const usual = lines.filter(({ cost, label }) => !cost?.optional && !/only if/.test(label));
   const main = usual.length ? usual : lines;
   if (main.length <= 3) {
     const say = main.length > 1 ? sayShort : sayFee;
-    const names = main.map(({ label }) => upperFirst(label.replaceAll(': ', ', ')).split(', '));
+    const names = main.map(({ label }) => capital(label.replaceAll(': ', ', ')).split(', '));
     const [head = ''] = names[0] ?? [];
     const isOne = names.length > 1 && names.every(([first]) => first === head);
     return `${isOne ? `${head}: ` : ''}${main
       .map(({ fee }, at) => `${names[at]?.slice(isOne ? 1 : 0).join(', ')}: ${say(fee)}`)
       .join('; ')}`;
   }
-  const [choice, another] = [...new Set(main.map(({ cost }) => cost?.when?.choice))];
+  const [choice, another] = unique(main.map(({ cost }) => cost?.when?.choice));
   const [charged] = main.filter(({ fee }) => fee.extra);
   const extra = charged ? `, before the ${extraName(charged.fee)}` : '';
   return `${route?.name ?? listOf(authorities)}: ${
@@ -348,7 +429,7 @@ function feeTable(lines: readonly Charged[]): Blocks {
     ({ fee: { row } }: Charged) =>
       row.currency === currency ? row.amount : undefined;
   const all: readonly (readonly [string, string, (line: Charged) => Cell | undefined])[] = [
-    ['For', '', ({ label }) => upperFirst(label)],
+    ['For', '', ({ label }) => capital(label)],
     ['Fee', 'naira', inCurrency('NGN')],
     ['Fee in dollars', 'US$', inCurrency('USD')],
     [isService ? 'Service charge' : 'Processing fee', 'naira', ({ fee }) => fee.extra?.amount],
@@ -360,9 +441,7 @@ function feeTable(lines: readonly Charged[]): Blocks {
     {
       type: 'table',
       // "NMDPRA", from "Nigerian Midstream and Downstream … Authority (NMDPRA)".
-      label: `Official fees of ${listOf([
-        ...new Set(lines.map(({ authority }) => /\((\w+)\)/.exec(authority)?.[1] ?? authority)),
-      ])}`,
+      label: `Official fees of ${listOf(unique(lines.map(({ authority }) => /\((\w+)\)/.exec(authority)?.[1] ?? authority)))}`,
       columns: columns.map(([label, unit]) =>
         unit ? { label, kind: 'number', unit, digits } : { label },
       ),
@@ -375,55 +454,87 @@ function feeTable(lines: readonly Charged[]): Blocks {
   ];
 }
 
+/** The things that a fee is counted by, as a title names several of them. */
+const counted: Partial<Record<string, string>> = {
+  tanker: 'trucks',
+  tank: 'tanks',
+  litres: 'litres',
+  kilograms: 'kilograms',
+  year: 'years',
+};
+const numberIn = (text = '') => Number(/[\d,]+/.exec(text)?.[0].replaceAll(',', ''));
+
 /** What a fee per tank, per step of storage or per part of the capital comes to for this size. */
 function workedOut(lines: readonly Charged[], { value: size, unit }: Quantity) {
   const isFurther = ({ fee }: Charged) => /^additional/.test(fee.row.per ?? '');
   const isShare = unit === 'share capital';
-  const thing = conceptOf(unit.toLowerCase().replace(/^mmscf.*/, 'mmscfd'));
-  const line =
-    unit === 'litres'
-      ? lines.some(isFurther) && lines.find((item) => !isFurther(item))
-      : lines.find(({ fee }) =>
-          isShare
-            ? /^N1,000,000/.test(fee.row.per ?? '')
-            : conceptsIn(fee.row.per ?? '').has(thing),
-        );
-  if (!line || !line.fee.row.amount || isFurther(line)) return undefined;
-  const { amount: rate, currency } = line.fee.row;
-  const say = (value: number) => formatMoney(value, currency);
+  const thing = conceptOf(
+    unit
+      .toLowerCase()
+      .replace(/^mmscf.*/, 'mmscfd')
+      .replace('year', 'annum'),
+  );
+  const further = unit === 'litres' ? lines.find(isFurther) : undefined;
+  const line = lines.find((item) =>
+    further
+      ? /first [\d,]+ litres/.test(item.fee.row.item)
+      : isShare
+        ? /^N1,000,000/.test(item.fee.row.per ?? '')
+        : conceptsIn((item.fee.row.per ?? '').replace('year', 'annum')).has(thing),
+  );
   const surface = size.toLocaleString('en-NG');
-  const result = (label: string, value: number, text: string) => ({
-    title: `${label}: ${say(value)}`,
+  const [large] = lines;
+  const steps = unit === 'tonnes' && lines.length === 1 && large && furtherSteps(large.fee, size);
+  const row = (steps ? large : line)?.fee.row;
+  if (!row?.amount || (!steps && line && isFurther(line))) return undefined;
+  const say = (value: number) => formatMoney(value, row.currency);
+  // A processing fee in another currency cannot be added.
+  const extra = steps ? undefined : line?.fee.extra;
+  const other = extra && extra.currency !== row.currency ? extra : undefined;
+  const more = other?.amount
+    ? ` and a ${extraName({ extra: other })} of ${formatMoney(other.amount, other.currency)}`
+    : '';
+  const result = (label: string, value: number, text: string, time = '') => ({
+    title: `${label}: ${say(value)}${time}${more}`,
+    /** No other fee in the list depends on the size. */
+    isOnly: further !== undefined,
     block: {
       type: 'calc' as const,
       label,
-      text: `${text} is ${say(value)}.`,
+      text: `${text} is ${say(value)}${time}.`,
       value,
-      unit: currency === 'NGN' ? 'naira' : 'US$',
+      unit: row.currency === 'NGN' ? 'naira' : 'US$',
       digits: 0,
     },
   });
-  const { per = '', amount } = lines.find(isFurther)?.fee.row ?? {};
-  const more = amount ?? 0;
-  if (unit === 'litres') {
-    const step = /\d[\d,]*/.exec(per)?.[0] ?? '';
-    const steps = Math.max(0, Math.ceil(size / Number(step.replaceAll(',', ''))) - 1);
+  if (steps)
+    return result(
+      large.label.replace(/plant of .*/, `plant of ${surface} tonnes`),
+      steps.total,
+      steps.text,
+      ' a year',
+    );
+  if (further) {
+    const { per, amount: each = 0 } = further.fee.row;
+    const step = numberIn(per);
+    const count = Math.max(0, Math.ceil(size / step) - 1);
     return result(
       `Licence to operate for ${surface} litres of storage`,
-      rate + steps * more,
-      `${say(rate)} for the first ${step} litres and ${steps} × ${say(more)} for the further steps`,
+      row.amount + count * (each ?? 0),
+      `${say(row.amount)} for the first ${step.toLocaleString('en-NG')} litres${count ? ` and ${count} × ${say(each ?? 0)} for the further steps` : ''}`,
     );
   }
-  const units = isShare ? Math.ceil(size / 1e6) : size;
-  return units === 1
-    ? undefined
-    : result(
-        isShare
-          ? `Registering a company with ${say(size)} of share capital`
-          : `${upperFirst(line.label)}, ${surface} ${{ tanker: 'trucks', tank: 'tanks' }[unit] ?? 'MMSCFD'}`,
-        units * rate,
-        `${units} × ${say(rate)}`,
-      );
+  // "2,500 litres or part thereof", but "litre for volumes 500,000 litres or less".
+  const { per = '' } = row;
+  const units = Math.ceil(size / (/^N?\d/.test(per) ? numberIn(per) : 1));
+  if (units === 1 || (/or less/.test(per) && size > numberIn(per))) return undefined;
+  return result(
+    isShare
+      ? `Registering a company with ${say(size)} of share capital`
+      : `${capital(line!.label.replace(/ of one \w+/, ''))}, ${surface} ${counted[unit] ?? 'MMSCFD'}`,
+    units * row.amount,
+    `${units.toLocaleString('en-NG')} × ${say(row.amount)}`,
+  );
 }
 
 /** What the fees say about a size that is in none of the calculations. */
@@ -432,25 +543,26 @@ function sizeNote(lines: readonly Charged[], size: Quantity): string {
   if (size.value === 1 || (bands.length && bands.every(({ label }) => isInBand(size, label))))
     return '';
   return size.unit === 'kilograms' && !bands.length
-    ? against(size, lines.map(({ permit }) => permit?.text ?? '').join(' ')).text
-    : `No fee here is for exactly ${size.value.toLocaleString('en-NG')} ${size.unit === 'tanker' ? 'truck' : size.unit}. Ask the regulator.`;
+    ? limitIn(size, lines.map(({ permit }) => permit?.text ?? '').join(' ')).text
+    : `No fee here is for exactly ${size.value.toLocaleString('en-NG')} ${counted[size.unit] ?? size.unit}. Ask the regulator.`;
 }
 
 /** The conditions of the fees: what they do not cover, and what the choice depends on. */
 function notesOn(lines: readonly Charged[], { route }: Business): Blocks {
   const isFew = lines.length <= 3;
   const choices = new Set(lines.map(({ cost }) => cost?.when?.choice));
-  const permits = [...new Set(lines.flatMap(({ permit }) => permit ?? []))];
+  const permits = unique(lines.flatMap(({ permit }) => permit ?? []));
   const notes = [
     ...(isFew ? lines.flatMap(({ cost, fee }) => [cost?.note, fee.row.note]) : []),
     ...permits.flatMap(({ text }) =>
-      sentencesIn(text).filter(
+      sentencesWith(
+        text,
         (item) => /₦|US\$|\bfees?\b|invoice|refund|charged/i.test(item) && !/penalt/i.test(item),
       ),
     ),
     ...(route?.choices ?? []).filter(({ id }) => !isFew && choices.has(id)).flatMap(helpOf),
   ].flatMap((text) => sentencesIn(text ?? ''));
-  const text = [...new Set(notes)]
+  const text = unique(notes)
     .map((item) => item.replace(', so two years are counted', ''))
     // The page counts an example, and says which fees it shows. The table here has others.
     .filter((item) => item && !/^Assumes |^The fees? shown|The example /.test(item))
@@ -468,35 +580,31 @@ function notesOn(lines: readonly Charged[], { route }: Business): Blocks {
 
 // ---------- The cost of a route, or of one part of it ----------
 
-function wholeOrPart(business: Business, route: Route): Plan | undefined {
-  const { question, context, named } = business;
+function wholeOrPart(biz: Business, route: Route): Plan | undefined {
+  const { q, ctx, named } = biz;
   const text = (tokens: readonly { text: string }[]) => tokens.map((item) => item.text).join(' ');
   // A thing to buy that also names the route: "how much is a tanker", "a master meter".
   const [, thing] =
     /(?: buy| is| are| be| price of| cost of) (?:(?:one|a|an|the|new|used|petrol|fuel|diesel|cng) )*(tanker|truck|master meter|conversion kit)s? /.exec(
-      ` ${text(question.tokens)} `,
+      ` ${text(q.tokens)} `,
     ) ?? [];
-  const claimed = wordsLike(question, capitalWords);
-  const rest = business.rest(claimed);
+  const claimed = wordsLike(q, capitalWords);
+  const rest = biz.rest(claimed);
   const wanted = [...rest.values(), ...conceptsIn(thing ?? '')];
   const isProduct = named.every(({ tokens }) =>
-    products.test(text(question.tokens.filter(({ index }) => tokens.includes(index)))),
+    products.test(text(q.tokens.filter(({ index }) => tokens.includes(index)))),
   );
   const isStart = has(
-    question,
-    'start(?:ing|up)?|open(?:ing)?|(?:build|construct)(?:ing)?|set ?up|setting up|launch|own|begin|capital|business|company|shop|route|estimates?',
+    q,
+    'start(ing|up)?|open(ing)?|(build|construct)(ing)?|set ?up|setting up|launch|own|begin|capital|business|company|shop|route|estimates?',
   );
   if (isProduct && !isStart) return undefined;
   const planFor = (reason: string, draft: () => Draft): Plan => ({
-    score: scoreFor(business, confidence.certain, reason, [
-      ...business.words,
-      ...claimed,
-      ...rest.keys(),
-    ]),
+    score: scoreFor(biz, certain, reason, [...biz.words, ...claimed, ...rest.keys()]),
     draft,
   });
-  if (!wanted.length) return planFor('what a route costs', () => capital(route, business));
-  const parts = linesOf(context.data).filter(
+  if (!wanted.length) return planFor('what a route costs', () => startingMoney(route, biz));
+  const parts = linesOf(ctx.data).filter(
     (line) =>
       line.route === route && !line.fee && wanted.every((concept) => line.concepts.has(concept)),
   );
@@ -505,7 +613,7 @@ function wholeOrPart(business: Business, route: Route): Plan | undefined {
   // Tyres and insurance are for the truck as well, and nobody asks for them with "a tanker".
   const lines = (best.length ? best : parts).slice(0, thing ? 1 : undefined);
   return lines.length
-    ? planFor('one cost of a route', () => oneCost(route, lines, business))
+    ? planFor('one cost of a route', () => oneCost(route, lines, biz))
     : undefined;
 }
 
@@ -515,7 +623,7 @@ const rangesIn = (costs: Route['costs']) =>
     low === undefined || high === undefined ? [] : [[label, { low, high }] as const],
   );
 
-function oneCost(route: Route, lines: readonly Line[], business: Business): Draft {
+function oneCost(route: Route, lines: readonly Line[], biz: Business): Draft {
   const costs = lines.flatMap(({ cost }) => cost ?? []);
   const known = rangesIn(costs);
   const quotes = costs.filter(({ basis }) => basis === 'quote');
@@ -535,7 +643,7 @@ function oneCost(route: Route, lines: readonly Line[], business: Business): Draf
       ],
       cites: costCites(route),
     },
-    business,
+    biz,
   );
 }
 
@@ -546,16 +654,17 @@ const noteOf = ({ costNote }: Route) =>
     .join(' ')
     .replace(' on this page', '');
 
-const costCites = (route: Route) =>
-  textCites(route, `${route.costNote} ${route.workingCapitalBasis ?? ''}`);
+const costCites = (route: Route) => [
+  ...textCites(route, `${route.costNote} ${route.workingCapitalBasis ?? ''}`),
+  ...openPaymentsOf(route).flatMap(({ cites }) => cites),
+];
 
-function capital(route: Route, business: Business): Draft {
+function startingMoney(route: Route, biz: Business): Draft {
   const { name, startup, workingCapital, costs, workingCapitalBasis } = route;
-  const { question } = business;
-  if (!startup || !workingCapital) return withoutTotal(route, business);
-  const onlyWorking =
-    has(question, 'working capital') && !has(question, 'start|startup|total|include');
-  const wantsParts = has(question, 'breakdown|break down|included?|includes|made up|covers?');
+  const { q } = biz;
+  if (!startup || !workingCapital) return withoutTotal(route, biz);
+  const onlyWorking = has(q, 'working capital') && !has(q, 'start|startup|total|include');
+  const wantsParts = has(q, 'breakdown|break down|included?|includes|made up|covers?');
   const both = { low: startup.low + workingCapital.low, high: startup.high + workingCapital.high };
   const { low, high } = onlyWorking ? workingCapital : startup;
   return replyAbout(
@@ -572,19 +681,20 @@ function capital(route: Route, business: Business): Draft {
           ...(onlyWorking ? [] : [['Both together', both] as const]),
         ]),
         ...textOn('What the working capital assumes', workingCapitalBasis),
+        ...(onlyWorking ? [] : openPayments(route)),
         ...textOn('What it is', onlyWorking ? '' : noteOf(route)),
       ],
       cites: costCites(route),
     },
-    business,
+    biz,
   );
 }
 
 /** Fees that are known, the costs that need a quote, and why there is no total. */
-function withoutTotal(route: Route, business: Business): Draft {
-  const shown = chosen(
-    linesOf(business.context.data).filter((line) => line.route === route),
-    business,
+function withoutTotal(route: Route, biz: Business): Draft {
+  const shown = feesFor(
+    linesOf(biz.ctx.data).filter((line) => line.route === route),
+    biz,
   );
   const charged = distinct(
     shown.filter(
@@ -611,10 +721,11 @@ function withoutTotal(route: Route, business: Business): Draft {
             cost?.basis === 'quote' && !cost.optional ? cost.label : [],
           ),
         ),
+        ...openPayments(route),
       ],
       cites: [...feeCites(shown), ...costCites(route)],
       links: [{ label: 'See the fee tables', to: 'fees' }],
     },
-    business,
+    biz,
   );
 }

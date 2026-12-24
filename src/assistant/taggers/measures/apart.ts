@@ -4,6 +4,7 @@ import type { Context, Question } from '../../contract.ts';
 import { rootOf } from '../../lexicon/roots.ts';
 import { costing } from '../judgement.ts';
 import { range } from '../span.ts';
+import { unique } from '../../../shared/unique.ts';
 import type { Reading, Words } from './index.ts';
 import type { MeasureNames } from './names.ts';
 
@@ -11,11 +12,11 @@ export function decideApart(
   readings: readonly Reading[],
   words: Words,
   names: MeasureNames,
-  question: Question,
-  context: Context,
+  q: Question,
+  ctx: Context,
 ): Reading[] {
-  const published = fromPublisher(readings, words, names, question, context);
-  return allFuels(inMoney(published, words, names, context), words, names, context);
+  const published = fromPublisher(readings, words, names, q, ctx);
+  return allFuels(inMoney(published, words, names, ctx), words, names, ctx);
 }
 
 const rootsOf = (tokens: readonly number[], words: Words) =>
@@ -30,10 +31,10 @@ function fromPublisher(
   readings: readonly Reading[],
   words: Words,
   names: MeasureNames,
-  question: Question,
+  q: Question,
   { lexicon, measures, data }: Context,
 ): readonly Reading[] {
-  const [publisher, ...others] = lexicon.find(question, ['body']);
+  const [publisher, ...others] = lexicon.find(q, ['body']);
   if (!publisher || others.length) return readings;
   const { start, end } = publisher;
   let first = start - Number(words.text(start - 1) === 'the') - 1;
@@ -133,7 +134,7 @@ function inMoney(
   });
   const [best] = found.sort((a, b) => b.tokens.length - a.tokens.length);
   if (!best) return readings;
-  const tokens = [...new Set(best.tokens)].sort((a, b) => a - b);
+  const tokens = unique(best.tokens).sort((a, b) => a - b);
   return [
     ...readings.filter((it) => !it.tokens.some((index) => tokens.includes(index))),
     { ...best, tokens },

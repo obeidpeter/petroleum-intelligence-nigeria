@@ -1,16 +1,12 @@
 // The question back when it is not clear which figure is meant. The same for every intent.
+import { byId } from '../../shared/by-id.ts';
 import type { Measure } from '../../shared/measures.ts';
 import type { Draft, Option, ParsedQuery, Span } from '../contract.ts';
 import { listOf, nameInText } from '../respond/words.ts';
+import { noQuery } from '../respond/blocks.ts';
 
 /** A question back names no figure and no month. */
-export const askQuery: ParsedQuery = {
-  intent: 'series',
-  operation: 'none',
-  measures: [],
-  periods: [],
-  entities: [],
-};
+export const askQuery: ParsedQuery = { ...noQuery, intent: 'series' };
 
 const mostOptions = 5;
 
@@ -21,7 +17,7 @@ export function offeredFor(
 ): Measure[] {
   const headlines = all.filter((item) => item.display?.kpi);
   const offered = measure
-    ? measure.value.ids.flatMap((id) => all.find((item) => item.id === id) ?? [])
+    ? measure.value.ids.flatMap((id) => byId(all, id) ?? [])
     : headlines.length > 1
       ? headlines
       : [...all];

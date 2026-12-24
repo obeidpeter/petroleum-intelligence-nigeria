@@ -1,9 +1,11 @@
 // What a record says, together with the sources that say it and the page that shows it. An intent
 // names the text by its address, so that every sentence it repeats has its place in a source.
+import { byId } from '../../shared/by-id.ts';
 import { formatMoney } from '../../shared/format.ts';
 import type { NamedKindId } from '../../shared/kinds.ts';
 import type { Context, Draft, DraftBlock, ParsedQuery } from '../contract.ts';
 import { linkToRecord } from './links.ts';
+import { prose } from './blocks.ts';
 
 export interface Quote {
   /** What the text is about: the title of the section, the term or the permit. */
@@ -30,21 +32,21 @@ export interface Quote {
  * Undefined when there is no such text, because made-up data has other records. A test of the
  * intent has to make sure that the data of the site has them all.
  */
-export function quote(address: string, context: Context): Quote | undefined {
+export function quote(address: string, ctx: Context): Quote | undefined {
   if (address.startsWith('+')) {
-    const own = quote(address.slice(1), context);
+    const own = quote(address.slice(1), ctx);
     return own && { ...own, text: '', cites: [] };
   }
   const parts = address.split('/');
   if (!Object.hasOwn(readers, parts[0] ?? '')) parts.unshift('guide');
   const [kind, id = '', part] = parts;
-  const found = readers[kind as keyof typeof readers](id, part, context);
+  const found = readers[kind as keyof typeof readers](id, part, ctx);
   if (!found) return undefined;
   const { apply, ...rest } = found;
   if (kind === 'sources')
     return { ...rest, links: [{ label: `About: ${rest.text}`, to: address }], entities: [] };
   if (kind === 'fees') return { ...rest, links: [], entities: [] };
-  const link = linkToRecord(kind as NamedKindId, id, context);
+  const link = linkToRecord(kind as NamedKindId, id, ctx);
   return (
     link && {
       ...rest,
@@ -58,14 +60,14 @@ export function quote(address: string, context: Context): Quote | undefined {
  * Those that exist, in order. The addresses have a space between them. Several paragraphs of a
  * section, or lines of a table, are "pia-authority/0-2".
  */
-export const quotes = (addresses: string, context: Context): Quote[] =>
+export const quotes = (addresses: string, ctx: Context): Quote[] =>
   addresses.split(' ').flatMap((address) => {
     const [, path = address, first, last] = /^(.*\/)(\d+)-(\d+)$/.exec(address) ?? [];
     return last === undefined
-      ? (quote(address, context) ?? [])
+      ? (quote(address, ctx) ?? [])
       : Array.from(
           { length: Number(last) - Number(first) + 1 },
-          (_, at) => quote(`${path}${Number(first) + at}`, context) ?? [],
+          (_, at) => quote(`${path}${Number(first) + at}`, ctx) ?? [],
         ).flat();
   });
 
@@ -87,7 +89,7 @@ export function fromQuotes(all: readonly Quote[]): Quoted {
     blocks: [...texts].map(([label, own]) =>
       own.length > 1
         ? { type: 'list', label, items: own.map((text) => ({ text })) }
-        : { type: 'text', label, text: own.join() },
+        : prose(label, own.join()),
     ),
     cites: all.flatMap((item) => item.cites),
     links: all.flatMap((item) => item.links),
@@ -106,9 +108,9 @@ export interface Frame extends Pick<Draft, 'title' | 'reading'> {
 }
 
 /** An answer in the words of the records. Null when made-up data has none of the texts. */
-export function answerFrom(from: string, frame: Frame, context: Context): Draft | null {
+export function answerFrom(from: string, frame: Frame, ctx: Context): Draft | null {
   const { title, reading, query, before = [], after = [], cites = [], links = [], results } = frame;
-  const said = fromQuotes(quotes(from, context));
+  const said = fromQuotes(quotes(from, ctx));
   if (from && !said.blocks.length) return null;
   // The definition of a body starts with the sentence that is the title.
   const start = `${title.replace(/^(?:Yes|No|In part)\. /, '')}. `;
@@ -142,7 +144,7 @@ const years = /^(?:[A-Z][a-z]+ )?(?:to [A-Z][a-z]+ )?\d{4}(?: to (?:[A-Z][a-z]+ 
 
 const readers = {
   guide(id: string, part: string | undefined, { data }: Context): Found {
-    const section = data.guide.find((item) => item.id === id);
+    const section = byId(data.guide, id);
     const all = section?.paragraphs ?? [];
     const paragraphs = part === undefined ? all : all.slice(Number(part), Number(part) + 1);
     const text = part === undefined ? section?.summary : paragraphs[0]?.text;
@@ -155,12 +157,12 @@ const readers = {
       : undefined;
   },
   term(id: string, _part: string | undefined, { data }: Context): Found {
-    const term = data.glossary.find((item) => item.id === id);
+    const term = byId(data.glossary, id);
     return term && { label: term.term, text: term.definition, cites: term.cites };
   },
   route(id: string, part: string | undefined, { data }: Context): Found {
-    const route = data.routes.find((item) => item.id === id);
-    const permit = route?.permits.find((item) => item.id === part);
+    const route = byId(data.routes, id);
+    const permit = byId(route?.permits ?? [], part);
     return (
       permit && {
         // The text says "the department" or "the Council", so the label has to say which one.
@@ -172,7 +174,7 @@ const readers = {
     );
   },
   sources(id: string, _part: string | undefined, { data }: Context): Found {
-    const source = data.sources.find((item) => item.id === id);
+    const source = byId(data.sources, id);
     return (
       source && {
         label: 'Document',
@@ -182,7 +184,7 @@ const readers = {
     );
   },
   fees(id: string, part: string | undefined, { data }: Context): Found {
-    const table = data.fees.find((item) => item.id === id);
+    const table = byId(data.fees, id);
     const row = table?.rows[Number(part)];
     if (!table || !row) return undefined;
     const amount = row.amount === null ? 'no amount' : formatMoney(row.amount, row.currency);

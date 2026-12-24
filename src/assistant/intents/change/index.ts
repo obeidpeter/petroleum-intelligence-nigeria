@@ -3,15 +3,16 @@
 // visitor thinks. The reply says what the figures did, and never why.
 import type { Context, Draft, IntentModule, SeriesView } from '../../contract.ts';
 import { sumVolume, viewIn } from '../../engine/index.ts';
-import { textBlock } from '../../respond/blocks.ts';
+import { prose } from '../../respond/blocks.ts';
 import { nameInText } from '../../respond/words.ts';
 import { fullUnit, whyNotConverted } from '../../../shared/conversion.ts';
-import { confidence } from '../confidence.ts';
+import { certain, likely, weak } from '../confidence.ts';
 import { askWhat, askWhen } from './ask.ts';
+import { eachMonth } from './monthly.ts';
 import type { Plan, PlanOf, Request } from './plan.ts';
 import { read } from './read.ts';
 import { many, twoTimes } from './sides.ts';
-import { monthly, present, overSpan } from './trend.ts';
+import { byMonth, present, overSpan } from './trend.ts';
 import { ownWords } from './words.ts';
 
 type Shape = Exclude<Plan['shape'], 'ask'>;
@@ -19,25 +20,25 @@ type Reply<Own extends Shape> = (
   view: SeriesView,
   plan: PlanOf<Own>,
   request: Request,
-  context: Context,
+  ctx: Context,
 ) => Draft;
-const replies: { [Own in Shape]: Reply<Own> } = {
+const changeWays: { [Own in Shape]: Reply<Own> } = {
   two: twoTimes,
+  each: eachMonth,
   many,
   now: present,
   span: overSpan,
-  steps: monthly,
+  steps: byMonth,
 };
 
 const changeIntent: IntentModule = {
   priority: 67,
   words: ownWords,
 
-  score(question, context) {
-    const request = read(question, context);
+  score(q, ctx) {
+    const request = read(q, ctx);
     if (!request) return null;
     const { plan, remark, uses, words } = request;
-    const { weak, likely, certain } = confidence;
     return {
       score: plan.shape === 'ask' ? weak : remark ? likely : certain,
       reason: `one measure over time: ${plan.shape}`,
@@ -46,15 +47,15 @@ const changeIntent: IntentModule = {
     };
   },
 
-  run(question, context) {
-    const request = read(question, context);
+  run(q, ctx) {
+    const request = read(q, ctx);
     if (!request) return null;
     const { plan, view, unit = '', chart, total } = request;
-    if (!view) return plan.shape === 'ask' ? askWhat(plan, request, context) : null;
+    if (!view) return plan.shape === 'ask' ? askWhat(plan, request, ctx) : null;
     if (plan.shape === 'ask') return askWhen(view, plan.months[0]);
     const { measure } = view;
     const shown = unit ? viewIn(view, unit) : view;
-    const draft = (replies[plan.shape] as Reply<Shape>)(shown ?? view, plan, request, context);
+    const draft = (changeWays[plan.shape] as Reply<Shape>)(shown ?? view, plan, request, ctx);
     if (!shown)
       return instead(
         draft,
@@ -67,11 +68,11 @@ const changeIntent: IntentModule = {
     if (!chart || draft.kind !== 'answer') return draft;
     // The assistant draws nothing. The page of the measure does.
     const where = `The assistant answers in words and figures. For a chart, follow the link to ${nameInText(measure)} by month.`;
-    return { ...draft, blocks: [...(draft.blocks ?? []), textBlock('Chart', where)] };
+    return { ...draft, blocks: [...(draft.blocks ?? []), prose('Chart', where)] };
 
     /** What was asked for does not exist. The closest answer comes under its own name. */
     function instead(closest: Draft, what: string, why: string): Draft {
-      const blocks = [textBlock('Why', why), textBlock('What there is', `${closest.title}.`)];
+      const blocks = [prose('Why', why), prose('What there is', `${closest.title}.`)];
       return { ...closest, kind: 'not_covered', title: `${measure.name}: ${what}`, blocks };
     }
   },

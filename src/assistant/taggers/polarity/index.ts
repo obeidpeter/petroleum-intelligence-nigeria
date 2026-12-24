@@ -15,7 +15,7 @@ type Kind =
   /** "Not only in June but also in July" leaves nothing out. */
   | 'nothing';
 
-const negations = phraseList<Kind>([
+const denialWords = phraseList<Kind>([
   ['not|excluding|exclude|excludes|excl|except|excepting|without|minus|barring|besides', 'without'],
   ['except|save for', 'without'],
   ['with the exception of', 'without'],
@@ -34,19 +34,13 @@ const negations = phraseList<Kind>([
 ]);
 
 const polarity: Tagger = {
-  words: negations.words.filter((word) => word.length > 3),
-  tag: (question, context) =>
-    sentencesOf(question, context).flatMap((sentence) =>
+  words: denialWords.words.filter((word) => word.length > 3),
+  tag: (q, ctx) =>
+    sentencesOf(q, ctx).flatMap((sentence) =>
       sentence.indexes().flatMap((at) => {
-        const found = read(question, sentence, at);
+        const found = read(q, sentence, at);
         return found
-          ? spanOf(
-              question,
-              'polarity',
-              found.own,
-              found.value,
-              found.isEmpty ? { optional: true } : {},
-            )
+          ? spanOf(q, 'polarity', found.own, found.value, found.isEmpty ? { optional: true } : {})
           : [];
       }),
     ),
@@ -60,7 +54,7 @@ interface Negation {
   isEmpty?: true;
 }
 
-function read(question: Question, sentence: Sentence, at: number): Negation | undefined {
+function read(q: Question, sentence: Sentence, at: number): Negation | undefined {
   const { start } = sentence;
   const word = (index: number) => sentence.word(index);
   if (word(at) === 'not') {
@@ -96,8 +90,8 @@ function read(question: Question, sentence: Sentence, at: number): Negation | un
   if (word(at) === 'no' && figureWords.has(word(at + 1)))
     return { own: [at], value: { negates: [at + 1] } };
   // In "everything but gas" the phrase begins before the word that leaves something out.
-  const phrase = negations.find(
-    question,
+  const phrase = denialWords.find(
+    q,
     at,
     ({ end, meaning }) =>
       end <= sentence.end &&
@@ -134,13 +128,13 @@ function isItem(sentence: Sentence, at: number, from: number): boolean {
 }
 
 const kindOf = (sentence: Sentence, at: number): 'time' | 'figure' | 'other' => {
-  const number = sentence.question.tokens[at]?.number;
+  const number = sentence.q.tokens[at]?.number;
   if (sentence.isTime(at) || (number !== undefined && number >= 1900)) return 'time';
   return sentence.isMeasured(at) ? 'figure' : 'other';
 };
 
 /** "Which month except June was the highest": the rest is about what is left. */
-const ends =
+const endsAt =
   /^(but|then|nor|what|which|how|why|when|where|who|is|are|was|were|has|have|had|do|does|did|show|give|tell|list|compare|plot)$/;
 const small = /^(in|for|on|at|during|the|of|from|to)$/;
 
@@ -160,7 +154,7 @@ function reach(sentence: Sentence, start: number): number[] {
   const kind = kindOf(sentence, first);
   let at = first + 1;
   for (; at < end; at++) {
-    if (ends.test(word(at))) break;
+    if (endsAt.test(word(at))) break;
     const isComma = /[,:()]/.test(sentence.gap(at));
     const isJoined = /^(and|or)$/.test(word(at));
     const next = item(at + Number(isJoined));

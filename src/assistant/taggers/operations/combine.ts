@@ -2,7 +2,8 @@
 // one thing before "biggest" is read as the highest month.
 import type { OperationValue } from '../../contract.ts';
 import type { Sentence } from '../sentence.ts';
-import { range } from '../span.ts';
+import { range, tokensOf } from '../span.ts';
+import { unique } from '../../../shared/unique.ts';
 import type { Item } from './scan.ts';
 import type { Kind } from './words.ts';
 
@@ -34,10 +35,10 @@ export function combine(s: Sentence, found: readonly Item[]): Operation[] {
     changes: Partial<Item> = {},
   ): void {
     const added = others.filter((other) => other !== undefined);
-    const all = [...item.tokens, ...added.flatMap(({ tokens }) => tokens), ...words];
+    const all = [...item.tokens, ...tokensOf(added), ...words];
     Object.assign(item, {
       ...changes,
-      tokens: [...new Set(all.filter((at) => at !== undefined))].sort((a, b) => a - b),
+      tokens: unique(all.filter((at) => at !== undefined)).sort((a, b) => a - b),
       start: Math.min(item.start, ...added.map(({ start }) => start)),
       end: Math.max(item.end, ...added.map(({ end }) => end)),
     });
@@ -231,6 +232,15 @@ export function combine(s: Sentence, found: readonly Item[]): Operation[] {
       if (own.kind === 'comparative') join(own, [], [...how, than(own)], { kind: 'difference' });
       else if (own.value.limit === 'average') splitAverage(own, 'difference', how);
     }
+    // "In percent" and "as a percentage", but not "as a percentage of".
+    const percents = () =>
+      of('share').filter(({ end }) => s.is(end - 1, 'percent|percentage') && !s.is(end, 'of'));
+    const wordsBefore = (all: readonly Item[]) => all.map(({ start }) => free(start - 1, 'by|in'));
+    const [compared] = of('compare', 'comparative');
+    if (compared && percents()[0] && !of('difference')[0])
+      join(compared, percents(), wordsBefore(percents()), {
+        value: { ...compared.value, percent: true },
+      });
     for (const change of of('difference')) {
       const before = of('sum', 'list').find(
         ({ value, end }) =>
@@ -238,20 +248,17 @@ export function combine(s: Sentence, found: readonly Item[]): Operation[] {
           end <= change.start &&
           s.hasOnly('percentage|percent', end, change.start),
       );
-      // "In percent" and "as a percentage", but not "as a percentage of".
-      const percent = of('share').filter(
-        ({ end }) => s.is(end - 1, 'percent|percentage') && !s.is(end, 'of'),
-      );
+      const percent = percents();
       const [against] = of('against');
       const by = before?.value.by;
       const previous =
         against?.value.against ?? (by && (by === 'month' ? 'month-before' : 'year-before'));
-      const words = [
+      const own = [
         change.value.direction ? undefined : question(change),
         ...amountAsked(change),
-        ...percent.map(({ start }) => free(start - 1, 'by|in')),
+        ...wordsBefore(percent),
       ];
-      join(change, [against, before, ...percent], words, {
+      join(change, [against, before, ...percent], own, {
         value: {
           ...change.value,
           ...(previous ? { against: previous } : {}),

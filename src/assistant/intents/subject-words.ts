@@ -5,7 +5,8 @@
 import { account } from '../account/index.ts';
 import type { Question, Score, TaggedQuestion } from '../contract.ts';
 import { rootOf } from '../lexicon/roots.ts';
-import { confidence } from './confidence.ts';
+import { weak } from './confidence.ts';
+import { indexesOf } from '../taggers/span.ts';
 
 /** Words without their endings. */
 export type Words = ReadonlySet<string>;
@@ -43,7 +44,7 @@ export const asking = oneOf('who whom which what when where why how many all lis
 export const describing = oneOf(
   'tell about explain describe define definition role function duty job mandate power responsibility purpose task work stand meaning mean full regulate regulator responsible charge say more brief short',
 );
-export const comparing = oneOf(
+export const versusWords = oneOf(
   'compare comparison versus difference different differ diff same similar match between distinguish differentiate',
 );
 
@@ -60,9 +61,7 @@ export function saidIn({ tokens }: Question, names: ReadonlyMap<number, string> 
   const terms = tokens.map(({ text, index }) => names.get(index) ?? text);
   const stems = terms.map(stemIn);
   const places = (...lists: readonly Words[]) =>
-    tokens
-      .filter(({ index }) => lists.some((list) => list.has(stems[index] ?? '')))
-      .map(({ index }) => index);
+    indexesOf(tokens.filter(({ index }) => lists.some((list) => list.has(stems[index] ?? ''))));
   return {
     text: terms.filter((term, at) => !names.has(at) || term !== terms[at - 1]).join(' '),
     has: (...lists) => places(...lists).length > 0,
@@ -81,7 +80,7 @@ export interface Cue {
 }
 
 /** The entries of a table that fit a question, in order, each with all the words it knows. */
-export const fitting = <Entry extends Cue>(
+export const fitsTo = <Entry extends Cue>(
   table: readonly Entry[],
   said: Said,
 ): { entry: Entry; knows: Words }[] =>
@@ -98,20 +97,18 @@ export const fitting = <Entry extends Cue>(
  * intent that understands them all.
  */
 export function firstUnderstood<Candidate>(
-  question: TaggedQuestion,
+  q: TaggedQuestion,
   candidates: readonly Candidate[],
   scoreOf: (candidate: Candidate) => Score,
 ): { candidate: Candidate; score: Score } | undefined {
   const all = candidates.map((candidate) => ({ candidate, score: scoreOf(candidate) }));
   const [first] = all;
   return (
-    all.find(({ score }) => isUnderstood(question, score)) ??
-    (first && { ...first, score: { ...first.score, score: confidence.weak } })
+    all.find(({ score }) => isUnderstood(q, score)) ??
+    (first && { ...first, score: { ...first.score, score: weak } })
   );
 }
 
 /** Whether a reply that claims these words would leave nothing out. */
-export const isUnderstood = (
-  question: TaggedQuestion,
-  claim: Pick<Score, 'uses' | 'words'>,
-): boolean => account(question, claim).blocking.length === 0;
+export const isUnderstood = (q: TaggedQuestion, claim: Pick<Score, 'uses' | 'words'>): boolean =>
+  account(q, claim).blocking.length === 0;

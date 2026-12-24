@@ -8,18 +8,26 @@ import type {
   TaggedQuestion,
 } from '../../contract.ts';
 import { questionFor } from '../../respond/words.ts';
+import { wholeQuestion } from '../reply.ts';
+import { remarkIn } from './remarks.ts';
 import { spansOf } from '../../taggers/span.ts';
 import { isUnderstood } from '../subject-words.ts';
-import { confidence } from '../confidence.ts';
+import { certain, possible } from '../confidence.ts';
+import { noQuery, prose } from '../../respond/blocks.ts';
 
 type Act = SmalltalkValue['act'];
 
 /** What to reply to, when a message has several: "hello, what can you do?" asks for help. */
-const replies: readonly (readonly [act: Act, title: string, reading: string])[] = [
+const helpFor: readonly (readonly [act: Act, title: string, reading: string])[] = [
   [
     'capabilities',
     'You can ask about petroleum in Nigeria: figures, places, permits and rules',
     'A question about this assistant.',
+  ],
+  [
+    'followup',
+    'Please ask the whole question. Nothing is kept of the one before',
+    'A message that leans on an earlier one.',
   ],
   ['farewell', 'Goodbye', 'The end of a conversation.'],
   ['thanks', 'You are welcome', 'Thanks.'],
@@ -27,34 +35,39 @@ const replies: readonly (readonly [act: Act, title: string, reading: string])[] 
   ['courtesy', 'Ask me about petroleum in Nigeria when you are ready', 'No question yet.'],
 ];
 
-const actsIn = (question: TaggedQuestion) =>
-  spansOf(question, 'smalltalk').map((span) => span.value.act);
+const actsIn = (q: TaggedQuestion) => spansOf(q, 'smalltalk').map((span) => span.value.act);
 
 const help: IntentModule = {
-  priority: 15,
+  priority: 92,
+  words: ['gode', 'weldone'],
 
-  score(question) {
-    const uses = spansOf(question, 'smalltalk');
-    if (!uses.length || !isUnderstood(question, { uses })) return null;
-    return { score: confidence.possible, reason: 'nothing but small talk', uses };
+  score(q) {
+    const remark = remarkIn(q);
+    if (remark)
+      return { score: certain, reason: 'a message that asks nothing', ...wholeQuestion(q) };
+    const uses = spansOf(q, 'smalltalk');
+    if (!uses.length || !isUnderstood(q, { uses })) return null;
+    // "Are you a robot" has an answer in the intent for the site.
+    const score = actsIn(q).includes('capabilities') ? possible : certain;
+    return { score, reason: 'nothing but small talk', uses };
   },
 
-  run(question, context): Draft | null {
-    const acts = actsIn(question);
-    const [, title, reading] = replies.find(([act]) => acts.includes(act)) ?? [];
-    if (!title || !reading) return null;
+  run(q, ctx): Draft | null {
+    const acts = actsIn(q);
+    const [, title, reading] = helpFor.find(([act]) => acts.includes(act)) ?? [];
+    const said = remarkIn(q) ?? (title && reading ? { title, reading } : undefined);
+    if (!said) return null;
     return {
       kind: 'help',
-      title,
-      reading,
-      query: { intent: 'meta', operation: 'none', measures: [], periods: [], entities: [] },
+      title: said.title,
+      reading: said.reading,
+      query: { ...noQuery, intent: 'meta' },
       blocks: [
-        {
-          type: 'text',
-          label: 'What this assistant knows',
-          text: 'It looks up the records of this site: monthly figures on oil, gas, rigs and fuel supply, a map of facilities, the permits and fees for a petroleum business, the rules of the Petroleum Industry Act, and what the words mean. It does not search the web.',
-        },
-        { type: 'list', label: 'Questions you can ask', items: examples(context) },
+        prose(
+          'What this assistant knows',
+          'It looks up the records of this site: monthly figures on oil, gas, rigs and fuel supply, a map of facilities, the permits and fees for a petroleum business, the rules of the Petroleum Industry Act, and what the words mean. It does not search the web.',
+        ),
+        { type: 'list', label: 'Questions you can ask', items: examples(ctx) },
       ],
       links: [{ label: 'What this site covers', to: 'about' }],
     };

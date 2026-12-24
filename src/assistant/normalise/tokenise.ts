@@ -2,12 +2,16 @@ import type { Token } from '../contract.ts';
 import { attachedUnits, contractions, meaningfulSigns, signWords } from '../lexicon/synonyms.ts';
 import { toPlain } from './plain.ts';
 
+const nairaLetter = /(?<![\p{L}\p{N}])n(?=\d)/u;
+
 /**
- * In this order: initials with dots ("D.P.R."), a number ("1,687.71"), a word with letters or
- * digits and any apostrophes in it, and a sign that says something.
+ * In this order: the N of "N2.5m" and "N200,000", which stands for naira, initials with dots
+ * ("D.P.R."), a number ("1,687.71"), a word with letters or digits and any apostrophes in it, and a
+ * sign that says something.
  */
 const pieces = new RegExp(
   [
+    nairaLetter,
     /(?<![\p{L}\p{N}])\p{L}(?:\.\p{L})+(?![\p{L}\p{N}])\.?/u,
     /(?:\d{1,3}(?:,\d{3})+(?!\d)|\d+)(?:\.\d+)?/,
     /[\p{L}\p{N}]+(?:'[\p{L}\p{N}]+)*/u,
@@ -56,7 +60,8 @@ export function tokenise(original: string): Token[] {
 
   for (const piece of joinDigitsAndLetters(plain.text)) {
     const { text } = piece;
-    const sign = signWords.get(text);
+    const isNaira = text === 'n' && /^\d/.test(plain.text.slice(piece.end));
+    const sign = isNaira ? 'naira' : signWords.get(text);
     const contraction = contractions.get(text);
     const owner = /^(.+)'s$/.exec(text)?.[1];
     if (sign) add(piece, [sign]);

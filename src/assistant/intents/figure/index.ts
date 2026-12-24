@@ -7,27 +7,31 @@ import type {
   Draft,
   IntentModule,
   ParsedQuery,
+  Point,
   Score,
   SeriesView,
   Span,
   TaggedQuestion,
 } from '../../contract.ts';
-import { latest, point, sumVolume } from '../../engine/index.ts';
+import { newest, point, sumVolume } from '../../engine/index.ts';
 import { namesQuantity } from '../../lexicon/roots.ts';
 import { figureWords, politeWords, statusWords } from '../../lexicon/words.ts';
 import {
+  covers,
   calcOf,
   inDisplayUnit,
   latestMonth,
   statOf,
-  textBlock,
+  prose,
   workingOf,
 } from '../../respond/blocks.ts';
-import { headline, nameInText, questionFor, resultText } from '../../respond/words.ts';
+import { linkToRecord } from '../../respond/links.ts';
+import { headline, questionFor, textOf } from '../../respond/words.ts';
+import { formatNumber } from '../../../shared/format.ts';
 import { formatPeriod } from '../../../shared/periods.ts';
-import { spansOf } from '../../taggers/span.ts';
-import { countWords, ruledOut, settledView, unitWords } from '../claims.ts';
-import { confidence } from '../confidence.ts';
+import { spansOf, indexesOf, hasWord } from '../../taggers/span.ts';
+import { asksYesNo, countWords, refuted, settledView, unitWords } from '../claims.ts';
+import { certain, likely, weak } from '../confidence.ts';
 import { askQuery, askWhichOf, offeredFor } from '../which.ts';
 
 /** The parts of a question that this intent understands. */
@@ -44,33 +48,33 @@ const figureIntent: IntentModule = {
   priority: 50,
   words: [...statusWords],
 
-  score(question, context): Score | null {
-    const request = read(question);
+  score(q, ctx): Score | null {
+    const request = read(q);
     if (!request) return null;
     const { measure, period, uses } = request;
-    const view = settledView(measure, context);
-    if (view && !period && isDefinition(question)) return null;
+    const view = settledView(measure, ctx);
+    if (view && !period && isDefinition(q)) return null;
     return {
-      score: !view ? confidence.weak : period ? confidence.certain : confidence.likely,
+      score: !view ? weak : period ? certain : likely,
       reason: view
         ? `one measure and ${period ? 'one month' : 'no period, so the latest month'}`
         : 'a month or an unclear measure, so it can only ask back',
-      uses: [...uses, ...(view ? countWords(question, uses, view) : [])],
+      uses: [...uses, ...(view ? countWords(q, uses, view) : [])],
       words: [
-        ...statusWordsIn(question, request, view),
-        ...(view && measure ? unitWords(question, measure, view) : []),
+        ...statusWordsIn(q, request, view),
+        ...(view && measure ? unitWords(q, measure, view) : []),
       ],
     };
   },
 
-  run(question, context): Draft | null {
-    const request = read(question);
+  run(q, ctx): Draft | null {
+    const request = read(q);
     if (!request) return null;
-    const view = settledView(request.measure, context);
-    if (!view) return askWhichMeasure(request, context);
-    const draft = answer(view, request, context);
+    const view = settledView(request.measure, ctx);
+    if (!view) return askWhichMeasure(request, ctx);
+    const draft = answer(view, request, ctx, asksYesNo(q) ? statusNamed(q) : undefined);
     // "The volume of petrol in stock"
-    const isVolume = question.tokens.some(({ text }) => /^volumes?$/.test(text));
+    const isVolume = hasWord(q.tokens, /^volumes?$/);
     return isVolume && view.measure.unit === 'days'
       ? { ...draft, title: `No volume is published. ${draft.title}` }
       : draft;
@@ -78,32 +82,36 @@ const figureIntent: IntentModule = {
 };
 export default figureIntent;
 
+const statusNamed = ({ tokens }: TaggedQuestion) =>
+  tokens.find(({ text }) => statusWords.has(text))?.text;
+
 /** Undefined when the question needs more than one figure, or another intent. */
-function read(question: TaggedQuestion): Request | undefined {
-  const { isAsked, negating } = ruledOut(question);
-  const periods = spansOf(question, 'period');
+function read(q: TaggedQuestion): Request | undefined {
+  const { isAsked, negating } = refuted(q);
+  const periods = spansOf(q, 'period');
   const [period, ...morePeriods] = periods.filter(isAsked);
-  const [measure, ...moreMeasures] = spansOf(question, 'measure');
+  const [measure, ...moreMeasures] = spansOf(q, 'measure');
   if (moreMeasures.length || morePeriods.length || (!measure && !period)) return undefined;
   // "Everything but gas" asks for the others.
   if (measure && !isAsked(measure)) return undefined;
   if (period && !['latest', 'month'].includes(period.value.form)) return undefined;
   // "Not in November" is understood only next to another month that is meant instead. "The latest,
-  // not November" may be October.
+  // not November" may be October. "Without yesterday" is no month at all.
   const others = periods.filter((span) => span !== period);
   const asked = period?.value.form === 'month' && period.value.month;
-  if (others.some(({ value }) => !asked || (value.form === 'month' && value.month === asked)))
-    return undefined;
+  const isRuledOut = ({ value }: Span<'period'>) =>
+    asked && value.form !== 'unread' && !(value.form === 'month' && value.month === asked);
+  if (!others.every(isRuledOut)) return undefined;
   const total =
     measure && asked
-      ? spansOf(question, 'operation').find(
+      ? spansOf(q, 'operation').find(
           (span) => span.value.name === 'sum' && span.end === measure.start,
         )
       : undefined;
   // "How much is a barrel of oil" asks for the price, and the price is what is shown.
   const priceAsked =
     measure?.value.ids.join() === 'price-crude'
-      ? spansOf(question, 'question').filter(({ value }) => value.word === 'how-much-is')
+      ? spansOf(q, 'question').filter(({ value }) => value.word === 'how-much-is')
       : [];
   return {
     ...(measure ? { measure } : {}),
@@ -137,9 +145,9 @@ function statusWordsIn(
 ): number[] {
   const first = tokens.find(({ text }) => !politeWords.has(text));
   if (/^(is|are|was|were)$/.test(first?.text ?? ''))
-    return tokens
-      .filter(({ text }) => statusWords.has(text) || /^(still|yet|already)$/.test(text))
-      .map(({ index }) => index);
+    return indexesOf(
+      tokens.filter(({ text }) => statusWords.has(text) || /^(still|yet|already)$/.test(text)),
+    );
 
   const month = period?.value.form === 'month' ? period.value.month : view?.latest;
   const shown = view?.points.get(month ?? '')?.status;
@@ -161,7 +169,22 @@ function statusWordsIn(
   return [...found];
 }
 
-function answer(view: SeriesView, { period, total }: Request, context: Context): Draft {
+/** "Is the figure for June final?" The site only knows what the source says about it. */
+function verdictOn(word: string, status: Point['status']): string {
+  const isOpen = status === 'provisional';
+  if (/^(final|confirmed)$/.test(word))
+    return isOpen ? 'no, it is provisional. ' : 'it is not marked as provisional. ';
+  if (/^(provisional|preliminary|unconfirmed)$/.test(word))
+    return isOpen ? 'yes, it is provisional. ' : 'no, it is not marked as provisional. ';
+  return '';
+}
+
+function answer(
+  view: SeriesView,
+  { period, total }: Request,
+  ctx: Context,
+  statusAsked?: string,
+): Draft {
   const { measure } = view;
   const asked = period?.value.form === 'month' ? period.value.month : undefined;
   const month = asked ?? view.latest;
@@ -172,25 +195,30 @@ function answer(view: SeriesView, { period, total }: Request, context: Context):
     periods: month ? [month] : [],
     entities: [],
   };
-  const result = month ? point(view, month) : latest(view);
+  const result = month ? point(view, month) : newest(view);
   const [found] = result.points;
-  if (!month || !found) return unpublished(view, month, query, result, context);
+  if (!month || !found) return unpublished(view, month, query, result, ctx);
 
   const subject = headline(measure.name, formatPeriod(month));
   const volume = total && measure.quantity === 'rate' ? sumVolume(view, [month]) : undefined;
+  // Few readers know what 1,717 kb/d is.
+  const { value, status } = found;
+  const inWords =
+    measure.unit === 'kb/d' ? `, or ${formatNumber(value / 1000, 2)} million barrels a day` : '';
+  const inTotal = volume ? `, ${textOf(volume)} in total` : '';
   return {
     kind: 'answer',
-    title: `${subject}: ${resultText(result)}`,
+    title: `${subject}: ${statusAsked ? verdictOn(statusAsked, status) : ''}${textOf(result)}${inTotal || inWords}`,
     reading: `${subject}${asked ? '' : ', the latest published month'}.`,
     query,
     blocks: [
       statOf(measure, found),
       ...inDisplayUnit(measure, found),
       ...(volume
-        ? [calcOf('In the whole month', `Over the month this is ${resultText(volume)}.`, volume)]
+        ? [calcOf('In the whole month', `Over the month this is ${textOf(volume)}.`, volume)]
         : []),
-      ...workingOf(measure, month, context),
-      { type: 'text', label: 'What it covers', text: measure.description },
+      ...workingOf(measure, month, ctx),
+      covers(measure),
     ],
     results: [result, ...(volume ? [volume] : [])],
   };
@@ -205,7 +233,7 @@ function unpublished(
   month: string | undefined,
   query: ParsedQuery,
   result: Calculation,
-  context: Context,
+  ctx: Context,
 ): Draft {
   const { measure } = view;
   return {
@@ -213,7 +241,7 @@ function unpublished(
     title: `${measure.name}: no figure${month ? ` for ${formatPeriod(month)}` : ''}`,
     reading: `${headline(measure.name, month ? formatPeriod(month) : '')}.`,
     query,
-    blocks: [latestMonth(view), ...alsoFrom(view, month, context)],
+    blocks: [latestMonth(view), ...alsoFrom(view, month, ctx)],
     results: [result],
   };
 }
@@ -235,17 +263,17 @@ const alsoFrom = ({ measure }: SeriesView, month = '', { measures }: Context): B
         points.has(month),
     )
     .map((other) =>
-      textBlock(
+      prose(
         'From another publisher',
         `The site has a figure for this month under “${other.measure.name}”. Ask: ${questionFor(other.measure, month)}`,
       ),
     );
 
 /** "Production in November": oil or gas? */
-function askWhichMeasure({ measure, period }: Request, { measures }: Context): Draft {
+function askWhichMeasure({ measure, period }: Request, ctx: Context): Draft {
   const offered = offeredFor(
     measure,
-    [...measures.values()].map((view) => view.measure),
+    [...ctx.measures.values()].map((view) => view.measure),
   );
   const month = period?.value.form === 'month' ? period.value.month : undefined;
   // The words are part of one name only. That is a guess, and a question back needs a choice.
@@ -256,14 +284,8 @@ function askWhichMeasure({ measure, period }: Request, { measures }: Context): D
       title: 'No figure with that name',
       reading: `"${measure.surface}" is not the name of a figure on this site.`,
       query: askQuery,
-      blocks: [
-        {
-          type: 'text',
-          label: 'The closest figure',
-          text: `${only.name}. Ask: ${questionFor(only, month)}`,
-        },
-      ],
-      links: [{ label: `See ${nameInText(only)} by month`, to: `explore/${only.id}` }],
+      blocks: [prose('The closest figure', `${only.name}. Ask: ${questionFor(only, month)}`)],
+      links: [linkToRecord('measure', only.id, ctx) ?? []].flat(),
     };
   return askWhichOf(
     measure,

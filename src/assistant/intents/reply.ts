@@ -13,9 +13,10 @@ import type {
   Token,
 } from '../contract.ts';
 import { namesQuantity } from '../lexicon/roots.ts';
-import { spansOf } from '../taggers/span.ts';
-import { confidence } from './confidence.ts';
-import { asksMeaning, asksWho, wordsOf, type Passage } from './passages.ts';
+import { prose } from '../respond/blocks.ts';
+import { spansOf, wordsOf, namesOfKind, tokensOf, indexesOf, hasWord } from '../taggers/span.ts';
+import { certain, likely, possible } from './confidence.ts';
+import { asksMeaning, asksWho, type Passage } from './passages.ts';
 import type { TextRecord } from './texts.ts';
 import { saysSomething } from './text-words.ts';
 
@@ -27,15 +28,13 @@ export interface Reply extends Score {
 /** An intent that works out its reply once, and takes both its score and its draft from it. */
 export function replyingWith(
   priority: number,
-  find: (question: TaggedQuestion, context: Context) => Reply | undefined,
+  find: (q: TaggedQuestion, ctx: Context) => Reply | undefined,
 ): IntentModule {
-  const replyTo = oncePer((question: TaggedQuestion) =>
-    oncePer((context: Context) => find(question, context)),
-  );
+  const replyTo = oncePer((q: TaggedQuestion) => oncePer((ctx: Context) => find(q, ctx)));
   return {
     priority,
-    score: (question, context) => replyTo(question)(context) ?? null,
-    run: (question, context) => replyTo(question)(context)?.draft ?? null,
+    score: (q, ctx) => replyTo(q)(ctx) ?? null,
+    run: (q, ctx) => replyTo(q)(ctx)?.draft ?? null,
   };
 }
 
@@ -45,20 +44,20 @@ export function replyingWith(
  * source". So only a question that names the record is certain, and every intent that knows what
  * its words mean goes first.
  */
-export const stepFor = (
-  { score, record, isClear }: Passage,
-  question: TaggedQuestion,
-): number | undefined =>
-  score >= 0.84
-    ? isNameOf(question, record)
-      ? confidence.certain
-      : confidence.likely
-    : score >= 0.62 && isClear
-      ? confidence.possible
-      : undefined;
+export function stepFor(
+  { score, record, isClear, isVague, missing, said }: Passage,
+  q: TaggedQuestion,
+): number | undefined {
+  if (score >= 0.84 && isNameOf(q, record)) return certain;
+  if (isVague) return undefined;
+  if (score >= 0.84) return likely;
+  return score >= 0.62 && (isClear || (score >= 0.74 && !missing.length && said.length > 3))
+    ? possible
+    : undefined;
+}
 
-const isNameOf = (question: TaggedQuestion, { kind, id }: TextRecord): boolean =>
-  spansOf(question, 'entity').some(({ value }) => value.kind === kind && value.ids.includes(id));
+const isNameOf = (q: TaggedQuestion, { kind, id }: TextRecord): boolean =>
+  spansOf(q, 'entity').some(({ value }) => value.kind === kind && value.ids.includes(id));
 
 /** The kinds that a text can be about. The name of any other record asks for that record. */
 const textKinds: readonly EntityKind[] = ['term', 'guide', 'event', 'layer', 'table', 'route'];
@@ -81,17 +80,17 @@ const kindsElsewhere: readonly EntityKind[] = ['asset', 'layer', 'block', 'table
  * "Oil production in June", "list the pipelines", "how far": nothing in it is a matter for a text. Ask this
  * before a search, because the first search has to read every text.
  */
-export function isForOthers(question: TaggedQuestion): boolean {
-  const { tokens, spans } = question;
+export function isForOthers(q: TaggedQuestion): boolean {
+  const { tokens, spans } = q;
   const own = spans.filter(
     ({ type, value }) =>
       ['measure', 'period', 'operation', 'unit', 'place', 'smalltalk'].includes(type) ||
       (type === 'entity' && kindsElsewhere.includes((value as EntityValue).kind)),
   );
-  const covered = new Set(own.flatMap((span) => span.tokens));
+  const covered = new Set(tokensOf(own));
   // "Annual flaring report" is an event, although "flaring" is a measure.
-  const names = spansOf(question, 'entity').filter(({ value }) => value.kind === 'event');
-  for (const index of names.flatMap((span) => span.tokens)) covered.delete(index);
+  const names = namesOfKind(q, 'event');
+  for (const index of tokensOf(names)) covered.delete(index);
   return tokens.every(
     (token) =>
       covered.has(token.index) ||
@@ -104,9 +103,9 @@ export function isForOthers(question: TaggedQuestion): boolean {
  * "Diesel exports in 2026", whether or not the site has them: a product, what is counted of it and a
  * time. The words, without the time.
  */
-export function figureNamed(question: TaggedQuestion): Token[] | undefined {
-  const { tokens, spans } = question;
-  const periods = spansOf(question, 'period');
+export function figureNamed(q: TaggedQuestion): Token[] | undefined {
+  const { tokens, spans } = q;
+  const periods = spansOf(q, 'period');
   const isTime = ({ index }: Token) => periods.some((span) => span.tokens.includes(index));
   const named = tokens.filter(
     (token) => (saysSomething(token) || namesQuantity(token.text)) && !isTime(token),
@@ -119,8 +118,8 @@ export function figureNamed(question: TaggedQuestion): Token[] | undefined {
   return periods.some(({ value }) => /^(month|span)$/.test(value.form)) &&
     named.some(({ text }) => namesQuantity(text)) &&
     named.every(isNamed) &&
-    !tokens.some(({ text }) => asksDay.test(text)) &&
-    !spansOf(question, 'question').some(({ value }) => /^(meaning|why|who|when)$/.test(value.word))
+    !hasWord(tokens, asksDay) &&
+    !spansOf(q, 'question').some(({ value }) => /^(meaning|why|who|when)$/.test(value.word))
     ? named
     : undefined;
 }
@@ -130,33 +129,33 @@ export function figureNamed(question: TaggedQuestion): Token[] | undefined {
  * figure is asked for, and not a day, a reason or a meaning. No text has that figure, and another
  * one that stands in a text would pass for the answer.
  */
-export function asksForFigure(question: TaggedQuestion): boolean {
-  const { tokens } = question;
-  if (figureNamed(question)) return true;
-  const names = spansOf(question, 'entity').filter(({ value }) => textKinds.includes(value.kind));
+export function asksForFigure(q: TaggedQuestion): boolean {
+  const { tokens } = q;
+  if (figureNamed(q)) return true;
+  const names = spansOf(q, 'entity').filter(({ value }) => textKinds.includes(value.kind));
   const isInName = (own: readonly number[]) =>
     names.some(
       (name) => name.tokens.length > own.length && own.every((at) => name.tokens.includes(at)),
     );
   const isOutside = ({ index }: Token) => !names.some((name) => name.tokens.includes(index));
-  const measures = spansOf(question, 'measure').filter(
+  const measures = spansOf(q, 'measure').filter(
     ({ value, tokens: own }) => !value.partial && !isInName(own),
   );
   if (
     !measures.length ||
     tokens.some((token) => isOutside(token) && asksDay.test(token.text)) ||
-    spansOf(question, 'question').some(({ value }) => value.word === 'why') ||
-    asksMeaning(question)
+    spansOf(q, 'question').some(({ value }) => value.word === 'why') ||
+    asksMeaning(q)
   )
     return false;
   const hasTime =
-    spansOf(question, 'period').some(
+    spansOf(q, 'period').some(
       ({ value, tokens: own }) => value.form !== 'latest' && !isInName(own),
     ) ||
     // "Oil production 2026 mmscf": the year stands before a unit and is no period there.
     tokens.some((token) => isOutside(token) && /^(19|20)\d\d$/.test(token.text));
   // "How much gas must a producer supply" asks for a rule.
-  const isRule = tokens.some(({ text }) => /^(must|may|can|should|allowed|required)$/.test(text));
+  const isRule = hasWord(tokens, /^(must|may|can|should|allowed|required)$/);
   const start = tokens.findIndex(saysSomething);
   const isAmount = measures.some(({ tokens: own }) => {
     const first = Math.min(...own);
@@ -183,22 +182,24 @@ const asksDay = /^(when|deadlines?|due|dates?|days?|late|submit|file|send)$/;
  * stand apart, such as a date, are for the caller.
  */
 export function takenIn(
-  question: TaggedQuestion,
+  q: TaggedQuestion,
   { text: sentence, rest, near, missing, record, isOpen }: Passage,
   { lexicon }: Context,
   apart: readonly number[] = [],
 ): Pick<Score, 'uses' | 'words'> | undefined {
   // "Who regulates filling stations" is not answered by what a filling station is.
-  const isWho = (asksWho(question) && missing.length > 0) || asksForName.test(wordsOf(question));
+  const isWho = (asksWho(q) && missing.length > 0) || asksForName.test(wordsOf(q));
   if (isOpen || isWho) return undefined;
-  const { tokens } = question;
-  const spans = question.spans.filter(
+  const { tokens } = q;
+  const spans = q.spans.filter(
     (span) => span.type !== 'period' || !span.tokens.some((index) => apart.includes(index)),
   );
   const inName = new Set(
-    spansOf(question, 'entity')
-      .filter(({ value }) => value.kind === record.kind && value.ids.includes(record.id))
-      .flatMap((span) => span.tokens),
+    tokensOf(
+      spansOf(q, 'entity').filter(
+        ({ value }) => value.kind === record.kind && value.ids.includes(record.id),
+      ),
+    ),
   );
   // An entry of the glossary is shown as a whole.
   const text =
@@ -218,7 +219,7 @@ export function takenIn(
   const isFree = (span: Span): boolean => {
     const { type, value } = span;
     if (type === 'period' ? isDateSaid(span.tokens) : isAllSaid(span.tokens)) return true;
-    const isInName = spansOf(question, 'entity').some(
+    const isInName = spansOf(q, 'entity').some(
       ({ tokens: name }) =>
         name.length > span.tokens.length &&
         span.tokens.every((index) => name.includes(index)) &&
@@ -266,15 +267,9 @@ export function takenIn(
   return {
     // The words carry this answer, and not a span that may mean something else.
     uses: spans.filter((span) => !span.optional && span.confidence >= 0.5),
-    words: tokens.filter((token) => !missing.includes(token.index)).map(({ index }) => index),
+    words: indexesOf(tokens.filter((token) => !missing.includes(token.index))),
   };
 }
-
-export const textBlock = (label: string, text: string): DraftBlock => ({
-  type: 'text',
-  label,
-  text,
-});
 
 /** What an answer from the texts, the calendar or a table is about. */
 export const contentQuery = (
@@ -285,11 +280,11 @@ export const contentQuery = (
 /** For an answer that takes in every word of the question. */
 export const wholeQuestion = ({ tokens, spans }: TaggedQuestion) => ({
   uses: spans.filter((span) => !span.optional && span.type === 'entity'),
-  words: tokens.map(({ index }) => index),
+  words: indexesOf(tokens),
 });
 
 /** The part that answers, and then the rest of its paragraph, so that no condition is lost. */
 export const blocksOf = ({ text, rest }: Passage, label: string, more: string): DraftBlock[] => [
-  textBlock(label, text),
-  ...(rest ? [textBlock(more, rest)] : []),
+  prose(label, text),
+  ...(rest ? [prose(more, rest)] : []),
 ];

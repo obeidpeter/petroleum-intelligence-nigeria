@@ -6,7 +6,7 @@ import type { Context, Question } from '../../contract.ts';
 import { commonWords } from '../../lexicon/common-words.ts';
 import { fillerWords } from '../../lexicon/filler.ts';
 import { asDigit } from '../../lexicon/forms.ts';
-import { wordsOf } from '../../lexicon/names.ts';
+import { splitName } from '../../lexicon/names.ts';
 import { rootOf } from '../../lexicon/roots.ts';
 import { townsOf } from '../../lexicon/towns.ts';
 import { linkingWords, operationWords, smallWords, timeWords } from '../../lexicon/words.ts';
@@ -43,14 +43,14 @@ gathering handling onshore offshore deepwater trains thermal steam emergency gtl
 creek sea hub ex cpf ap system network
 `;
 /** These may stand between the two ends of a pipeline. */
-const links = /^(from|to|between|and|through|via)$/;
+const joiner = /^(from|to|between|and|through|via)$/;
 
 /** How far from the type the words of a name are looked for. No name is longer. */
 const longestRun = 12;
 
 /** "Refineries" as "refinery", and "II" as "2". */
 const comparable = (word: string) => asDigit(rootOf(word));
-const comparableWords = (name: string) => wordsOf(name).map(comparable);
+const comparableWords = (name: string) => splitName(name).map(comparable);
 
 const everydayWords = new Set([
   ...commonWords,
@@ -117,12 +117,12 @@ interface Run {
   told: readonly number[];
 }
 
-export function familiesIn(question: Question, context: Context): Family[] {
-  const { tokens } = question;
-  const { lexicon } = context;
-  const types = typesIn(question, context);
+export function familiesIn(q: Question, ctx: Context): Family[] {
+  const { tokens } = q;
+  const { lexicon } = ctx;
+  const types = typesIn(q, ctx);
   if (!types.length) return [];
-  const { records, isTelling, isState } = prepare(context);
+  const { records, isTelling, isState } = prepare(ctx);
   const words = tokens.map((token) => comparable(token.text));
   const isApart = (index: number) => /[,.;:?!]/.test(tokens[index]?.gap ?? '');
 
@@ -154,7 +154,7 @@ export function familiesIn(question: Question, context: Context): Family[] {
           } else told = [...told, at];
           if (step > 0) to = at + 1;
           else from = at;
-        } else if (isPipeline && links.test(word)) continue;
+        } else if (isPipeline && joiner.test(word)) continue;
         else if (smallWords.has(word) || !fits.some(({ words: own }) => own.has(word))) break;
         // "Port" in "Port Harcourt" goes with the word beside it.
         else {
@@ -174,7 +174,7 @@ export function familiesIn(question: Question, context: Context): Family[] {
       const [first] = told;
       if (first === undefined) return [];
       // "Pipeline to Kaduna" names a place. "Pipeline from Escravos to Lagos" names a pipeline.
-      if (own.some((word) => links.test(word)) && isPipeline && told.length < 2) return [];
+      if (own.some((word) => joiner.test(word)) && isPipeline && told.length < 2) return [];
       // The company alone does not do: not every record says who runs it.
       if (!told.some((at) => run.fits.some((item) => item.words.has(words[at] as string))))
         return [];
@@ -198,7 +198,8 @@ export function familiesIn(question: Question, context: Context): Family[] {
     const first = extend(extend({ start, end, fits: ofType, told: [] }, -1), 1);
     // "Warri and Kaduna refineries": the last word goes with each name in the list.
     const listed: Run[] = [];
-    for (let run = first; isPlural && run.told.length;) {
+    for (let run = first; run.told.length;) {
+      if (!isPlural && tokens[run.start - 1]?.text !== 'and') break;
       const at = /^(and|or)$/.test(tokens[run.start - 1]?.text ?? '')
         ? run.start - 1
         : tokens[run.start]?.gap.includes(',')
@@ -244,12 +245,12 @@ interface Type {
 }
 
 /** The words that say what kind of thing is meant: "power station", "depots", "plant". */
-function typesIn(question: Question, { lexicon }: Context): Type[] {
+function typesIn(q: Question, { lexicon }: Context): Type[] {
   const types: Type[] = [];
-  for (const { start, end, entries } of lexicon.find(question, ['layer']))
+  for (const { start, end, entries } of lexicon.find(q, ['layer']))
     if (!types.some((type) => type.start < end && start < type.end))
       types.push({ start, end, layers: entries.map(({ id }) => id) });
-  question.tokens.forEach(({ text }, at) => {
+  q.tokens.forEach(({ text }, at) => {
     if (typeWords.has(rootOf(text)) && !types.some(({ start, end }) => start <= at && at < end))
       types.push({ start: at, end: at + 1, layers: [] });
   });

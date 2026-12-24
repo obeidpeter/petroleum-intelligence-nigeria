@@ -11,11 +11,12 @@ import { formatPeriod, formatPeriods } from '../../../shared/periods.ts';
 import type { Context, Draft, IntentModule, ParsedQuery, SeriesView } from '../../contract.ts';
 import { collect, overall, range, rank } from '../../engine/index.ts';
 import {
+  covers,
   latestMonth,
   noSingleDays,
   statOf,
   statsNamed,
-  textBlock,
+  prose,
   viewTable,
 } from '../../respond/blocks.ts';
 import { extremeOf, orderOf } from '../../respond/questions.ts';
@@ -28,62 +29,79 @@ import {
   periodsText,
   placedText,
   placeText,
-  resultText,
+  textOf,
 } from '../../respond/words.ts';
-import { confidence } from '../confidence.ts';
+import { certain, weak } from '../confidence.ts';
 import { askWhen, askWhichMeasure } from './ask.ts';
-import { groupedPart, groupsOf } from './groups.ts';
+import { acrossPart, groupedPart, groupsOf } from './groups.ts';
 import { average, longestTable, partFor, totalPart, type Part } from './parts.ts';
 import { read, type Request } from './read.ts';
 
 const calculation: IntentModule = {
   priority: 65,
 
-  score(question, context) {
-    const request = read(question, context);
+  score(q, ctx) {
+    const request = read(q, ctx);
     if (!request) return null;
     const { view, uses, words } = request;
     return {
-      score: view ? confidence.certain : confidence.weak,
+      score: view ? certain : weak,
       reason: 'several months of one measure',
       uses,
       words,
     };
   },
 
-  run(question, context) {
-    const request = read(question, context);
+  run(q, ctx) {
+    const request = read(q, ctx);
     if (!request) return null;
     const { view, times, isSum, by, focus, months } = request;
-    if (!view) return askWhichMeasure(request, context);
+    if (!view) return askWhichMeasure(request, ctx);
     if (isSum && !by && !times.some(({ value }) => value)) return askWhen(request, view);
     const sought = focus ? [focus] : months;
     if (!sought.some((month) => view.points.has(month))) return nothingFor(request, view, sought);
-    const parts = partsFor(request, view, context);
+    const parts = partsFor(request, view, ctx);
     return parts ? draftOf(parts, request, view) : null;
   },
 };
 export default calculation;
 
-function partsFor(request: Request, view: SeriesView, context: Context): Part[] | undefined {
+function partsFor(request: Request, view: SeriesView, ctx: Context): Part[] | undefined {
   const { tasks, times, by, months, isJoint, focus, totalIn } = request;
   if (focus) return [placeOf(focus, request, view)];
+  if (request.across) {
+    const part = acrossPart(request, view, ctx);
+    return part && [part];
+  }
   const isPicked = tasks.some(({ name }) => !/^(mean|sum)$/.test(name));
   const hasSpans = times.length > 1 && times.some(({ value }) => value?.form !== 'month');
   if (by || (hasSpans && (!isPicked || isJoint))) {
-    const part = groupedPart(request, view, context);
+    const part = groupedPart(request, view, ctx);
     return part && [part];
   }
-  if (!tasks.length) return [allOf(request, view, context)];
+  if (!tasks.length) return [allOf(request, view, ctx)];
   const parts = tasks
     // "The highest average month" is the highest month, because the figures are averages already.
     .filter(({ name }) => !isJoint || name !== 'mean')
-    .map((task) => partFor(task, view, months, context, totalIn));
+    .map((task) => partFor(task, view, months, ctx, totalIn))
+    .map((part, at) =>
+      part && tasks[at]?.name === 'threshold'
+        ? { ...part, text: `${verdictOf(request, part)}${part.text}` }
+        : part,
+    );
   return parts.every((part) => !!part) ? parts : undefined;
 }
 
+/** "Yes" or "no", unless some months are and the question does not say whether it means all. */
+function verdictOf({ wants }: Request, { results }: Part): string {
+  const [{ value: count, points } = { value: 0, points: [] }] = results;
+  const isAll = count === points.length;
+  if (!wants) return '';
+  return isAll || (count && wants === 'any') ? 'yes, ' : !count || wants === 'every' ? 'no, ' : '';
+}
+
 /** The months as they are, with what they come to. */
-function allOf(request: Request, view: SeriesView, context: Context): Part {
+function allOf(request: Request, view: SeriesView, ctx: Context): Part {
   const { times, months, isMonthly } = request;
   const { measure } = view;
   const isShare = measure.quantity === 'share';
@@ -91,7 +109,7 @@ function allOf(request: Request, view: SeriesView, context: Context): Part {
   const isTotal = measure.quantity === 'volume' && !isMonthly;
   const base = isTotal
     ? totalPart(view, months)
-    : average(view, months, isShare ? overall(view, months, context) : undefined);
+    : average(view, months, isShare ? overall(view, months, ctx) : undefined);
   const { points } = collect(view, months);
   const isLong = points.length > longestTable;
   const isDated = points.length === 1 || (times.length < 5 && isList(request));
@@ -114,11 +132,11 @@ function allOf(request: Request, view: SeriesView, context: Context): Part {
                   lowest: lowest[0],
                   last: points.at(-1)?.month,
                 }),
-                ...(groupedPart({ ...request, by: 'year' }, view, context)?.blocks ?? []),
-                textBlock('Every month', 'Ask for one year to see its months.'),
+                ...(groupedPart({ ...request, by: 'year' }, view, ctx)?.blocks ?? []),
+                prose('Every month', 'Ask for one year to see its months.'),
               ]
             : [
-                textBlock(
+                prose(
                   'Lowest and highest',
                   `From ${placedText(view, lowest)} to ${placedText(view, highest)}.`,
                 ),
@@ -143,9 +161,9 @@ function placeOf(month: string, { tasks, months }: Request, view: SeriesView): P
       ...own.map((item) => statOf(view.measure, item)),
       ...(others.length
         ? [
-            textBlock(
+            prose(
               place === 1 ? 'With the same figure' : `The ${order}`,
-              `${resultText(result)} in ${formatPeriods(others)}.`,
+              `${textOf(result)} in ${formatPeriods(others)}.`,
             ),
           ]
         : []),
@@ -209,7 +227,7 @@ function draftOf(parts: readonly Part[], request: Request, view: SeriesView): Dr
       ...base,
       kind: 'not_covered',
       title: `${headline(measure.name, when)}: ${isSum ? 'no total' : 'no such month'}`,
-      blocks: [textBlock('Why', refusal), ...(isSum ? average(view, months).blocks : [])],
+      blocks: [prose('Why', refusal), ...(isSum ? average(view, months).blocks : [])],
       results: [...results, ...average(view, months).results],
     };
   }
@@ -226,7 +244,7 @@ function draftOf(parts: readonly Part[], request: Request, view: SeriesView): Dr
         ? [viewTable('By month', view, months)]
         : []),
       ...(isDaily ? [noSingleDays] : []),
-      textBlock('What it covers', measure.description),
+      covers(measure),
     ],
     results,
   };

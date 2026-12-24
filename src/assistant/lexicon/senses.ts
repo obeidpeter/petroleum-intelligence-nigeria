@@ -10,7 +10,7 @@
 // so a phrase in this list never makes the assistant ignore a word.
 import type { Question } from '../contract.ts';
 
-const phrases: readonly string[] = [
+const otherSenses: readonly string[] = [
   // Time, not diesel
   'moment|moments|minutes|hours|day|days|week|weeks|month|months|year|years|decades|while|long ago',
 
@@ -68,7 +68,7 @@ type Words = readonly (ReadonlySet<string> | undefined)[];
 
 /** The phrases by each word they can start with. */
 const byFirst = new Map<string, Words[]>();
-for (const phrase of phrases) {
+for (const phrase of otherSenses) {
   const words = phrase
     .split(' ')
     .map((word) => (word === '*' ? undefined : new Set(word.split('|'))));

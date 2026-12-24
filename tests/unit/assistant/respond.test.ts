@@ -9,7 +9,7 @@ import type {
 } from '../../../src/assistant/contract.ts';
 import {
   compare,
-  latest,
+  newest,
   mean,
   point,
   rank,
@@ -49,7 +49,7 @@ import {
   placeText,
   questionFor,
   recordHeadline,
-  resultText,
+  textOf,
   sayResult,
   sentencesOf,
   stateText,
@@ -440,7 +440,7 @@ test('words for lists, figures and periods', () => {
       '112th lowest',
     ],
   );
-  assert.throws(() => resultText(point(crude, '1999-12')), RangeError);
+  assert.throws(() => textOf(point(crude, '1999-12')), RangeError);
   assert.equal(
     operationHeadline('mean', [crude.measure, view('gas-flared').measure], 'January to June 2026'),
     'Average crude oil only and gas flared, January to June 2026',
@@ -544,7 +544,7 @@ test('a change names its direction and its size', () => {
   const gap = compare(point(rate, '2025-02'), point(rate, '2025-09'));
   assert.throws(() => changeText(gap), RangeError);
   assert.equal(sayResult(gap, changeText), gap.refusal);
-  assert.equal(sayResult(latest(rate)), '150 kb/d');
+  assert.equal(sayResult(newest(rate)), '150 kb/d');
   const share = makeView('share', '%', '2025-01', [10, 12]);
   assert.equal(changeText(trend(share, share.months)), 'up 2 percentage points');
 });
@@ -555,10 +555,10 @@ test('a figure is shown in the headline unit, and a derived one with its working
   assert.deepEqual(inDisplayUnit(view('gas').measure, gas as NonNullable<typeof gas>), [
     {
       type: 'calc',
-      label: 'In Bscf/d',
-      text: `Divided by the days in June 2026, this is ${daily.toFixed(3)} Bscf/d.`,
+      label: 'In billion cubic feet a day',
+      text: `Divided by the days in June 2026, this is ${daily.toFixed(3)} billion cubic feet a day.`,
       value: daily,
-      unit: 'Bscf/d',
+      unit: 'billion cubic feet a day',
       digits: 3,
     },
   ]);

@@ -3,7 +3,8 @@
 import type { Context, DraftBlock } from '../../contract.ts';
 import { basisText, capacityText, statusText } from '../../../shared/asset-words.ts';
 import { sentencesBlock, type Maybe } from '../../respond/blocks.ts';
-import { listOf, lowerFirst, upperFirst } from '../../respond/words.ts';
+import { listOf, lowerFirst, capital } from '../../respond/words.ts';
+import { certain, likely } from '../confidence.ts';
 import type { Reader } from '../phrases.ts';
 import {
   idsOf,
@@ -18,9 +19,9 @@ import {
 import { bestOf } from './record.ts';
 import { readSelection, type Names } from './selection.ts';
 
-export function aboutLists(reader: Reader, names: Names, context: Context): Plan | null {
-  const { data } = context;
-  const selection = readSelection(reader, names, context);
+export function aboutLists(reader: Reader, names: Names, ctx: Context): Plan | null {
+  const { data } = ctx;
+  const selection = readSelection(reader, names, ctx);
   if (!selection) return null;
   const { layers, on, scope, found, status, states, isAtSea, isWho, isLoose } = selection;
   const { byState, isMost, order, events } = selection;
@@ -49,7 +50,7 @@ export function aboutLists(reader: Reader, names: Names, context: Context): Plan
   const dated = shown.filter(dateOf).length;
   let notes: Maybe<string>[] = [
     count === 1 && first?.description,
-    states[2] && `States: ${placesOf(states, context)}.`,
+    states[2] && `States: ${placesOf(states, ctx)}.`,
     states[0] &&
       isAtSea &&
       'Offshore facilities are listed under no state, but many under the Niger Delta.',
@@ -78,12 +79,12 @@ export function aboutLists(reader: Reader, names: Names, context: Context): Plan
       ? `${haveThe(most)} most ${kind}: ${highest}`
       : `The ${kind} are in ${counted.length} states: ${listOf(counted.map(({ name }) => name).sort())}`;
     const items = counted.map(({ id, name, own }) => ({
-      text: `${name}, ${own.length}: ${namesOf(own)}.`,
+      text: `${name}, ${own.length}: ${allNames(own)}.`,
       to: `states/${id}`,
     }));
     lists = [{ type: 'list', label: 'By state', items }];
     const atSea = shown.filter(({ offshore }) => offshore);
-    notes = [atSea[0] && `Offshore, in no state: ${namesOf(atSea)}.`];
+    notes = [atSea[0] && `Offshore, in no state: ${allNames(atSea)}.`];
   } else if (order) {
     const sizeOf = ({ capacity }: Asset) => (capacity?.value ?? 0) * order;
     shown = shown.filter(({ capacity }) => capacity).sort((a, b) => sizeOf(b) - sizeOf(a));
@@ -111,7 +112,7 @@ export function aboutLists(reader: Reader, names: Names, context: Context): Plan
     const items =
       // A long list has only the names.
       shown.length > 40
-        ? [{ text: `${namesOf(own)}.`, to: `map/${id}` }]
+        ? [{ text: `${allNames(own)}.`, to: `map/${id}` }]
         : own.map((asset) => {
             const { id: own, name, capacity } = asset;
             const size = order && capacity && `${capacityText(capacity)}. ${basisText(capacity)}`;
@@ -123,12 +124,12 @@ export function aboutLists(reader: Reader, names: Names, context: Context): Plan
       : [];
   });
 
-  return planOf(reader, context, {
+  return planOf(reader, ctx, {
     kind: (!first || (events[0] && !dated)) && 'not_covered',
-    sure: isLoose ? 'likely' : 'certain',
+    sure: isLoose ? likely : certain,
     operation: order ? 'rank' : 'list',
     title,
-    reading: `${upperFirst(nouns)}${status && `, ${status}`}.`,
+    reading: `${capital(nouns)}${status && `, ${status}`}.`,
     entities: [...pages, ...idsOf(shown)],
     pages: [...layers.map(({ id }) => `layer/${id}`), ...pages],
     blocks: [
@@ -151,4 +152,4 @@ export function aboutLists(reader: Reader, names: Names, context: Context): Plan
 const haveThe = (items: readonly { name: string }[]) =>
   `${listOf(items.map(({ name }) => name))} ${items[1] ? 'have' : 'has'} the`;
 
-const namesOf = (assets: readonly Asset[]) => assets.map(({ name }) => name).join('; ');
+const allNames = (assets: readonly Asset[]) => assets.map(({ name }) => name).join('; ');

@@ -18,16 +18,17 @@ import {
   compare,
   isPartOf,
   max,
+  mean,
   min,
   monthsAskedFor,
   point,
-  share,
+  shareIn,
   sumVolume,
   viewOf,
 } from '../../engine/index.ts';
-import { calcOf, statOf, viewsTable } from '../../respond/blocks.ts';
-import { changeText, headline, nameInText, resultText, upperFirst } from '../../respond/words.ts';
-import { askedIn, phrasesIn } from '../asked.ts';
+import { calcOf, statOf, viewsTable, prose } from '../../respond/blocks.ts';
+import { changeText, headline, nameInText, textOf, capital } from '../../respond/words.ts';
+import { askedIn, linksBefore, phrasesIn } from '../asked.ts';
 import {
   alike,
   cautionBlocks,
@@ -39,6 +40,7 @@ import {
   unitsOf,
   type Part,
 } from '../figures.ts';
+import { unique } from '../../../shared/unique.ts';
 
 export interface ShareRequest {
   /** What is divided, and what it is divided by. */
@@ -51,28 +53,32 @@ export interface ShareRequest {
   words: number[];
 }
 
-const worked = ['max', 'min', 'difference', 'list', 'share', 'mean'] as const;
+const workedBy = ['max', 'min', 'difference', 'list', 'share', 'mean'] as const;
 
-export function readShare(question: TaggedQuestion, context: Context): ShareRequest | undefined {
-  const asked = askedIn(question);
+export function readShare(q: TaggedQuestion, ctx: Context): ShareRequest | undefined {
+  const asked = askedIn(q);
   if (!asked || asked.negations.length || asked.units.length) return undefined;
   const { measures, periods, operations } = asked;
-  if (!operations.every(({ value }) => worked.some((name) => name === value.name)))
+  if (!operations.every(({ value }) => workedBy.some((name) => name === value.name)))
     return undefined;
   const views = measures.map(({ value: { ids } }) =>
-    ids.length === 1 ? context.measures.get(ids[0] as string) : undefined,
+    ids.length === 1 ? ctx.measures.get(ids[0] as string) : undefined,
   );
   const [first, second] = views;
   if (!first || views.length > 2 || (views.length === 2 && !second)) return undefined;
 
   const names = operations.map(({ value }) => value.name);
-  const wanted = worked.find((name) => names.includes(name));
+  const wanted = workedBy.find((name) => names.includes(name));
   const { formula, partOf, id } = first.measure;
-  const find = (name: string | undefined) => context.measures.get(name ?? '');
+  const find = (name: string | undefined) => ctx.measures.get(name ?? '');
   const cue = operations.find(({ value }) => value.name === 'share');
   let pair: [part: SeriesView | undefined, whole: SeriesView | undefined];
   let own: SeriesView | undefined;
-  const words = phrasesIn(question, ['came from', 'come from', 'comes from']);
+  const words = [
+    ...phrasesIn(q, ['came from', 'come from', 'comes from']),
+    // "As a share of total liquids"
+    ...linksBefore(q, measures, ['total', 'all', 'overall']),
+  ];
   if (formula?.kind === 'share') {
     // One month of a share is a figure like any other, and its highest month too.
     if (second || (wanted && !/share|list|mean/.test(wanted))) return undefined;
@@ -82,11 +88,11 @@ export function readShare(question: TaggedQuestion, context: Context): ShareRequ
   else if (!second) {
     // "Crude oil production as a percentage" does not say of what.
     const [span] = measures as [Span<'measure'>];
-    if (question.tokens[cue.end]?.text !== 'of') return undefined;
+    if (q.tokens[cue.end]?.text !== 'of') return undefined;
     // "What share of gas supply goes to power plants" says the rest of the name of the part. "What
     // percentage of rigs were active" names only the part, and the whole is all that it is a part
     // of: gas, and not the gas that is utilised.
-    const named = restOfName(question, first, span, context);
+    const named = restOfName(q, first, span, ctx);
     let whole = find(partOf);
     while (whole && find(whole.measure.partOf)) whole = find(whole.measure.partOf);
     pair = named ? [named.part, first] : [first, whole];
@@ -95,13 +101,24 @@ export function readShare(question: TaggedQuestion, context: Context): ShareRequ
     // "A as a share of B", and "what share of B is A".
     const isAfter = (measures[0]?.start ?? 0) > cue.start;
     const isBackwards =
-      isPartOf(second.measure.id, id, context) ||
-      (isAfter && !isPartOf(id, second.measure.id, context));
+      isPartOf(second.measure.id, id, ctx) || (isAfter && !isPartOf(id, second.measure.id, ctx));
     pair = isBackwards ? [second, first] : [first, second];
   }
   const [part, whole] = pair;
-  if (!part || !whole) return undefined;
+  if (!part || !whole || part === whole) return undefined;
   const months = monthsOf(part, whole, periods);
+  // "What share of the gas of 2025 was flared in December" has a time for each of the two, and "as a
+  // percentage of last year" names nothing that the year is of.
+  const times = periods.map(({ value }) => monthsAskedFor(value, whole).length);
+  // "Gas flared in June as a share of gas in July" has one as well.
+  const isEach =
+    times.length === 2 &&
+    measures.some(({ tokens }) =>
+      tokens.some((at) => periods[0]!.start < at && at < periods[1]!.start),
+    );
+  const isUneven = new Set(times).size > 1 || (isEach && months.length > 1);
+  if (isUneven || (!second && cue && periods.some(({ start }) => isAt(q, cue.end, start))))
+    return undefined;
   if (own && months.length < 2) return undefined;
   const partOfQuestion = (view: SeriesView): Part => ({
     id: view.measure.id,
@@ -118,6 +135,10 @@ export function readShare(question: TaggedQuestion, context: Context): ShareRequ
     words,
   };
 }
+
+/** "Of" and a time: "as a percentage of last year". */
+const isAt = ({ tokens }: TaggedQuestion, of: number, start: number) =>
+  tokens[of]?.text === 'of' && tokens.slice(of + 1, start).every(({ text }) => text === 'the');
 
 /** "Gas supply goes to power plants": the words for "gas to power plants" that are not used yet. */
 function restOfName(
@@ -152,19 +173,25 @@ function monthsOf(
   periods: readonly Span<'period'>[],
 ): string[] {
   const both = latestOfAll([part, whole]);
+  // "The last six months" are those that both have.
+  const shared = part.months.filter((month) => whole.points.has(month));
   const months = periods.flatMap(({ value }) =>
-    value.form === 'latest' && both ? [both] : monthsAskedFor(value, whole),
+    value.form === 'last'
+      ? shared.slice(-value.count)
+      : value.form === 'latest' && both
+        ? [both]
+        : monthsAskedFor(value, whole),
   );
-  return [...new Set(periods.length ? months : both ? [both] : [])].sort();
+  return unique(periods.length ? months : both ? [both] : []).sort();
 }
 
-export function answerShare(request: ShareRequest, context: Context): Draft | null {
+export function answerShare(request: ShareRequest, ctx: Context): Draft | null {
   const { own, operation } = request;
   const [part, whole] = alike([request.part, request.whole]) as [Part, Part];
   const { months } = request.part;
   const time = titleTime([request.part]) ?? '';
   const subject = own ? nameInText(own.measure) : `${nameOf(part)} as a share of ${nameOf(whole)}`;
-  const name = upperFirst(subject);
+  const name = capital(subject);
   /** Every figure behind the shares. The sources and the coverage come from them. */
   const behind = [request.part, request.whole].map(({ view }): Calculation => ({
     ...collect(view, months),
@@ -195,7 +222,7 @@ export function answerShare(request: ShareRequest, context: Context): Draft | nu
     results,
   });
 
-  const reason = whyNoShare(part, whole, context);
+  const reason = whyNoShare(part, whole, ctx);
   if (reason)
     return draft(
       'not_covered',
@@ -203,7 +230,7 @@ export function answerShare(request: ShareRequest, context: Context): Draft | nu
       headline(subject, time),
       'share',
       [
-        { type: 'text', label: 'Why', text: reason },
+        prose('Why', reason),
         ...[request.part, request.whole].flatMap(({ view }) =>
           months.length > 1
             ? []
@@ -216,7 +243,7 @@ export function answerShare(request: ShareRequest, context: Context): Draft | nu
   const monthly =
     own ?? viewOf(shareOf(part.view.measure, whole.view.measure, { name, shortName: 'Share' }));
   const results = own ? [{ ...collect(own, months), value: null }] : behind;
-  const total = share(part.view, whole.view, months);
+  const total = shareIn(part.view, whole.view, months);
   if (total.value === null) {
     const last = monthly.latest;
     return draft(
@@ -225,19 +252,18 @@ export function answerShare(request: ShareRequest, context: Context): Draft | nu
       headline(subject, time),
       'share',
       [
-        {
-          type: 'text',
-          label: 'Latest published month',
-          text: last
-            ? `${formatPeriods([last])}: ${resultText(point(monthly, last))}.`
+        prose(
+          'Latest published month',
+          last
+            ? `${formatPeriods([last])}: ${textOf(point(monthly, last))}.`
             : 'No month has both figures.',
-        },
+        ),
       ],
       results,
     );
   }
 
-  const isPart = isPartOf(part.id, whole.id, context);
+  const isPart = isPartOf(part.id, whole.id, ctx);
   const table: Block[] =
     months.length > 1 && months.length <= 24
       ? [viewsTable('By month', [part.view, whole.view, monthly], months)]
@@ -249,10 +275,10 @@ export function answerShare(request: ShareRequest, context: Context): Draft | nu
           {
             type: 'text' as const,
             label: 'Not a part of it',
-            text: `${upperFirst(nameOf(part))} is not a part of ${nameOf(whole)}. The percentage only says how large one is next to the other.`,
+            text: `${capital(nameOf(part))} is not a part of ${nameOf(whole)}. The percentage only says how large one is next to the other.`,
           },
         ]),
-    ...cautionBlocks([part, whole], context).filter(() => !isPart),
+    ...cautionBlocks([part, whole], ctx).filter(() => !isPart),
   ];
 
   if (operation === 'max' || operation === 'min') {
@@ -260,7 +286,7 @@ export function answerShare(request: ShareRequest, context: Context): Draft | nu
     const word = operation === 'max' ? 'Highest' : 'Lowest';
     return draft(
       'answer',
-      `${headline(`${word} ${subject}`, time)}: ${resultText(placed)} (${formatPeriods(placed.months)})`,
+      `${headline(`${word} ${subject}`, time)}: ${textOf(placed)} (${formatPeriods(placed.months)})`,
       headline(`${word} month of ${subject}`, time),
       operation,
       [
@@ -288,7 +314,7 @@ export function answerShare(request: ShareRequest, context: Context): Draft | nu
       [
         calcOf(
           'Change',
-          `${resultText(from)} in ${a}, ${resultText(to)} in ${b}: ${changeText(change)}.`,
+          `${textOf(from)} in ${a}, ${textOf(to)} in ${b}: ${changeText(change)}.`,
           change,
         ),
         ...table,
@@ -300,20 +326,23 @@ export function answerShare(request: ShareRequest, context: Context): Draft | nu
 
   const isSeveral = total.used.length > 1;
   /** "Gas exports (92,410.74 MMSCF)", or "gas exports (942,743.24 MMSCF in total)". */
-  const say = (one: Part) =>
-    `${nameOf(one)} (${
-      isSeveral
-        ? `${resultText(sumVolume(one.view, total.used))} in total`
-        : resultText(point(one.view, total.used[0] ?? ''))
-    })`;
+  const say = (one: Part) => {
+    const sum = sumVolume(one.view, total.used);
+    // Prices, counts and days of stock have an average and no total.
+    const several =
+      sum.value === null
+        ? `${textOf(mean(one.view, total.used))} on average`
+        : `${textOf(sum)} in total`;
+    return `${nameOf(one)} (${isSeveral ? several : textOf(point(one.view, total.used[0] ?? ''))})`;
+  };
   const working = calcOf(
     'How it is worked out',
-    `This site divides ${say(part)} by ${say(whole)}: ${resultText(total)}.`,
+    `This site divides ${say(part)} by ${say(whole)}: ${textOf(total)}.`,
     total,
   );
   return draft(
     'answer',
-    `${headline(subject, time)}: ${resultText(total)}`,
+    `${headline(subject, time)}: ${textOf(total)}`,
     `${headline(subject, time)}${isSeveral ? ', the total of one divided by the total of the other' : ''}`,
     'share',
     [working, ...table, ...notes],
@@ -322,10 +351,10 @@ export function answerShare(request: ShareRequest, context: Context): Draft | nu
 }
 
 /** Different units, or two publishers who do not count in the same way. */
-function whyNoShare(part: Part, whole: Part, context: Context): string | undefined {
+function whyNoShare(part: Part, whole: Part, ctx: Context): string | undefined {
   if (!isAlike([part, whole]))
     return `${unitsOf([part, whole])}, so one is no percentage of the other.`;
-  const [first, second] = [part, whole].map(({ view }) => publisherOf(view, context));
+  const [first, second] = [part, whole].map(({ view }) => publisherOf(view, ctx));
   if (first === second) return undefined;
-  return `${upperFirst(nameOf(part))} comes from ${first} and ${nameOf(whole)} from ${second}. They may count in different ways, so a percentage could mislead. ${upperFirst(nameOf(part))}: ${part.view.measure.description}`;
+  return `${capital(nameOf(part))} comes from ${first} and ${nameOf(whole)} from ${second}. They may count in different ways, so a percentage could mislead. ${capital(nameOf(part))}: ${part.view.measure.description}`;
 }

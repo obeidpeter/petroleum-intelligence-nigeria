@@ -27,10 +27,7 @@ export type Reader = ReturnType<typeof readerOf>;
  * say where a name has to be, and no word inside a name is read for itself: "does Chevron run
  * Escravos terminal" is "does chevron run A".
  */
-export function readerOf(
-  question: TaggedQuestion,
-  names: Readonly<Record<string, readonly Span[]>>,
-) {
+export function readerOf(q: TaggedQuestion, names: Readonly<Record<string, readonly Span[]>>) {
   const signs = new Map<number, string>();
   for (const [sign, spans] of Object.entries(names))
     for (const { tokens } of spans)
@@ -38,7 +35,7 @@ export function readerOf(
   let text = ' ';
   /** The token of each character. */
   const owners = [-1];
-  for (const { index, text: own } of question.tokens) {
+  for (const { index, text: own } of q.tokens) {
     const word = signs.get(index) ?? own;
     if (word) text += `${word} `;
     while (owners.length < text.length) owners.push(index);
@@ -56,9 +53,9 @@ export function readerOf(
     return found.length > 0;
   }
   take(plainPhrase);
-  add(question.tokens.flatMap(({ index, text: word }) => (smallWords.has(word) ? index : [])));
+  add(q.tokens.flatMap(({ index, text: word }) => (smallWords.has(word) ? index : [])));
   return {
-    question,
+    q,
     /** The question with a space around each word. */
     text,
     take,
@@ -67,7 +64,7 @@ export function readerOf(
     /** Takes these words, given by their place in the question. */
     add,
     /** What nobody has understood yet. */
-    left: (): readonly LeftOver[] => account(question, understood()).blocking,
+    left: (): readonly LeftOver[] => account(q, understood()).blocking,
     /** What was understood, for the score. */
     understood,
   };

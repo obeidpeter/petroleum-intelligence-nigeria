@@ -2,17 +2,17 @@
 // or added up where a balance says that they are parts of one whole. read.ts decides which.
 import type { Context, Draft, IntentModule, Score, TaggedQuestion } from '../../contract.ts';
 import { noFigureFor } from '../../respond/words.ts';
-import { confidence } from '../confidence.ts';
-import { against } from './against.ts';
+import { certain, likely } from '../confidence.ts';
+import { versus } from './against.ts';
 import { forEach } from './each.ts';
 import { read, type Request, type Task } from './read.ts';
 import { sideBySide } from './side.ts';
 import { together } from './sum.ts';
 
-const replies: Record<Task, (request: Request, context: Context) => Draft | null> = {
-  side: (request, context) => sideBySide(request, context),
-  against,
-  minus: against,
+const byTask: Record<Task, (request: Request, ctx: Context) => Draft | null> = {
+  side: (request, ctx) => sideBySide(request, ctx),
+  against: versus,
+  minus: versus,
   each: forEach,
   sum: together,
 };
@@ -21,21 +21,21 @@ const several: IntentModule = {
   priority: 75,
   words: ['both', 'each', 'together', 'altogether', 'plus'],
 
-  score(question: TaggedQuestion, context): Score | null {
-    const request = read(question, context);
+  score(q: TaggedQuestion, ctx): Score | null {
+    const request = read(q, ctx);
     if (!request) return null;
     const { uses, words, parts, task } = request;
     return {
-      score: parts.some((part) => part.periods.length) ? confidence.certain : confidence.likely,
+      score: parts.some((part) => part.periods.length) ? certain : likely,
       reason: `${parts.length} measures, ${task}`,
       uses,
       words,
     };
   },
 
-  run(question, context): Draft | null {
-    const request = read(question, context);
-    const draft = request && replies[request.task](request, context);
+  run(q, ctx): Draft | null {
+    const request = read(q, ctx);
+    const draft = request && byTask[request.task](request, ctx);
     if (!draft) return null;
     const { query } = draft;
     const { limited, shares } = request;

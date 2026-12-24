@@ -11,9 +11,9 @@ import type {
   Span,
   TaggedQuestion,
 } from '../../contract.ts';
-import { compositionsOf, isPartOf, share, type Composition } from '../../engine/index.ts';
-import { textBlock } from '../../respond/blocks.ts';
-import { headline, listOf, nameInText, resultText, upperFirst } from '../../respond/words.ts';
+import { compositionsOf, isPartOf, shareIn, type Composition } from '../../engine/index.ts';
+import { prose } from '../../respond/blocks.ts';
+import { headline, listOf, nameInText, textOf, capital } from '../../respond/words.ts';
 import { askedIn } from '../asked.ts';
 import {
   figureBlocks,
@@ -27,6 +27,7 @@ import {
   titleTime,
   type Part,
 } from '../figures.ts';
+import { unique } from '../../../shared/unique.ts';
 
 /** One way to divide a figure. */
 interface Way extends Composition {
@@ -42,12 +43,12 @@ export interface PartsRequest {
   uses: Span[];
 }
 
-export function readParts(question: TaggedQuestion, context: Context): PartsRequest | undefined {
-  const asked = askedIn(question);
+export function readParts(q: TaggedQuestion, ctx: Context): PartsRequest | undefined {
+  const asked = askedIn(q);
   if (!asked || asked.ruledOut.length || asked.units.length) return undefined;
   const { measures, periods, operations } = asked;
   const views = measures.flatMap(({ value: { ids } }) =>
-    ids.length === 1 ? (context.measures.get(ids[0] as string) ?? []) : [],
+    ids.length === 1 ? (ctx.measures.get(ids[0] as string) ?? []) : [],
   );
   const [first, ...others] = views;
   if (!first || views.length < measures.length) return undefined;
@@ -58,7 +59,7 @@ export function readParts(question: TaggedQuestion, context: Context): PartsRequ
   // "The share of domestic gas sales and gas exports in gas utilised"
   if (isAll('share') && others.length > 1) {
     const whole = views.find(({ measure: { id } }) =>
-      views.every(({ measure }) => measure.id === id || isPartOf(measure.id, id, context)),
+      views.every(({ measure }) => measure.id === id || isPartOf(measure.id, id, ctx)),
     );
     const parts = views.flatMap((view) => (view === whole ? [] : view.measure.id));
     return whole && { whole, ways: [{ whole: '', parts, exceptions: [] }], periods, uses };
@@ -67,35 +68,35 @@ export function readParts(question: TaggedQuestion, context: Context): PartsRequ
   if (!isAll('parts')) return undefined;
   // "Break down the rigs" is about all of them, and not only the active ones.
   const { partOf: larger, quantity } = first.measure;
-  const total = quantity === 'count' ? context.measures.get(larger ?? '') : undefined;
+  const total = quantity === 'count' ? ctx.measures.get(larger ?? '') : undefined;
   const whole = total ?? first;
-  const all = waysOf(whole, context);
+  const all = waysOf(whole, ctx);
   const ways = all.filter(({ parts }) => others.every((view) => parts.includes(view.measure.id)));
   return ways.length || !others.length ? { whole, ways, periods, uses } : undefined;
 }
 
-function waysOf({ measure: { id } }: SeriesView, context: Context): Way[] {
-  const ways = compositionsOf(id, context);
-  const parts = [...context.measures.values()].flatMap(({ measure }) =>
+function waysOf({ measure: { id } }: SeriesView, ctx: Context): Way[] {
+  const ways = compositionsOf(id, ctx);
+  const parts = [...ctx.measures.values()].flatMap(({ measure }) =>
     measure.partOf === id ? [measure.id] : [],
   );
   return ways.length || !parts.length ? ways : [{ whole: id, parts, exceptions: [], isOpen: true }];
 }
 
-export function answerParts({ whole, ways, periods }: PartsRequest, context: Context): Draft {
+export function answerParts({ whole, ways, periods }: PartsRequest, ctx: Context): Draft {
   const { measure } = whole;
-  const viewOf = (id: string) => context.measures.get(id) as SeriesView;
-  const ids = [...new Set(ways.flatMap(({ parts }) => parts))];
+  const viewOf = (id: string) => ctx.measures.get(id) as SeriesView;
+  const ids = unique(ways.flatMap(({ parts }) => parts));
   // Without a time, it is the latest month in which every part has a figure.
   const complete = periods.length ? undefined : latestOfAll([whole, ...ids.map(viewOf)]);
   const { months } = complete ? { months: [complete] } : partOf(whole, periods);
   const partFor = (view: SeriesView): Part => ({ id: view.measure.id, view, periods, months });
   const own = partFor(whole);
-  const total = summaryOf(own, context);
+  const total = summaryOf(own, ctx);
   const name = nameInText(measure);
   const time = timeOf(own);
   const reply = (draft: Omit<Parameters<typeof replyOf>[2], 'reading' | 'operation'>): Draft => ({
-    ...replyOf([own], context, {
+    ...replyOf([own], ctx, {
       ...draft,
       reading: `${headline(`Parts of ${name}`, time)}${complete && ids.length ? ', the latest month in which all of them have a figure' : ''}`,
       operation: 'share',
@@ -109,7 +110,7 @@ export function answerParts({ whole, ways, periods }: PartsRequest, context: Con
       kind: 'not_covered',
       title: isPublished ? `No breakdown of ${name}` : headline(`No figure for ${name}`, time),
       blocks: [
-        ...(ids.length ? [] : [textBlock('Why', `The source gives ${name} without its parts.`)]),
+        ...(ids.length ? [] : [prose('Why', `The source gives ${name} without its parts.`)]),
         ...figureBlocks([total]),
       ],
       results: [total.result],
@@ -117,8 +118,8 @@ export function answerParts({ whole, ways, periods }: PartsRequest, context: Con
 
   const rows = new Map(
     ids.map((id) => {
-      const { result } = summaryOf(partFor(viewOf(id)), context);
-      return [id, { id, result, percent: share(viewOf(id), whole, months) }] as const;
+      const { result } = summaryOf(partFor(viewOf(id)), ctx);
+      return [id, { id, result, percent: shareIn(viewOf(id), whole, months) }] as const;
     }),
   );
   /** The largest first. */
@@ -161,12 +162,12 @@ export function answerParts({ whole, ways, periods }: PartsRequest, context: Con
   });
   const said = rowsOf(ways[0] as Way).map(
     ({ id, percent }) =>
-      `${nameInText(viewOf(id).measure)} ${percent.value === null ? 'no figure' : resultText(percent)}`,
+      `${nameInText(viewOf(id).measure)} ${percent.value === null ? 'no figure' : textOf(percent)}`,
   );
   const results: Calculation[] = [total.result, ...[...rows.values()].map(({ result }) => result)];
   return reply({
-    title: `${upperFirst(headline(name, titleTime([own]) ?? time))}: ${listOf(said)}`,
-    blocks: [...tables, ...(notes.length ? [textBlock('What to know', notes.join(' '))] : [])],
+    title: `${capital(headline(name, titleTime([own]) ?? time))}: ${listOf(said)}`,
+    blocks: [...tables, ...(notes.length ? [prose('What to know', notes.join(' '))] : [])],
     results,
   });
 }

@@ -1,6 +1,9 @@
 // The parts of one route: how to start, the permits in order, how long they last, and the steps.
+import { byId } from '../../../shared/by-id.ts';
+import { wordsOf } from '../../taggers/span.ts';
+import { unique } from '../../../shared/unique.ts';
 import type { Draft, Operation } from '../../contract.ts';
-import { listOf, lowerFirst, upperFirst } from '../../respond/words.ts';
+import { listOf, lowerFirst, capital } from '../../respond/words.ts';
 import { formatMoneyRange } from '../../../shared/format.ts';
 import {
   allowances,
@@ -9,6 +12,7 @@ import {
   helpOf,
   listOn,
   inText,
+  leans,
   ownAdvice,
   permitsFrom,
   replyAbout,
@@ -21,11 +25,11 @@ import {
   type Permits,
   type Route,
 } from '../business.ts';
-import { linesOf, sayFee } from '../fees/lines.ts';
+import { linesOf, sayFee } from '../fee-lines.ts';
 
 /** The permits of the business in the question: a CNG workshop and a station have their own. */
-export function permitsOf({ permits }: Route, { question }: Business): Permits {
-  const words = question.tokens.map(({ text }) => text).join(' ');
+export function permitsOf({ permits }: Route, { q }: Business): Permits {
+  const words = wordsOf(q);
   const other = /workshop|conver[ts]/.test(words)
     ? 'Station: '
     : /station|refuel/.test(words)
@@ -41,17 +45,16 @@ const isMain = (permit: Permit) =>
   /licen[cs]e|service permit|accreditation as/i.test(permit.title) &&
   /^(NMDPRA|NUPRC|NADDC)/.test(permit.authority);
 
-const bodiesOf = (permits: Permits) => [
-  ...new Set(permits.map(({ authority }) => authority.split(/,| and /)[0] ?? '')),
-];
-const withoutVariant = ({ title }: Permit) => upperFirst(title.replace(/^\w+: /, ''));
+const bodiesOf = (permits: Permits) =>
+  unique(permits.map(({ authority }) => authority.split(/,| and /)[0] ?? ''));
+const withoutVariant = ({ title }: Permit) => capital(title.replace(/^\w+: /, ''));
 
 /** "Licence to establish (LTE) and licence to operate (LTO), from NMDPRA". */
-function namesOf(permits: Permits): string {
+function bodyNames(permits: Permits): string {
   const [body, another] = bodiesOf(permits);
   return another
     ? listOf(permits.map((permit) => `${withoutVariant(permit)} from ${bodiesOf([permit])[0]}`))
-    : `${upperFirst(listOf(permits.map((permit) => inText(withoutVariant(permit)))))}, from ${body}`;
+    : `${capital(listOf(permits.map((permit) => inText(withoutVariant(permit)))))}, from ${body}`;
 }
 
 /** What the permits or the fees depend on. */
@@ -80,8 +83,8 @@ const inOrder = (permits: Permits, isShort = false): Blocks =>
 
 const citesOf = (permits: Permits) => permits.flatMap(({ cites }) => cites);
 
-export function describe(route: Route, business: Business): Draft {
-  const permits = permitsOf(route, business);
+export function describe(route: Route, biz: Business): Draft {
+  const permits = permitsOf(route, biz);
   const { name, startup, workingCapital, promise, choices, costNote, steps } = route;
   const [reason] = sentencesIn(costNote).filter((item) => /^No total/.test(item));
   return replyAbout(
@@ -107,19 +110,19 @@ export function describe(route: Route, business: Business): Draft {
       ],
       cites: citesOf(permits),
     },
-    business,
+    biz,
   );
 }
 
 /** The permits of a route in their order, or those that the question names. */
-export function permitsReply(route: Route, permits: Permits, business: Business): Draft {
+export function permitsReply(route: Route, permits: Permits, biz: Business): Draft {
   const [only, another] = permits;
   const main = permits.filter(isMain);
   const cites = citesOf(permits);
   if (only && !another) {
     const { title, authority, text, validity } = only;
-    const fees = linesOf(business.context.data).flatMap(({ fee, permit, label, route: { id } }) =>
-      fee && id === route.id && permit === only ? [`${upperFirst(label)}: ${sayFee(fee)}.`] : [],
+    const fees = linesOf(biz.ctx.data).flatMap(({ fee, permit, label, route: { id } }) =>
+      fee && id === route.id && permit === only ? [`${capital(label)}: ${sayFee(fee)}.`] : [],
     );
     return replyAbout(
       route,
@@ -133,18 +136,18 @@ export function permitsReply(route: Route, permits: Permits, business: Business)
         ],
         cites,
       },
-      business,
+      biz,
     );
   }
   // "Does a tanker need FRSC registration" is about two permits, and not about the whole order.
   const isPart = !main.length && permits.length <= 3;
-  const overview = route.steps.find(({ id }) => id === 'permits');
+  const overview = byId(route.steps, 'permits');
   return replyAbout(
     route,
     {
       operation: 'list',
       ...(main.length || isPart
-        ? { title: `${route.name}: ${namesOf(main.length ? main : permits)}` }
+        ? { title: `${route.name}: ${bodyNames(main.length ? main : permits)}` }
         : {}),
       part: 'permits',
       blocks: [
@@ -154,23 +157,45 @@ export function permitsReply(route: Route, permits: Permits, business: Business)
       ],
       cites,
     },
-    business,
+    biz,
+  );
+}
+
+/** "Which permits do I not need": the texts say what is needed, and what only on a condition. */
+export function conditionalPermits(route: Route, permits: Permits, biz: Business): Draft {
+  const only = permits.filter(isConditional);
+  return replyAbout(
+    route,
+    {
+      operation: 'list',
+      title: `${route.name}: this site names no permit that is not needed`,
+      part: 'permits that depend on the work',
+      blocks: [
+        ...listOn(
+          'Only on a condition',
+          only.map((permit) => `${permit.title}. ${shortOf(permit)}`),
+        ),
+        ...inOrder(permits, true),
+      ],
+      cites: citesOf(permits),
+    },
+    biz,
   );
 }
 
 /** Who gives the main licences of a route. */
-export function giver(route: Route, permits: Permits, business: Business): Draft | null {
+export function giver(route: Route, permits: Permits, biz: Business): Draft | null {
   const main = permits.filter(isMain);
   const bodies = bodiesOf(main);
   // "Who approves truck calibration" is about the permit whose title says so.
-  const words = business.question.tokens.map(({ text }) => conceptOf(text));
+  const words = biz.q.tokens.map(({ text }) => conceptOf(text));
   const fit = ({ title }: Permit) => {
     const own = conceptsIn(title);
     return words.filter((word) => own.has(word)).length;
   };
   const [best] = permits.toSorted((a, b) => fit(b) - fit(a));
   if (best && main.every((permit) => fit(permit) + 1 < fit(best)))
-    return permitsReply(route, [best], business);
+    return permitsReply(route, [best], biz);
   return main.length
     ? replyAbout(
         route,
@@ -189,14 +214,14 @@ export function giver(route: Route, permits: Permits, business: Business): Draft
           cites: citesOf(main),
           entities: bodies.map((name) => `body/${name.toLowerCase()}`),
         },
-        business,
+        biz,
       )
     : null;
 }
 
 /** Which category of a service permit fits: what each regulator lists where. */
-export function categories(route: Route, business: Business): Draft | null {
-  const { authorities } = business;
+export function categories(route: Route, biz: Business): Draft | null {
+  const { authorities } = biz;
   const about = dependsOn(
     route.choices?.filter(
       ({ label }) => !authorities.length || authorities.some((name) => label.includes(name)),
@@ -222,7 +247,7 @@ export function categories(route: Route, business: Business): Draft | null {
           ],
           cites: citesOf(own),
         },
-        business,
+        biz,
       )
     : null;
 }
@@ -231,6 +256,7 @@ export function categories(route: Route, business: Business): Draft | null {
 const renewalSentences = (text: string): string[] =>
   sentencesIn(text).flatMap((item, at, all) => {
     const before = all[at - 1] ?? '';
+    if (leans.test(item) && /year/.test(item)) return `${before} ${item}`;
     if (/^On renewal/.test(item)) return `${before} ${item}`;
     const [size] = /^an outlet with [\d,]+ litres/i.exec(before) ?? [];
     return /\brenew(al|ed)\b|(each|every) year|yearly/i.test(item)
@@ -245,14 +271,20 @@ const renewalSentences = (text: string): string[] =>
 export function renewals(
   route: Route,
   permits: Permits,
-  business: Business,
+  biz: Business,
   isCost = false,
 ): Draft | null {
   const lasting = permits.filter(({ validity }) => validity);
+  // A question about one permit gets nothing about the fees of another.
+  const isWhole = permits.length === route.permits.length;
   const notes = [
     ...permits.map(({ text }) => text),
-    ...route.costs.flatMap(({ note = '', when }) => (when ? [] : note)),
-    ...(isCost ? [] : [route.costNote]),
+    ...linesOf(biz.ctx.data).flatMap(({ route: own, cost, permit }) =>
+      own === route && cost?.note && !cost.when && (permit ? permits.includes(permit) : isWhole)
+        ? cost.note.replaceAll('This one', cost.label)
+        : [],
+    ),
+    ...(isCost || !isWhole ? [] : [route.costNote]),
   ].flatMap(renewalSentences);
   // The licence that comes back is the last one, to operate.
   const last = lasting.filter(isMain).at(-1) ?? (lasting.length === 1 ? lasting[0] : undefined);
@@ -261,7 +293,7 @@ export function renewals(
     : last &&
       `${withoutVariant(last)}: ${lowerFirst(sentencesIn(last.validity ?? '')[0] ?? '').replace(/, and ask.*/, '')}`;
   if (!lasting.length || (isCost && !title)) return null;
-  const back = textOn('What comes back', [...new Set(notes)].slice(0, 5).join(' '));
+  const back = textOn('What comes back', unique(notes).slice(0, 5).join(' '));
   const long = listOn(
     'How long it lasts',
     lasting.map((permit) => `${permit.title}: ${permit.validity}`),
@@ -274,7 +306,7 @@ export function renewals(
       blocks: isCost ? [...back, ...long] : [...long, ...back],
       cites: citesOf(lasting),
     },
-    business,
+    biz,
   );
 }
 
@@ -282,11 +314,11 @@ export function renewals(
 export function stepsReply(
   route: Route,
   ids: readonly string[],
-  business: Business,
+  biz: Business,
   operation: Operation = 'describe',
 ): Draft | null {
   const { stopIf = [] } = route;
-  const steps = ids.flatMap((id) => route.steps.find((item) => item.id === id) ?? []);
+  const steps = ids.flatMap((id) => byId(route.steps, id) ?? []);
   const isRisks = ids.includes('risks') && stopIf.length > 0;
   if (!steps.length && !isRisks) return null;
   const text = isRisks ? stopIf.join(' ') : steps.map((step) => step.text).join(' ');
@@ -303,6 +335,6 @@ export function stepsReply(
       ],
       cites: textCites(route, text),
     },
-    business,
+    biz,
   );
 }

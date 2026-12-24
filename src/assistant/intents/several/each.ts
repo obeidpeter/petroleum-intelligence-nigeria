@@ -12,7 +12,7 @@ import type {
 import {
   collect,
   compare,
-  latest,
+  newest,
   max,
   min,
   monthsAskedFor,
@@ -20,15 +20,8 @@ import {
   rank,
   trend,
 } from '../../engine/index.ts';
-import { calcOf, statOf, textBlock } from '../../respond/blocks.ts';
-import {
-  changeText,
-  headline,
-  listOf,
-  resultText,
-  sayResult,
-  upperFirst,
-} from '../../respond/words.ts';
+import { calcOf, statOf, prose } from '../../respond/blocks.ts';
+import { changeText, headline, listOf, textOf, sayResult, capital } from '../../respond/words.ts';
 import {
   byMonth,
   missingBlocks,
@@ -44,6 +37,7 @@ import {
   type Part,
 } from '../figures.ts';
 import type { Request } from './read.ts';
+import { unique } from '../../../shared/unique.ts';
 
 /** What one calculation says about one measure. */
 interface Finding {
@@ -57,27 +51,32 @@ interface Finding {
   word: string;
   /** The time, when it is not that of the measure: "June 2026 to July 2026". */
   time: string;
+  /** Why nothing can be compared: "no figure for June 2024". */
+  lacks?: string;
 }
 
 /** More months than this are a page of their own, which the reply links. */
 const inTable = 24;
 
-export function forEach({ parts, operations }: Request, context: Context): Draft | null {
+export function forEach({ parts, operations, isYesNo }: Request, ctx: Context): Draft | null {
   // Asked for one of them, a percentage is what the other is compared by.
   const percentFirst = operations.some(({ percent }) => percent);
   const findings = parts.flatMap((part) =>
-    part.operations.flatMap((operation) => work(part, operation, context, percentFirst) ?? []),
+    part.operations.flatMap((operation) => work(part, operation, ctx, percentFirst) ?? []),
   );
   if (!findings.length) return null;
   const results = findings.flatMap((finding) => finding.results);
-  const months = [...new Set(results.flatMap((result) => result.asked))].sort();
+  const months = unique(results.flatMap((result) => result.asked)).sort();
   const names = namesOf(parts);
   const when = titleTime(parts) ?? '';
-  const words = [...new Set(findings.map(({ word }) => word))];
+  const words = unique(findings.map(({ word }) => word));
   const missing = new Set<Part>(
     parts.filter(({ view }) => !months.some((month) => view.points.has(month))),
   );
   const shown = findings.filter(({ text }) => text);
+  const lacking = findings.flatMap(({ part, lacks }) =>
+    lacks ? `. ${capital(nameOf(part))} cannot be compared: ${lacks}` : [],
+  );
 
   // One time and one calculation stand before the figures, several stand with each of them.
   const [time, ...times] = new Set(shown.map((finding) => finding.time));
@@ -87,17 +86,26 @@ export function forEach({ parts, operations }: Request, context: Context): Draft
     times.length ? '' : isChange ? time : when,
   ];
   const said = shown.map(({ part, word, text, time: own }) =>
-    joined(
+    together(
       words.length > 1 ? word.toLowerCase() : '',
       nameOf(part),
       text,
       times.length ? `${isChange ? 'from' : 'in'} ${own}` : '',
     ),
   );
-  return replyOf(parts, context, {
+  // "Was the highest month for oil also the highest for gas?"
+  const [first, second, ...others] = shown;
+  const isSame =
+    isYesNo && first && second && !others.length && /^(max|min)$/.test(first.name)
+      ? first.results[0]?.months?.some((month) => second.results[0]?.months?.includes(month))
+      : undefined;
+  const verdict = isSame === undefined ? '' : isSame ? 'Yes. ' : 'No. ';
+  return replyOf(parts, ctx, {
     kind: shown.length ? 'answer' : 'not_covered',
     title: shown.length
-      ? upperFirst([before.filter(Boolean).join(', '), listOf(said)].filter(Boolean).join(': '))
+      ? verdict +
+        capital([before.filter(Boolean).join(', '), listOf(said)].filter(Boolean).join(': ')) +
+        lacking.join('')
       : headline(`No result for ${names}`, when),
     reading: headline(`${listOf(words).toLowerCase()}: ${names}`, when || formatPeriods(months)),
     operation: findings[0]?.name ?? 'list',
@@ -112,12 +120,12 @@ export function forEach({ parts, operations }: Request, context: Context): Draft
   });
 }
 
-const joined = (...words: string[]) => words.filter(Boolean).join(' ');
+const together = (...words: string[]) => words.filter(Boolean).join(' ');
 
 function work(
   part: Part,
   operation: OperationValue,
-  context: Context,
+  ctx: Context,
   percentFirst: boolean,
 ): Finding | undefined {
   const { view, months } = part;
@@ -130,7 +138,7 @@ function work(
       ...own,
       word,
       results: [placed],
-      text: placed.value === null ? '' : `${resultText(placed)} (${formatPeriods(placed.months)})`,
+      text: placed.value === null ? '' : `${textOf(placed)} (${formatPeriods(placed.months)})`,
       blocks: placed.points
         .filter(({ month }) => placed.months.includes(month))
         .map((item) => ({ ...statOf(view.measure, item), label: `${word}: ${view.measure.name}` })),
@@ -139,29 +147,29 @@ function work(
   if (name === 'rank') {
     const { ranked, ...result } = rank(view, months, count, order);
     const list = ranked.map(
-      ({ month, value }) => `${resultText({ ...result, value })} (${formatPeriods([month])})`,
+      ({ month, value }) => `${textOf({ ...result, value })} (${formatPeriods([month])})`,
     );
     return {
       ...own,
-      word: upperFirst(order),
+      word: capital(order),
       results: [result],
       text: list[0] ?? '',
-      blocks: list.length ? [textBlock(upperFirst(nameOf(part)), `${listOf(list)}.`)] : [],
+      blocks: list.length ? [prose(capital(nameOf(part)), `${listOf(list)}.`)] : [],
     };
   }
   if (name === 'mean' || name === 'sum') {
-    const summary = summaryOf(part, context, undefined, name);
+    const summary = summaryOf(part, ctx, undefined, name);
     const { result, by } = summary;
     return {
       ...own,
       word: summaryWord[name],
       results: [result],
-      text: result.value === null ? '' : `${resultText(result)}${rhythm(view, by)}`,
+      text: result.value === null ? '' : `${textOf(result)}${rhythm(view, by)}`,
       blocks: [summaryBlock(summary)],
     };
   }
   return /^(trend|compare|difference)$/.test(name)
-    ? movement(part, operation, context, percentFirst)
+    ? movement(part, operation, ctx, percentFirst)
     : undefined;
 }
 
@@ -169,14 +177,20 @@ function work(
 function movement(
   part: Part,
   { name, against }: OperationValue,
-  context: Context,
+  ctx: Context,
   percentFirst: boolean,
 ): Finding {
   const { view, months } = part;
-  const [from, to] = endsOf(part, against, context, name === 'difference');
+  const [from, to] = endsOf(part, against, ctx, name === 'difference');
   const change = compare(from, to);
   const [a, b] = [from, to].map(({ asked }) => spanName(asked));
   const text = change.value === null ? '' : changeText(change, { percentFirst });
+  const single = from.value === null ? a : to.value === null ? b : undefined;
+  const lacks =
+    single &&
+    (from.asked.length > 1
+      ? `no month has a figure in both ${a} and ${b}`
+      : `no figure for ${single}`);
   const run = name === 'trend' && months.length > 2 ? trend(view, months) : undefined;
   const course =
     run && run.value !== null
@@ -190,12 +204,15 @@ function movement(
     // Between the ends lie months that the question names as well. The table shows them.
     results: [from, to, run ?? { ...collect(view, months), value: null }],
     text,
+    ...(lacks ? { lacks } : {}),
     blocks: [
       calcOf(
         `Change in ${nameOf(part)}`,
         text
-          ? `${resultText(from)} in ${a}, ${resultText(to)} in ${b}: ${text}.${course}`
-          : sayResult(change),
+          ? `${textOf(from)} in ${a}, ${textOf(to)} in ${b}: ${text}.${course}`
+          : lacks
+            ? `Nothing can be compared: ${lacks}.`
+            : sayResult(change),
         percentFirst ? { ...change, value: change.percent ?? null, unit: '%', digits: 2 } : change,
       ),
     ],
@@ -205,11 +222,11 @@ function movement(
 function endsOf(
   part: Part,
   against: OperationValue['against'],
-  context: Context,
+  ctx: Context,
   isGrowth: boolean,
 ): [Calculation, Calculation] {
   const { view, periods, months } = part;
-  const summary = (own: readonly string[]) => summaryOf({ ...part, months: own }, context).result;
+  const summary = (own: readonly string[]) => summaryOf({ ...part, months: own }, ctx).result;
   const [only, ...others] = periods;
   if (only?.value.form === 'span' && only.value.ends && !others.length) {
     const [first, last] = only.value.ends.map((end) => monthsAskedFor(end, view));
@@ -218,15 +235,15 @@ function endsOf(
   // "Growth in 2025" is that on the year before, over the months that have a figure in both.
   if (isGrowth && only?.value.form === 'span' && only.value.label && !others.length) {
     const back = months.length;
+    const before = months.map((month) => addMonths(month, -back));
     const both = months.filter(
-      (month) => view.points.has(month) && view.points.has(addMonths(month, -back)),
+      (month, at) => view.points.has(month) && view.points.has(before[at]!),
     );
-    return [both.map((month) => addMonths(month, -back)), both.length ? both : months].map(
-      summary,
-    ) as [Calculation, Calculation];
+    if (!both.length) return [{ ...collect(view, before), value: null }, summary(months)];
+    return [summary(both.map((month) => addMonths(month, -back))), summary(both)];
   }
   const [first, last = view.latest] = [months[0], months.at(-1)];
-  if (last === undefined) return [latest(view), latest(view)];
+  if (last === undefined) return [newest(view), newest(view)];
   if (first === undefined || first === last)
     return [point(view, addMonths(last, against === 'year-before' ? -12 : -1)), point(view, last)];
   // The ends of "2026" are the first and the last month that are published.

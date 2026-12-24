@@ -11,7 +11,7 @@ import { readUnitAt } from '../units/read.ts';
 
 type Word = QuestionValue['word'];
 
-const phrases = phraseList<Word>([
+const questionWords = phraseList<Word>([
   ['what', 'what'],
   ['which', 'which'],
   ['where', 'where'],
@@ -36,11 +36,11 @@ const phrases = phraseList<Word>([
   ['full form|meaning of?', 'meaning'],
 ]);
 
-const questions: Tagger = {
+const tagAsked: Tagger = {
   words: ['define', 'definition', 'meaning', 'caused', 'reason'],
 
-  tag: (question, context) =>
-    sentencesOf(question, context).flatMap((sentence) => {
+  tag: (q, ctx) =>
+    sentencesOf(q, ctx).flatMap((sentence) => {
       const spans: Span[] = [];
       for (let at = sentence.start; at < sentence.end;) {
         const found =
@@ -50,21 +50,21 @@ const questions: Tagger = {
           readPhrase(sentence, at);
         const last = found?.tokens.at(-1);
         if (found && !spans.some(({ tokens }) => found.tokens.some((own) => tokens.includes(own))))
-          spans.push(make(sentence, found));
+          spans.push(spanFrom(sentence, found));
         // The span may leave words out, which can ask for something themselves.
         at = found && last === at + found.tokens.length - 1 ? last + 1 : at + 1;
       }
       return spans;
     }),
 };
-export default questions;
+export default tagAsked;
 
 interface Found {
   tokens: number[];
   word: Word;
 }
 
-function make(sentence: Sentence, { tokens, word }: Found): Span {
+function spanFrom(sentence: Sentence, { tokens, word }: Found): Span {
   // "Which gas" asks for a kind of gas. "Which gas figure" does not.
   const isKind =
     word === 'which' &&
@@ -72,20 +72,14 @@ function make(sentence: Sentence, { tokens, word }: Found): Span {
       .indexes()
       .some((at) => at > (tokens[0] as number) && namesQuantity(sentence.word(at)));
   const isOptional = /^(what|which|how-much)$/.test(word) && !isKind;
-  return spanOf(
-    sentence.question,
-    'question',
-    tokens,
-    { word },
-    isOptional ? { optional: true } : {},
-  );
+  return spanOf(sentence.q, 'question', tokens, { word }, isOptional ? { optional: true } : {});
 }
 
 const tokensFrom = (at: number, end: number) =>
   Array.from({ length: end - at }, (_, index) => at + index);
 
 function readPhrase(sentence: Sentence, at: number): Found | undefined {
-  const phrase = phrases.find(sentence.question, at, ({ end }) => end <= sentence.end);
+  const phrase = questionWords.find(sentence.q, at, ({ end }) => end <= sentence.end);
   if (!phrase) return undefined;
   // What is counted is no part of the question word.
   const end = sentence.word(at + 1) === 'may' ? at + 2 : phrase.end;
@@ -139,7 +133,7 @@ function readHowMuch(sentence: Sentence, at: number): Found | undefined {
 
 /** "In barrels a day". "A barrel of oil" is something to pay for. */
 const isWantedUnit = (sentence: Sentence, at: number): boolean =>
-  sentence.word(at - 1) === 'in' && readUnitAt(sentence.question, at) !== undefined;
+  sentence.word(at - 1) === 'in' && readUnitAt(sentence.q, at) !== undefined;
 
 /** "What does X mean", "what is meant by X", "X stands for what", "wetin X mean". */
 function readMeaning(sentence: Sentence, at: number): Found | undefined {

@@ -3,10 +3,17 @@
 import { withoutNoise, type Quantity } from '../../shared/measures.ts';
 import { addMonths, daysInMonth } from '../../shared/periods.ts';
 import type { Calculation, Point, SeriesView } from '../contract.ts';
-import { collect, join, statusesOf } from './collect.ts';
+import { collect, joinAll, statusesOf } from './collect.ts';
 import { totalUnit } from './totals.ts';
 
 const nothingPublished = 'There is no published figure for the months asked for.';
+
+/** A result without a figure, and why there is none. */
+const blank = <Basis>(basis: Basis, refusal = nothingPublished) => ({
+  ...basis,
+  value: null,
+  refusal,
+});
 
 const sumOf = (values: readonly number[]) => values.reduce((total, value) => total + value, 0);
 
@@ -14,16 +21,12 @@ const sumOf = (values: readonly number[]) => values.reduce((total, value) => tot
 export function point(view: SeriesView, month: string): Calculation {
   const basis = collect(view, [month]);
   const [only] = basis.points;
-  return only
-    ? { ...basis, value: only.value }
-    : { ...basis, value: null, refusal: nothingPublished };
+  return only ? { ...basis, value: only.value } : blank(basis);
 }
 
 /** The latest published figure. */
-export const latest = (view: SeriesView): Calculation =>
-  view.latest
-    ? point(view, view.latest)
-    : { ...collect(view, []), value: null, refusal: nothingPublished };
+export const newest = (view: SeriesView): Calculation =>
+  view.latest ? point(view, view.latest) : blank(collect(view, []));
 
 // ---------- One of several months ----------
 
@@ -89,7 +92,7 @@ export function rank(
 export function mean(view: SeriesView, months: readonly string[]): Calculation {
   const basis = collect(view, months);
   const { points } = basis;
-  if (!points.length) return { ...basis, value: null, refusal: nothingPublished };
+  if (!points.length) return blank(basis);
   const weigh = (month: string) => (view.measure.quantity === 'rate' ? daysInMonth(month) : 1);
   const total = sumOf(points.map(({ month, value }) => value * weigh(month)));
   const value = withoutNoise(total / sumOf(points.map(({ month }) => weigh(month))));
@@ -126,9 +129,9 @@ export function sumVolume(view: SeriesView, months: readonly string[]): Calculat
   const basis = collect(view, months);
   const { points } = basis;
   const { quantity, unit } = view.measure;
-  if (!points.length) return { ...basis, value: null, refusal: nothingPublished };
+  if (!points.length) return blank(basis);
   const refusal = notAdded[quantity];
-  if (refusal) return { ...basis, value: null, refusal };
+  if (refusal) return blank(basis, refusal);
   if (quantity === 'volume')
     return { ...basis, value: withoutNoise(sumOf(points.map(({ value }) => value))) };
   const total = totalUnit(unit);
@@ -230,7 +233,7 @@ export interface Step extends Change {
  * The change of each month against the calendar month before it, or so many months before it, which
  * may lie before the first of them. Where one of the two has no figure, there is none.
  */
-export function steps(view: SeriesView, months: readonly string[], back = 1): Step[] {
+export function stepsOf(view: SeriesView, months: readonly string[], back = 1): Step[] {
   return collect(view, months).points.flatMap((to) => {
     const from = to.month === view.first ? undefined : view.points.get(addMonths(to.month, -back));
     return from ? { ...compare(point(view, from.month), point(view, to.month)), from, to } : [];
@@ -252,19 +255,18 @@ function mismatch(a: Calculation, b: Calculation): string | undefined {
  * later one minus the earlier one.
  */
 export function compare(earlier: Calculation, later: Calculation): Change {
-  const basis = join(earlier, later);
+  const basis = joinAll(earlier, later);
   const refusal = mismatch(earlier, later);
   const [from, to] = [earlier.value, later.value];
-  if (refusal !== undefined || from === null || to === null)
-    return { ...basis, value: null, refusal: refusal ?? nothingPublished };
+  if (refusal !== undefined || from === null || to === null) return blank(basis, refusal);
   return { ...basis, value: withoutNoise(to - from), ...changeBetween(from, to) };
 }
 
 /** The first minus the second, for example crude oil minus condensate in the same month. */
-export function difference(first: Calculation, second: Calculation): Calculation {
+export function subtract(first: Calculation, second: Calculation): Calculation {
   const { value, refusal, ...basis } = compare(second, first);
   return {
-    ...join(first, second),
+    ...joinAll(first, second),
     digits: basis.digits,
     value,
     ...(refusal ? { refusal } : {}),
@@ -275,13 +277,13 @@ export function difference(first: Calculation, second: Calculation): Calculation
  * The figures of several measures together, for the same months. Only for measures that wholeOf()
  * finds a whole for: petrol imports and diesel imports have no sum.
  */
-export function add(results: readonly Calculation[]): Calculation {
+export function addUp(results: readonly Calculation[]): Calculation {
   const [first, ...others] = results;
   if (!first) throw new RangeError('There is nothing to add up');
   return others.reduce((sum, result): Calculation => {
-    const basis = join(sum, result);
+    const basis = joinAll(sum, result);
     const refusal = mismatch(sum, result);
-    if (refusal !== undefined) return { ...basis, value: null, refusal };
+    if (refusal !== undefined) return blank(basis, refusal);
     return { ...basis, value: withoutNoise((sum.value as number) + (result.value as number)) };
   }, first);
 }
@@ -292,10 +294,10 @@ export function ratio(
   second: Calculation,
   { percent = false }: { percent?: boolean } = {},
 ): Calculation {
-  const basis = { ...join(first, second), unit: percent ? '%' : 'times', digits: 2 };
+  const basis = { ...joinAll(first, second), unit: percent ? '%' : 'times', digits: 2 };
   const refusal =
     mismatch(first, second) ?? (second.value === 0 ? 'Nothing can be divided by zero.' : undefined);
-  if (refusal !== undefined) return { ...basis, value: null, refusal };
+  if (refusal !== undefined) return blank(basis, refusal);
   const result = (first.value as number) / (second.value as number);
   return { ...basis, value: withoutNoise(percent ? result * 100 : result) };
 }
@@ -304,12 +306,16 @@ export function ratio(
  * What percentage one measure is of another over several months: total by total, not the average of
  * the monthly percentages. Uses the months in which both have a figure.
  */
-export function share(part: SeriesView, whole: SeriesView, months: readonly string[]): Calculation {
+export function shareIn(
+  part: SeriesView,
+  whole: SeriesView,
+  months: readonly string[],
+): Calculation {
   const [a, b] = [collect(part, months), collect(whole, months)];
   const both = a.used.filter((month) => b.used.includes(month));
   const points = [...a.points, ...b.points].filter(({ month }) => both.includes(month));
   const basis = {
-    ...join({ ...a, value: null }, { ...b, value: null }),
+    ...joinAll({ ...a, value: null }, { ...b, value: null }),
     unit: '%',
     digits: 2,
     used: both,
@@ -327,7 +333,7 @@ export function share(part: SeriesView, whole: SeriesView, months: readonly stri
   const total = (view: SeriesView) =>
     sumOf(both.map((month) => (view.points.get(month) as Point).value * weigh(month)));
   const wholeTotal = total(whole);
-  if (!both.length || wholeTotal === 0) return { ...basis, value: null, refusal: nothingPublished };
+  if (!both.length || wholeTotal === 0) return blank(basis);
   return {
     ...basis,
     value: withoutNoise((total(part) / wholeTotal) * 100),

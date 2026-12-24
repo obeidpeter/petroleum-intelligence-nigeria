@@ -336,7 +336,7 @@ test('a word that stands apart decides which measure is meant', () => {
       'months with oil above $100': ['price-crude'],
       'Bonny Light above $100': ['price-crude'],
       'compare Bonny Light in June 2025 and June 2026': ['price-crude'],
-      'how much Bonny Light in June 2026': [],
+      'how much Bonny Light in June 2026': ['price-crude'],
       'how much was Bonny Light last month': ['price-crude'],
       'how much is a barrel of crude': ['price-crude'],
       'how much is crude oil per barrel': ['price-crude'],
