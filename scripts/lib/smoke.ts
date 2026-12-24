@@ -336,11 +336,14 @@ function makeSteps(
     {
       name: 'Assistant answers with a published figure',
       async run() {
-        const { metrics } = await published();
-        for (const [id, { name, unit, rows }] of Object.entries(metrics)) {
-          const row = rows.filter(isPublished).at(-1);
+        const { metrics, sources } = await published();
+        for (const [series, { name, unit, rows, ...metric }] of Object.entries(metrics)) {
+          const row = rows.findLast(isPublished);
           if (!row) continue;
-          const month = formatPeriod(row.period);
+          const { period, value } = row;
+          const source = sources[row.source ?? metric.source]?.url;
+          expect(source, `/data/public.json does not name the source of "${series}".`);
+          const month = formatPeriod(period);
           const question = `What was ${name} in ${month}?`;
           const reply = await send('/api/ask', {
             method: 'POST',
@@ -348,10 +351,11 @@ function makeSteps(
             body: JSON.stringify({ question }),
           });
           expectReply(reply, '/api/ask', 200, 'application/json');
-          const figure = `${formatNumber(row.value)} ${unit}`;
-          const problem = gradeAnswer(parseJson(reply, '/api/ask'), { id, unit }, row);
+          const figure = `${formatNumber(value)} ${unit}`;
+          const answer = parseJson(reply, '/api/ask');
+          const problem = gradeAnswer(answer, { series, period, value, unit, source });
           expect(!problem, `"${question}" should give ${figure}. ${problem}`);
-          return `"${question}" gives ${figure}, as published.`;
+          return `"${question}" gives ${figure} and the source, as published.`;
         }
         throw new Failed('The published data has no figure to ask about.');
       },
@@ -513,7 +517,7 @@ function readDataset(reply: Reply): Dataset {
     typeof item.unit === 'string' &&
     Array.isArray(item.rows) &&
     item.rows.every(isRow);
-  expect(series.every(isSeries), `${path} has an unexpected form.`);
+  expect(series.every(isSeries) && data.sources, `${path} has an unexpected form.`);
   return data as Dataset;
 }
 
