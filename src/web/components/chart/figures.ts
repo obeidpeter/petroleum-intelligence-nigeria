@@ -10,6 +10,7 @@ import {
   formatQuantity,
 } from '../../../shared/format.ts';
 import { withoutNoise, type MeasureMonth, type MonthStatus } from '../../../shared/measures.ts';
+import { oncePer } from '../../../shared/once.ts';
 import { addMonths, monthsBetween, periodRange } from '../../../shared/periods.ts';
 import { fromRuns, toRuns, type Runs } from '../../../shared/runs.ts';
 import type { ShownMeasure } from '../../../shared/shown.ts';
@@ -59,8 +60,8 @@ export type Charted = Pick<ShownMeasure, 'id' | 'name' | 'shortName' | 'unit' | 
 const perDay = 'Daily averages: the volume of the month divided by its days.';
 const workedOut = 'Calculated by this site from the published figures.';
 
-/** A measure for a chart, with the unit and the digits that it has on every page. */
-export function toChartMeasure(measure: Charted, line = lineOf(measure.id)): ChartMeasure {
+/** Everything but the line, which can depend on the measures beside it. */
+const packOnce = oncePer((measure: Charted): Omit<ChartMeasure, 'line'> => {
   const { id, name, shortName, unit, digits, published, formula, months } = measure;
   const [first] = months;
   const last = months.at(-1);
@@ -78,11 +79,17 @@ export function toChartMeasure(measure: Charted, line = lineOf(measure.id)): Cha
   }
   const method = published ? perDay : formula && workedOut;
   return {
-    ...{ id, name, shortName, unit, digits, line },
+    ...{ id, name, shortName, unit, digits },
     ...{ start: first.period, values, statuses: toRuns(statuses), sources: toRuns(sources) },
     ...(method ? { method } : {}),
   };
-}
+});
+
+/** A measure for a chart, with the unit and the digits that it has on every page. */
+export const toChartMeasure = (measure: Charted, line = lineOf(measure.id)): ChartMeasure => ({
+  ...packOnce(measure),
+  line,
+});
 
 /** The measures of one chart, each with its own line. See linesOf(). */
 export function toChartMeasures(measures: readonly Charted[]): ChartMeasure[] {
