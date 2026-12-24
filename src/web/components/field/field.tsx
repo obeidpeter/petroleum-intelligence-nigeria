@@ -188,10 +188,24 @@ export const CheckBox = ({
   </label>
 );
 
+interface CheckBoxesProps {
+  label: string;
+  /** Below the boxes. It explains them all. */
+  hint?: ComponentChildren;
+  /**
+   * What a form says when no box is ticked. Browsers leave such boxes out, so the page would show
+   * what it begins with. Only for boxes that do not begin empty.
+   */
+  otherwise?: { name: string; value: string };
+  children: ComponentChildren;
+}
+
 /** Boxes that belong together, such as the layers of the map. */
-export const CheckBoxes = ({ label, children }: { label: string; children: ComponentChildren }) => (
+export const CheckBoxes = ({ label, hint, otherwise, children }: CheckBoxesProps) => (
   <fieldset>
     <legend class="field-label">{label}</legend>
+    {otherwise && <input type="hidden" {...otherwise} data-live-otherwise />}
     {children}
+    {hint && <p class="field-hint">{hint}</p>}
   </fieldset>
 );

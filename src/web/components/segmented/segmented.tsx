@@ -16,6 +16,8 @@ interface Props {
   /** Two to four. Use a SelectField for more. */
   options: readonly Option[];
   value: string;
+  /** Below the control. It explains what to choose. */
+  hint?: ComponentChildren;
   /** For an island. Without it the control is a part of its form like any other field. */
   onPick?: (value: string) => void;
 }
@@ -23,7 +25,7 @@ interface Props {
 const lengths = (count: number) => (count === 4 ? 'segmented segmented-four' : 'segmented');
 
 /** Two to four options of one thing, all visible. It works inside a plain form. */
-export const Segmented = ({ name, label, options, value, onPick }: Props) => (
+export const Segmented = ({ name, label, options, value, hint, onPick }: Props) => (
   <fieldset class="segmented-field">
     <legend>{label}</legend>
     <div class={lengths(options.length)}>
@@ -41,6 +43,7 @@ export const Segmented = ({ name, label, options, value, onPick }: Props) => (
         </label>
       ))}
     </div>
+    {hint && <p class="segmented-hint">{hint}</p>}
   </fieldset>
 );
 

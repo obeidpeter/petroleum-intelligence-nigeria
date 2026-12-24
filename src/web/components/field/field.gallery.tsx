@@ -90,5 +90,21 @@ export default {
         </div>
       ),
     },
+    {
+      name: 'Boxes with a hint',
+      content: (
+        <div class="gallery-narrow">
+          <CheckBoxes
+            label="Tank"
+            hint="A buried tank needs one more permission."
+            otherwise={{ name: 'tank', value: 'none' }}
+          >
+            <CheckBox name="tank" value="buried" checked={false}>
+              Buried tank
+            </CheckBox>
+          </CheckBoxes>
+        </div>
+      ),
+    },
   ],
 } satisfies GalleryEntry;

@@ -32,6 +32,21 @@ export default {
       content: <Segmented name="mode" label="Show as" value="value" options={modes} />,
     },
     {
+      name: 'With a hint',
+      content: (
+        <Segmented
+          name="unit"
+          label="Unit"
+          value="day"
+          options={[
+            { value: 'day', label: 'Barrels a day' },
+            { value: 'month', label: 'Barrels' },
+          ]}
+          hint="A month with 31 days has more barrels than one with 28, also when the daily rate is the same."
+        />
+      ),
+    },
+    {
       name: 'Links, where each option is an address',
       content: (
         <SegmentedLinks

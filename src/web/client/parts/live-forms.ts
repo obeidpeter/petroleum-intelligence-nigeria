@@ -30,6 +30,13 @@ function addressOf(form: HTMLFormElement): string {
   for (const [name, value] of new FormData(form))
     if (typeof value === 'string' && value.trim() && !kept.has(name))
       query.append(name, value.trim());
+  // What a group of boxes says when none is ticked. The worker does not mind it beside the others.
+  for (const { name, value } of form.querySelectorAll<HTMLInputElement>('[data-live-otherwise]')) {
+    const ticked = query.getAll(name).filter((other) => other !== value);
+    if (!ticked.length) continue;
+    query.delete(name);
+    for (const other of ticked) query.append(name, other);
+  }
   return new URL(form.action).pathname + toText(query);
 }
 
@@ -46,7 +53,8 @@ function withKept(address: string, form: HTMLFormElement, opened: URLSearchParam
     const shown = value === opened.get(name) ? read : value;
     if (shown) searchParams.append(name, shown);
   }
-  return pathname + toText(searchParams);
+  // What follows the "#" can be the values of an island.
+  return pathname + toText(searchParams) + location.hash;
 }
 
 function toText(query: URLSearchParams): string {
@@ -82,7 +90,7 @@ function startForm(form: HTMLFormElement) {
     results()?.setAttribute('aria-busy', 'true');
     const slow = setTimeout(() => {
       results()?.setAttribute('data-live-stale', '');
-      say('Updating the list…');
+      say(form.dataset['liveWaiting'] ?? '');
     }, patience);
     try {
       const response = await fetch(wanted, { signal: current.signal });
@@ -154,6 +162,11 @@ function startForm(form: HTMLFormElement) {
   });
   form.addEventListener('compositionend', updateSoon);
   form.addEventListener('change', updateSoon);
+  form.addEventListener('click', ({ target }) => {
+    // The link back to the start opens the page again. What an island keeps behind the "#" stays.
+    const link = target instanceof Element && target.closest('a');
+    if (link && part('clear')?.contains(link)) link.hash = location.hash;
+  });
   form.addEventListener('submit', (event) => {
     // After a failure the browser opens the address itself, which says what is wrong.
     if (event.submitter?.hasAttribute('data-live-retry')) return;
