@@ -25,6 +25,8 @@ export function placesOf(data: SiteData): (address: URL) => boolean {
       for (const { id } of records) add(`${page}/${id}`);
     }
   }
+  // No record links to a change, but the feed and the start page do.
+  for (const { id } of data.changes) known.add(`${linkAddress('changes')}#${id}`);
   return ({ pathname, searchParams, hash }) =>
     // "#q=gas" is a question for the assistant and no place on its page.
     known.has(hash.startsWith('#q=') ? pathname : pathname + hash) &&

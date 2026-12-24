@@ -22,15 +22,13 @@ export function oilTrend(site: Site): OilTrend {
   const [main] = measures;
   const first = main?.months.find(hasFigure);
   if (!main || !first) throw new RangeError('There is no figure for oil and condensate');
-  const title = `${main.shortName} since ${formatPeriod(first.period)}`;
   return {
-    title,
+    title: `${main.shortName} since ${formatPeriod(first.period)}`,
     sentence: describeCourse(courseOf(main)),
     months: main.months.map(({ period, status }) => ({ period, status })),
     chart: chartProps(site, {
       id: 'oil-chart',
       measures: measures.map(({ id }) => id),
-      title,
       // It stands below the heading.
       sentence: '',
       from: first.period,

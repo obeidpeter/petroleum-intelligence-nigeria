@@ -43,32 +43,35 @@ export const HomePage = (props: HomeProps) => (
     <Gas {...props} />
     <Agenda {...props} />
     <Map {...props} />
-    <Section id="next" title="Go on">
-      <NextSteps
-        steps={[
-          {
-            to: 'catalogue',
-            label: 'Look up one measure or table',
-            note: 'Its method, its limits, every month on record and its files',
-          },
-          {
-            to: 'states',
-            label: 'See what is in one state',
-            note: 'Its fields, plants, depots and pipelines, and who runs them',
-          },
-          {
-            to: 'glossary',
-            label: 'Look up a term',
-            note: 'Units, abbreviations and the words of the law, in plain English',
-          },
-          {
-            to: 'about',
-            label: 'Read how this site is made',
-            note: 'Where the figures come from and how they are checked',
-          },
-        ]}
-      />
-    </Section>
+    {/* Paper leads nowhere. */}
+    <div class="no-print">
+      <Section id="next" title="Go on">
+        <NextSteps
+          steps={[
+            {
+              to: 'catalogue',
+              label: 'Look up one measure or table',
+              note: 'Its method, its limits, every month on record and its files',
+            },
+            {
+              to: 'states',
+              label: 'See what is in one state',
+              note: 'Its fields, plants, depots and pipelines, and who runs them',
+            },
+            {
+              to: 'glossary',
+              label: 'Look up a term',
+              note: 'Units, abbreviations and the words of the law, in plain English',
+            },
+            {
+              to: 'about',
+              label: 'Read how this site is made',
+              note: 'Where the figures come from and how they are checked',
+            },
+          ]}
+        />
+      </Section>
+    </div>
   </>
 );
 
@@ -174,9 +177,11 @@ function Newest({ freshness, figures }: HomeProps) {
         }))}
       />
       <div class="home-notes note">
-        <LineLegend />
+        <div class="home-with-trends">
+          <LineLegend />
+        </div>
         <p class="quiet">
-          <span class="home-trend-note">
+          <span class="home-with-trends">
             Every trend line shares one calendar and has its own scale, so compare shapes, not
             heights.
           </span>{' '}
@@ -220,6 +225,9 @@ const Oil = ({ oil: { title, sentence, months, chart } }: HomeProps) => (
       />
     }
   >
+    <p class="home-no-chart" data-without-script>
+      The chart needs JavaScript. The table below has the same figures, month by month.
+    </p>
     <Island of="chart/chart" when="visible" props={chart} />
   </Section>
 );

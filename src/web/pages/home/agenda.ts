@@ -1,7 +1,6 @@
 // What comes next and what is new on the site.
 import type { DatedItem } from '../../components/dated-list/dated-list.tsx';
 import { datedItems } from '../../lib/dates.ts';
-import { linkLabel } from '../../lib/link-label.ts';
 import type { Site } from '../../lib/site.ts';
 
 /** How many entries each list has. */
@@ -39,9 +38,8 @@ function lastDay(when: Entry['when'], today: string): string {
   return date > today ? date : today;
 }
 
-/** The newest changes, each with the first page that it is about. Their own page has the texts. */
+/** The newest changes. Their own page has the texts, and links to what is new. */
 export const newestChanges = (site: Site): Entry[] =>
-  site.changes.slice(0, mostChanges).map(({ id, date, title, links = [] }) => ({
-    ...{ id, when: date, title, sources: [] },
-    links: links.slice(0, 1).map((to) => ({ to, label: linkLabel(site, to) })),
-  }));
+  site.changes
+    .slice(0, mostChanges)
+    .map(({ id, date, title }) => ({ id, when: date, title, sources: [] }));

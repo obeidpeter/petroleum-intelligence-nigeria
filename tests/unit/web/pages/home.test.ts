@@ -6,7 +6,6 @@ import { compareMonths } from '../../../../src/shared/change.ts';
 import { statusWords } from '../../../../src/shared/coverage.ts';
 import { formatChange, formatDaysAway, formatNumber } from '../../../../src/shared/format.ts';
 import { addDays, nextExpected } from '../../../../src/shared/freshness.ts';
-import { linkAddress } from '../../../../src/shared/links.ts';
 import { addMonths, formatPeriod } from '../../../../src/shared/periods.ts';
 import { hasFigure, shownMeasures } from '../../../../src/shared/shown.ts';
 import type { Entity, SiteData } from '../../../../src/shared/types.ts';
@@ -296,14 +295,13 @@ test('the next dates are five different events, the nearest first, with the days
   }
 });
 
-test('the three newest changes lead to their texts and to what is new', () => {
+test('the three newest changes lead to their texts', () => {
   const items = home.all('#dates .side .dated-list > li');
   assert.equal(items.length, Math.min(3, records.changes.length));
   for (const [index, change] of records.changes.slice(0, 3).entries()) {
     const own = home.all('a', items[index]).map(({ attribs }) => attribs['href']);
     assert.ok(home.text(items[index] ?? '').includes(change.title));
-    const [link] = change.links ?? [];
-    assert.deepEqual(own, [`/changes#${change.id}`, ...(link ? [linkAddress(link)] : [])]);
+    assert.deepEqual(own, [`/changes#${change.id}`]);
   }
 });
 
