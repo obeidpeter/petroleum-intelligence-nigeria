@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { formatAnySize } from '../../../shared/format.ts';
 import { linkAddress } from '../../../shared/links.ts';
 import { Button } from '../../components/button/button.tsx';
@@ -6,12 +6,13 @@ import { SelectField, TextField } from '../../components/field/field.tsx';
 import { Notice } from '../../components/notice/notice.tsx';
 import { SourceLink, type CitedSource } from '../../components/source/source.tsx';
 import { useAddress } from '../../lib/address.ts';
+import { readAmount } from '../../lib/amounts.ts';
+import { pause, useAnnouncement } from '../../lib/announcement.ts';
 import {
   barrelsInTonne,
   convert,
   cubicFeetInBarrel,
   mainResults,
-  readAmount,
   units,
   unitsFor,
   type Converted,
@@ -123,9 +124,6 @@ export default function Converter({ sources, filters, ...start }: ConverterProps
   );
 }
 
-/** How long the reader has to stop before a problem is shown, or a result is read out. */
-const pause = 1000;
-
 /** The number that is written, or 1 for an empty field. */
 const numberIn = (text: string) => (text.trim() ? readAmount(text) : 1);
 
@@ -135,21 +133,6 @@ const inWords = (result: Converted) => {
   const { one, many } = units[result.unit];
   return `${amountOf(result)} ${result.value === 1 ? one : many}`;
 };
-
-/** A text for screen readers, which hear it when it has changed and then stayed the same. */
-function useAnnouncement(text: string): string {
-  const [heard, setHeard] = useState('');
-  const last = useRef(text);
-  useEffect(() => {
-    if (text === last.current) return;
-    const timer = setTimeout(() => {
-      last.current = text;
-      setHeard(text);
-    }, pause);
-    return () => clearTimeout(timer);
-  }, [text]);
-  return heard;
-}
 
 type Sources = ConverterProps['sources'];
 
