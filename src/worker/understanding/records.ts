@@ -4,6 +4,7 @@ import { prose, noQuery } from '../../assistant/respond/blocks.ts';
 import { respond } from '../../assistant/respond/index.ts';
 import { linkToRecord } from '../../assistant/respond/links.ts';
 import { lowerFirst } from '../../assistant/respond/words.ts';
+import { formatMoneyRange } from '../../shared/format.ts';
 import { index } from './slots.ts';
 import { idiom, isOffer, orOffer, propose, type Found, type Idiom } from './plan.ts';
 import type { LeftOver } from './usage.ts';
@@ -47,6 +48,21 @@ const definitions: readonly Idiom[] = [
 ];
 
 const infrastructure: readonly Idiom[] = [
+  [
+    /who (?:has responsibility|is responsible) for (?:operating|managing|running) (?:the )?facility/,
+    'operator',
+    'who operates facility',
+  ],
+  [
+    /what is (?:the )?(?:published |reported |stated )?(?:nameplate |installed |design )?capacity of (?:the )?facility in (?:mw|megawatts)/,
+    'capacity',
+    'nameplate capacity for facility',
+  ],
+  [
+    /what is (?:the )?facility (?:meant|designed|built) to (?:carry|transport|handle)/,
+    'function',
+    'what does facility handle',
+  ],
   [
     /(?:in )?(?:what|which) state (?:is (?:the )?facility (?:based|situated|located)(?: in)?|(?:hosts|contains|is home to) (?:the )?facility)(?: (?:on the map|in the atlas))?/,
     'location',
@@ -205,6 +221,7 @@ export function facility(q: string, ctx: Context, ask: Ask, left: LeftOver): Fou
   const asset = ctx.data.assets.find((a) => a.id === found.ids[0]);
   if (!asset) return;
   const text = found.text;
+  if (/\b(?:mw|megawatts)\b/.test(text) && asset.capacity?.unit !== 'MW') return;
   if (/\b(?:surveyed route|line on the map)\b/.test(text) && asset.layer !== 'pipeline') return;
   if (
     /\b(?:daily|per day|each day|a day)\b/.test(text) &&
@@ -378,6 +395,16 @@ export function business(q: string, ctx: Context, ask: Ask, left: LeftOver, topi
   const name = (plan.stands ? route.name : lowerFirst(route.name)) + '?';
   const check = (prompt: string) => {
     const reply = verified(ask(prompt + name), 'route/' + route.id);
+    // A single budget line can mention a reserve. It must never be quoted as the
+    // full capital requirement. Compare both endpoints with the selected roadmap.
+    const range =
+      task === 'working' ? route.workingCapital : task === 'startup' ? route.startup : undefined;
+    if (
+      range &&
+      (reply?.query.operation !== 'range' ||
+        !reply.title.includes(formatMoneyRange(range.low, range.high, 'NGN')))
+    )
+      return;
     const step =
       task === 'demand' ? 'validation' : task === 'customer' ? 'first-customer' : undefined;
     if (step) {

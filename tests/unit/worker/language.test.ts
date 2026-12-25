@@ -285,3 +285,65 @@ test('public requests for a restricted fixture never generate a follow-up or exp
     assert.deepEqual(answer(data, q, { now, role }), exact(data, q, { now, role }));
   }
 });
+
+test('a budget verb cannot turn a working capital request into one cost item', () => {
+  for (const [q, id, type] of [
+    [
+      'How much working capital should we reserve for oilfield equipment repair?',
+      'oilfield-equipment-maintenance',
+      'working',
+    ],
+    [
+      'How much initial investment would I need for an LPG logistics software business?',
+      'gas-logistics-software',
+      'startup',
+    ],
+    [
+      'How much operating cash would we set aside for an LPG outlet?',
+      'lpg-distribution',
+      'working',
+    ],
+  ] as const) {
+    const r = ask(q);
+    const route = data.routes.find((v) => v.id === id)!;
+    const baseline = exact(data, 'What is the ' + type + ' capital for ' + route.name + '?', {
+      now,
+    });
+    assert.equal(r.kind, 'answer', q);
+    assert.deepEqual(r.query.entities, ['route/' + id]);
+    assert.equal(r.title, baseline.title);
+    assert.deepEqual(r.citations, baseline.citations);
+  }
+});
+
+test('a published figure is distinct from a list of months or a missing release', () => {
+  const r = ask('Which number was published for oil and condensate in October 2026?');
+  assert.equal(r.query.operation, 'point');
+  assert.deepEqual(r.query.measures, ['combined']);
+  assert.match(r.title, /1,687.71 kb\/d/);
+  for (const [q, month] of [
+    ['Is a November 2026 domestic gas sales volume already available?', '2026-11'],
+    ['Do we have an oil production total including condensate for December 2026?', '2026-12'],
+  ] as const) {
+    const missing = ask(q);
+    assert.equal(missing.kind, 'not_covered');
+    assert.deepEqual(missing.coverage?.missing, [month]);
+    assert.ok(missing.citations.length && !missing.blocks.some((b) => b.type === 'stat'));
+  }
+});
+
+test('a nameplate capacity or definition needs the right unit and the original evidence', () => {
+  const rating = ask('What is the published nameplate capacity of Azura-Edo IPP in MW?');
+  assert.equal(rating.kind, 'answer');
+  assert.match(rating.title, /461 MW/);
+  assert.notEqual(
+    ask('What is the published nameplate capacity of Azura-Edo IPP in barrels per day?').kind,
+    'answer',
+  );
+  const asset = ask('How much is the Oso gas processing plant designed to process per day?');
+  assert.deepEqual(asset.query.entities, ['asset/oso-gas-plant']);
+  assert.match(asset.title, /600 million standard cubic feet per day/);
+  const terms = ask('What distinguishes proven reserves from probable reserves?');
+  assert.deepEqual(terms.query.entities, ['term/proven-reserves', 'term/probable-reserves']);
+  assert.equal(ask('How many barrels per day were produced in August?').kind, 'clarify');
+});

@@ -57,6 +57,7 @@ const extra: Record<string, string[]> = {
     'oil and condensates',
     'oil inclusive of condensates',
     'oil production including condensate',
+    'oil production total including condensate',
     'crude oil production including condensate',
     'crude output including condensate',
     'oil plus condensate',
@@ -135,6 +136,8 @@ const extra: Record<string, string[]> = {
   'gas-to-industry': [
     'gas went to gas based industries',
     'gas was supplied to gas based industries',
+    'gas supplied to gas based industries',
+    'gas delivered to gas based industries',
   ],
   'gas-to-commercial': ['gas went to commercial users', 'gas delivered to commercial users'],
   'gas-exports': ['gas was exported', 'exported gas'],
@@ -166,6 +169,9 @@ const extra: Record<string, string[]> = {
   'lpg-stock-days': ['lpg stock cover', 'cooking gas stock cover'],
   'aviation-fuel-stock-days': [
     'jet fuel stock cover',
+    'jet fuel in stock',
+    'aviation fuel in stock',
+    'atk in stock',
     'aviation fuel stock cover',
     'atk stock cover',
   ],

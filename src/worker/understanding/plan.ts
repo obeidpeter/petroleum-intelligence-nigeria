@@ -62,7 +62,26 @@ export function idiom(text: string, forms: readonly Idiom[], left: Left): Propos
     // construction, e.g. a daily rate for one month is not a mean of multiple months.
     const masked = sentence
       .replace(
-        /^how much metric in period (?:on an average day|per day|a day)$/,
+        /^how much (working capital|operating cash|running capital|initial investment|startup (?:money|cash|capital)) (?:should|would|do) (?:i|we) (?:need|budget|reserve|allow|set aside|plan) for (?:an? )?venture(?: business)?$/,
+        (_, amount: string) =>
+          /^(working|running|operating)/.test(amount)
+            ? 'how much working capital do i need for venture'
+            : 'how much capital to set up venture',
+      )
+      .replace(
+        /^what is (?:the )?facility (?:meant|designed|built) to (?:carry|transport|handle)$/,
+        'what does facility handle',
+      )
+      .replace(
+        /^(?:what|which) month (?:in|during|of) period (?:saw|had|recorded) (?:the )?(highest|lowest|largest|biggest|smallest) (?:amount of |volume of |figure for )?metric$/,
+        'which month recorded the $1 metric in period',
+      )
+      .replace(
+        /^where did (?:the )?(?:figure|number|value) for metric (?:finish|land|end up) (?:in|for) period$/,
+        'where did the figure for metric end up in period',
+      )
+      .replace(
+        /^how much metric (?:in|for|during) period (?:on an average day|per day|a day)$/,
         'what was the daily rate of metric in period',
       )
       .replace(

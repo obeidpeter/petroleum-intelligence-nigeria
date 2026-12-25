@@ -55,6 +55,16 @@ export const questions: Partial<Record<Task, Wording>> = {
 // a destination. "Where did the figure for exports end up" asks for the published number.
 const readings: readonly Idiom[] = [
   [
+    /(?:what|which) daily (?:figure|rate) (?:is|was) (?:reported|recorded|listed|published) for metric (?:in|for|during) period/,
+    'point',
+    'what did we record for metric in period',
+  ],
+  [
+    /between period and period how (?:much )?did (?:the )?metric (?:move|shift|change|vary)/,
+    'change',
+    'how much did metric change from period to period',
+  ],
+  [
     /(?:what|which) (?:figure|number|value) (?:was|is) (?:reported|published|recorded|listed|shown) for metric (?:in|for|during) period/,
     'point',
     'what did we record for metric in period',
@@ -174,10 +184,30 @@ export function series(
   // "When was crude oil highest": there the exact path reads the price as well, and for certain.
   if (left.readsAnother(m.id, found.labels.join(' '))) return;
   let text = found.text;
+  // A publication question may identify an absent observation even when there is
+  // no number to display. Never use it to supply a total for a rate.
+  const availability =
+    /^(?:is (?:an? |the )?period metric(?: volume| figure| number)? (?:already |yet |now )?available|do we have (?:an? |the )?metric(?: figure| number)? (?:in|for) period(?: yet)?)$/.test(
+      text,
+    );
+  if (
+    availability &&
+    time.periods.length === 1 &&
+    !time.span &&
+    (!text.includes('volume') || m.quantity === 'volume') &&
+    !m.months.some((row) => row.period === time.periods[0] && row.value !== null)
+  ) {
+    text = 'what did we record for metric in period';
+  }
   const unit = units.find(([pattern]) => pattern.test(text));
   if (unit) {
     if (!unit[2].test(m.unit)) return;
     text = text.replace(unit[0], ' ').replace(/\s+/g, ' ').trim();
+    if (
+      m.unit === 'days' &&
+      /^how many would (?:the )?metric have lasted (?:in|for|during) period$/.test(text)
+    )
+      text = 'what did we record for metric in period';
   }
   // Bare "including" or "excluding" is only a production qualifier beside
   // an explicit daily barrel unit. Never let it supply a metric for trade or storage.
@@ -312,7 +342,7 @@ export function series(
       (row.note ? row.note + ' ' : '') + 'A missing observation cannot establish a zero.';
     return { ...result, blocks: [prose('Why this month has no figure', reason), ...result.blocks] };
   }
-  if (result.kind !== 'answer') return;
+  if (result.kind !== 'answer' || (availability && /\btotal\b/.test(found.labels[0] ?? ''))) return;
   if (unit && !unit[3].test(result.title)) return;
   if (
     (task === 'percent' || /\b(percent|percentage|relative)\b/.test(text)) &&

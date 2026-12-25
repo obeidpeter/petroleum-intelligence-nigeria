@@ -71,6 +71,42 @@ export function answer(data: SiteData, question: string, options: AnswerOptions)
           return both;
       }
     }
+    if (
+      base.kind === 'answer' &&
+      base.query.intent === 'route' &&
+      /\b(?:working capital|operating cash|initial investment|startup capital)\b/.test(q) &&
+      !/[’']s\b/i.test(question)
+    ) {
+      const budget = business(q, ctx, ask, leftOver(question, ctx));
+      if (
+        budget &&
+        !isOffer(budget) &&
+        budget.query.operation === 'range' &&
+        budget.query.entities.length === 1 &&
+        base.query.entities.includes(budget.query.entities[0]!)
+      )
+        return budget;
+    }
+    if (
+      base.query.operation === 'list' &&
+      base.query.periods.length === 1 &&
+      /\b(?:number|figure|value) (?:was|is) (?:reported|published|listed|recorded|shown)\b/.test(q)
+    ) {
+      const point = series(q, ctx, ask, leftOver(question, ctx));
+      if (
+        point &&
+        !isOffer(point) &&
+        point.query.operation === 'point' &&
+        point.query.measures.join() === base.query.measures.join() &&
+        point.query.periods.join() === base.query.periods.join()
+      )
+        return point;
+    }
+    const retail = /\b(?:litre|liter) of (diesel|petrol|pms|ago) retail for\b/.exec(q);
+    if (base.kind === 'not_covered' && retail && !base.query.topic && !base.coverage) {
+      const missing = ask('What is the retail price of ' + retail[1] + '?');
+      if (missing.kind === 'not_covered' && missing.query.topic === 'fuel-prices') return missing;
+    }
     // A note on a blank sheet may answer "why". For "is it zero?" show the actual
     // missing row with its own note, never a substituted value.
     if (base.query.intent === 'meta' && /\b(?:zero|nil)\b/.test(q)) {
@@ -101,6 +137,23 @@ export function answer(data: SiteData, question: string, options: AnswerOptions)
     const settle = (found: Found): AskResponse =>
       isOffer(found) ? withOffer(base, found) : (found ?? base);
     if (base.query.topic) {
+      // A definition or a design rating is not a request for real-time activity
+      // or an estimate of reserves. Only accept a complete, sourced record answer.
+      if (
+        base.query.topic === 'reserves' &&
+        /\b(?:apart|distinguishes|difference|differ)\b/.test(q)
+      ) {
+        const pair = glossary(q, ctx, ask, left);
+        if (pair && !isOffer(pair) && pair.query.operation === 'compare') return pair;
+      }
+      if (
+        base.query.topic === 'asset-activity' &&
+        /\b(?:designed|meant|built) to (?:carry|process|handle|transport)\b/.test(q)
+      ) {
+        const record = facility(q, ctx, ask, left);
+        if (record && !isOffer(record) && record.kind === 'answer' && record.citations.length)
+          return record;
+      }
       if (base.query.topic === 'demand')
         return settle(business(q, ctx, ask, left, base.query.topic));
       if (base.query.topic === 'undefined-term' && q.includes('fee'))

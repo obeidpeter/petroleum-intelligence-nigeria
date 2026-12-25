@@ -79,9 +79,8 @@ export function clarify(
   // number of barrels and a month, offer dated questions instead of guessing both
   // a series and a year. Keep the original units and recheck each option.
   if (
-    base.kind !== 'answer' ||
-    base.query.operation !== 'point' ||
-    base.query.measures.length !== 1 ||
+    (base.kind !== 'not_covered' && base.query.operation !== 'point') ||
+    base.query.measures.length > 1 ||
     !/^(?:(?:in|for|during) [a-z]+ )?how many barrels(?: (?:a|per|each) day)? (?:did (?:we|nigeria) produce|were produced)(?: (?:in|for|during) [a-z]+)?$/.test(
       q,
     )
@@ -90,7 +89,8 @@ export function clarify(
   const month = monthNames.findIndex((m) => q.split(' ').includes(m.toLowerCase()));
   if (month < 0) return;
   const label = monthNames[month]!;
-  const id = base.query.measures[0]!;
+  const id = base.query.measures[0] ?? 'combined';
+  if (id !== 'combined') return;
   const rows = ctx.measures
     .get(id)
     ?.measure.months.filter(
@@ -100,14 +100,17 @@ export function clarify(
     .reverse();
   if (!rows || rows.length < 2) return;
   const options = rows.flatMap(({ period }) => {
-    const prompt = question.replace(new RegExp('\\b' + label + '\\b', 'i'), formatPeriod(period));
+    const prompt =
+      'What was oil and condensate production in ' +
+      formatPeriod(period) +
+      (q.includes('day') ? ' in barrels per day?' : ' in barrels?');
     const r = ask(prompt);
     return r.kind === 'answer' &&
       r.query.measures.join() === id &&
       r.query.periods.join() === period &&
       r.query.operation === 'point' &&
       r.citations.length
-      ? [{ label: formatPeriod(period), question: prompt }]
+      ? [{ label: formatPeriod(period) + ' · Oil and condensate', question: prompt }]
       : [];
   });
   return choose(
