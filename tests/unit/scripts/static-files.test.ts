@@ -8,6 +8,8 @@ import { contentTypes, FileCollection } from '../../../scripts/lib/static-files.
 import { publishedTypes } from '../../../src/data/publish/publish.ts';
 import type { StaticFiles } from '../../../src/worker/static-files.ts';
 
+import { makeWorker } from '../../fixtures/worker.ts';
+
 const load = async (files: FileCollection) => {
   const module = 'data:text/javascript;base64,' + Buffer.from(files.toModule()).toString('base64');
   return ((await import(module)) as { default: StaticFiles }).default;
@@ -42,6 +44,42 @@ test('text stays text and binary content keeps every byte', async () => {
       body: new Uint8Array(binary),
     },
   });
+});
+
+test('large compressible files are deflated in the bundle and served unchanged', async () => {
+  const csv = Buffer.from(
+    '\uFEFFperiod,value,note\n' + '2026-11,1687.71,"₦ reported"\n'.repeat(80),
+  );
+  const files = new FileCollection();
+  files.add('/data/v1/sample.csv', csv);
+  const loaded = await load(files);
+  const entry = loaded['/data/v1/sample.csv'];
+  assert.ok(entry);
+  assert.equal(entry.deflated, true);
+  assert.equal(entry.size, csv.length);
+  assert.equal(entry.hash, sha256(csv));
+  assert.ok(typeof entry.body === 'string' && entry.body.length < csv.length);
+
+  const worker = makeWorker({ files: loaded });
+  const get = await worker.fetch(new Request('https://site.example/data/v1/sample.csv'));
+  assert.equal(get.status, 200);
+  assert.equal(get.headers.get('etag'), `"${sha256(csv)}"`);
+  assert.equal(get.headers.get('content-type'), 'text/csv; charset=UTF-8');
+  assert.deepEqual(Buffer.from(await get.arrayBuffer()), csv);
+
+  const head = await worker.fetch(
+    new Request('https://site.example/data/v1/sample.csv', { method: 'HEAD' }),
+  );
+  assert.equal(head.status, 200);
+  assert.deepEqual([...head.headers], [...get.headers]);
+  assert.equal(await head.text(), '');
+
+  const notModified = await worker.fetch(
+    new Request('https://site.example/data/v1/sample.csv', {
+      headers: { 'if-none-match': `"${sha256(csv)}"` },
+    }),
+  );
+  assert.equal(notModified.status, 304);
 });
 
 test('a folder is added at the same paths, and an absent folder is empty', async (t) => {

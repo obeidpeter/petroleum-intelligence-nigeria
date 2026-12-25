@@ -7,6 +7,8 @@ export interface StaticFile {
   /** The size of the content in bytes. */
   size: number;
   body: string | Uint8Array<ArrayBuffer>;
+  /** Set when body is base64-encoded raw DEFLATE of the original bytes. */
+  deflated?: true;
   /** Set by the build when the path contains a hash of the content, so it can never change. */
   hashedPath?: true;
 }
