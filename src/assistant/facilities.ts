@@ -8,7 +8,7 @@ import type { AskResponse, Context } from './contract.ts';
 import { readerOf } from './intents/phrases.ts';
 import { sentencesOf, type Asset } from './intents/places/facts.ts';
 import { readAndTag } from './pipeline.ts';
-import { prose } from './respond/blocks.ts';
+import { noQuery, noReading, prose } from './respond/blocks.ts';
 import { respond } from './respond/index.ts';
 import { linkToRecord } from './respond/links.ts';
 import { namesOfKind, spansOf } from './taggers/span.ts';
@@ -250,17 +250,16 @@ function documented(ctx: Context, asset: Asset, subject: string, finding: string
       title: `${subject}: ${finding}`,
       reading: `${subject}.`,
       query: {
+        ...noQuery,
         intent: 'asset',
         operation: 'describe',
-        measures: [],
-        periods: [],
         entities: records.map((r) => `asset/${r.id}`),
       },
       blocks: records.map((r) => prose(r.name, r.description)),
       cites: records.flatMap((r) => r.evidence),
       links: records.flatMap((r) => linkToRecord('asset', r.id, ctx) ?? []),
     },
-    { corrections: [], notUsed: [] },
+    noReading,
     ctx,
   );
 }

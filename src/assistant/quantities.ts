@@ -1,4 +1,5 @@
 import type { AskResponse, Context } from './contract.ts';
+import { noQuery, noReading, prose } from './respond/blocks.ts';
 import { respond } from './respond/index.ts';
 import { figure } from './respond/words.ts';
 import { pairOf } from './intents/reconciliation/differ.ts';
@@ -39,23 +40,20 @@ function rigCategories(text: string, ctx: Context): AskResponse | undefined {
       title: 'NUPRC counts these rig categories separately',
       reading: 'How the rig categories differ.',
       query: {
+        ...noQuery,
         intent: 'glossary',
         operation: 'compare',
-        measures: [],
-        periods: [],
         entities: items.flatMap(({ term }) => (term ? ['term/' + term.id] : [])),
       },
-      blocks: items.map(({ measure, term }) => ({
-        type: 'text',
-        label: measure.name,
-        text: term?.definition ?? measure.description,
-      })),
+      blocks: items.map(({ measure, term }) =>
+        prose(measure.name, term?.definition ?? measure.description),
+      ),
       cites: items.flatMap(
         ({ term, measure }) => term?.cites ?? measure.sources.map((source) => ({ source })),
       ),
       links: items.map(({ measure }) => ({ label: measure.name, to: 'catalogue/' + measure.id })),
     },
-    { corrections: [], notUsed: [] },
+    noReading,
     ctx,
   );
 }

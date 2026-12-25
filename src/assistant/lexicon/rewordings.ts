@@ -8,16 +8,24 @@
 
 import { senders } from './words.ts';
 
+const crude = '(crude oil|crude|oil)';
 const product = '(+gas|crude oil|crude|oil|petrol|diesel|lpg|cooking gas|condensate)';
 const fuel = '(+petrol|diesel|lpg|cooking gas)';
+const jet = 'petrol|diesel|aviation fuel|jet fuel';
 const nation = '(nigeria|we|the country|our country)';
+const atEnd = '(?=[,.]|$)';
+const inPeriod = '(?= in | since | from | between |[,.]|$)';
+const theLocal = '(the |our |nigerias? )*';
+const whichPeriod = '(which|what) (+year|month) (is |was |be |has been )(the |our )*';
+const reachedLevel = `(has |have |had )?(ever )?(dropped|fallen|gone|risen|climbed|been|reached|reach|hit|got|fell|rose|went)( down| up)?( to| at)?${inPeriod}`;
 /** "How much gas we pump", "how much gas does Nigeria have coming out" */
 const muchOf = (verbs: string) => `how much (+oil|crude oil|crude|gas) ${nation} (is )?(${verbs})`;
 const muchComes = `how much (+oil|crude oil|crude|gas) (do |does |is )?${nation} (have |has |get |gets |got )?(coming|come|comes) (out|up)( of the (ground|wells?|fields?))?`;
-const daily = '(every ?day|daily|(per|a|each) day)( now| today)?(?=[,.]|$)';
+const daily = `(every ?day|daily|(per|a|each) day)( now| today)?${atEnd}`;
 const abroad =
   '(other countries|foreign countries|another country|abroad|overseas|foreign buyers|outside( of)?( nigeria| the country| country)?)';
 const local = '(domestic|local|nigerian|our( own)?)';
+const refineriesGet = `(the |${local} )*refineries (get|got|receive|received|take|took|were given)`;
 const month =
   '(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)';
 const changedBy =
@@ -69,9 +77,9 @@ const mostGas =
 
 /** "Going up", as people say it of a figure. */
 const risingOr = (more: string) =>
-  `(is|are|was|were) ${doing}(producing|pumping|making) ${more} (+oil|crude oil|crude|gas)( now| today| these days| lately)?(?=[,.]|$)`;
+  `(is|are|was|were) ${doing}(producing|pumping|making) ${more} (+oil|crude oil|crude|gas)( now| today| these days| lately)?${atEnd}`;
 const flaringOr = (more: string) =>
-  `(is|are) ${doing}(flaring|burning) ${more} gas( now| today| these days| lately)?(?=[,.]|$)`;
+  `(is|are) ${doing}(flaring|burning) ${more} gas( now| today| these days| lately)?${atEnd}`;
 
 /**
  * The words that are read, and the patterns that they stand for. "$1" is the first group. An empty
@@ -129,10 +137,10 @@ const lines: readonly (readonly [to: string, ...from: string[]])[] = [
   // Gas has a volume here and no price, so the two have to be asked for apart.
   [
     'oil price and gas price',
-    '(prices?|cost) (of|for) (the )?(crude oil|crude|oil) and (the )?(natural )?gas',
-    '(prices?|cost) (of|for) (the )?(natural )?gas and (the )?(crude oil|crude|oil)',
-    '(crude oil|crude|oil) and (natural )?gas prices?',
-    'gas and (crude oil|crude|oil) prices?',
+    `(prices?|cost) (of|for) (the )?${crude} and (the )?(natural )?gas`,
+    `(prices?|cost) (of|for) (the )?(natural )?gas and (the )?${crude}`,
+    `${crude} and (natural )?gas prices?`,
+    `gas and ${crude} prices?`,
   ],
   ['$1 go above $2', '(+did .+?) (break|clear|breach|top) (+\\d\\S*)'],
   [
@@ -158,16 +166,16 @@ const lines: readonly (readonly [to: string, ...from: string[]])[] = [
   ],
   [
     'when was the oil price $1',
-    `when (was|did) (the |our |nigerian )?(crude oil|crude|oil) (at its |the |cost the )?(+highest|lowest)(?= ever| in | since |[,.]|$)(?! production)`,
+    `when (was|did) (the |our |nigerian )?${crude} (at its |the |cost the )?(+highest|lowest)(?= ever| in | since |[,.]|$)(?! production)`,
   ],
   [
     'when was the oil price highest',
-    `when (was|is) (the |our |nigerian )?(crude oil|crude|oil) (at its )?(most expensive|dearest|costliest)( ever)?`,
-    `(the )?time (when |that )?(the )?(crude oil|crude|oil) price (was )?(high|highest) (pass|most|of all)`,
+    `when (was|is) (the |our |nigerian )?${crude} (at its )?(most expensive|dearest|costliest)( ever)?`,
+    `(the )?time (when |that )?(the )?${crude} price (was )?(high|highest) (pass|most|of all)`,
   ],
   [
     'when was the oil price lowest',
-    `when (was|is) (the |our |nigerian )?(crude oil|crude|oil) (at its )?(cheapest|least expensive)( ever)?`,
+    `when (was|is) (the |our |nigerian )?${crude} (at its )?(cheapest|least expensive)( ever)?`,
   ],
   ['$1 price', `(+crude oil|crude|oil),? average price`],
 
@@ -203,8 +211,8 @@ const lines: readonly (readonly [to: string, ...from: string[]])[] = [
   ],
   [
     'crude received by refineries',
-    `(crude oil|crude) (that |which )?(do |does |did |is |was )?(the |${local} )*refineries (get|got|receive|received|take|took|were given)`,
-    `(?<=(less|minus) )what (the |${local} )*refineries (get|got|receive|received|take|took|were given)`,
+    `(crude oil|crude) (that |which )?(do |does |did |is |was )?${refineriesGet}`,
+    `(?<=(less|minus) )what ${refineriesGet}`,
   ],
   [
     'domestic $1 as a share of $1 supply',
@@ -494,15 +502,15 @@ const lines: readonly (readonly [to: string, ...from: string[]])[] = [
   ],
   [
     'which $1 had the $2 $3',
-    '(which|what) (+year|month) (is |was |be |has been )(the |our )*(+highest|lowest) (year |month |one )?(for|in|of) (the |our |nigerias? )*(+(crude oil|crude|oil|gas|condensate|petrol|diesel)( production| exports| sales| supply| flaring)?)(?= in | since | from | between |[,.]|$)',
+    `${whichPeriod}(+highest|lowest) (year |month |one )?(for|in|of) ${theLocal}(+(crude oil|crude|oil|gas|condensate|petrol|diesel)( production| exports| sales| supply| flaring)?)${inPeriod}`,
   ],
   [
     'which $1 had the lowest $2',
-    '(which|what) (+year|month) (is |was |be |has been )(the |our )*(worst|poorest|weakest) (year |month |one )?(for|in|of) (the |our |nigerias? )*(+(crude oil|crude|oil|gas|condensate) production)',
+    `${whichPeriod}(worst|poorest|weakest) (year |month |one )?(for|in|of) ${theLocal}(+(crude oil|crude|oil|gas|condensate) production)`,
   ],
   [
     'which $1 had the highest $2',
-    '(which|what) (+year|month) (is |was |be |has been )(the |our )*(best|strongest) (year |month |one )?(for|in|of) (the |our |nigerias? )*(+(crude oil|crude|oil|gas|condensate) production)',
+    `${whichPeriod}(best|strongest) (year |month |one )?(for|in|of) ${theLocal}(+(crude oil|crude|oil|gas|condensate) production)`,
   ],
   [
     'which month had the lowest $1 in $2',
@@ -510,11 +518,11 @@ const lines: readonly (readonly [to: string, ...from: string[]])[] = [
   ],
   [
     '$1 $3 $2',
-    '(the )?(+highest|lowest) (+price) (that )?(the |our |nigerias? )*(+bonny light|crude oil|crude|oil) (has |have |had )?(ever )?(dropped|fallen|gone|risen|climbed|been|reached|reach|hit|got|fell|rose|went)( down| up)?( to| at)?(?= in | since | from | between |[,.]|$)',
+    `(the )?(+highest|lowest) (+price) (that )?${theLocal}(+bonny light|crude oil|crude|oil) ${reachedLevel}`,
   ],
   [
     '$1 $2',
-    '(the )?(+highest|lowest) (level |point |figure )?(that )?(the |our |nigerias? )*(+(crude oil|crude|oil|gas|petrol|diesel) (production|exports|sales|supply|imports)|gas flaring|petrol consumption) (has |have |had )?(ever )?(dropped|fallen|gone|risen|climbed|been|reached|reach|hit|got|fell|rose|went)( down| up)?( to| at)?(?= in | since | from | between |[,.]|$)',
+    `(the )?(+highest|lowest) (level |point |figure )?(that )?${theLocal}(+(crude oil|crude|oil|gas|petrol|diesel) (production|exports|sales|supply|imports)|gas flaring|petrol consumption) ${reachedLevel}`,
   ],
   [
     'in $1 and $2',
@@ -560,7 +568,7 @@ const lines: readonly (readonly [to: string, ...from: string[]])[] = [
   ],
   [
     'associated gas',
-    '(the )?(one |gas )(wey |that |which )?(is |do |does )?(come|comes|coming|came|produced) (out )?(together |along )?with (the )?(crude oil|crude|oil)',
+    `(the )?(one |gas )(wey |that |which )?(is |do |does )?(come|comes|coming|came|produced) (out )?(together |along )?with (the )?${crude}`,
   ],
   [
     'non-associated gas',
@@ -582,15 +590,15 @@ const lines: readonly (readonly [to: string, ...from: string[]])[] = [
   // Fuel, asked for by what people do with it
   [
     '$1 consumption',
-    `how (many|much) (litres? of |litres? )?(the )?(+petrol|diesel|aviation fuel|jet fuel) (is |are |was |were |be )+${using}( in nigeria| nationwide)?( (per|a|each|every) day| daily| everyday)?`,
+    `how (many|much) (litres? of |litres? )?(the )?(+${jet}) (is |are |was |were |be )+${using}( in nigeria| nationwide)?( (per|a|each|every) day| daily| everyday)?`,
   ],
   [
     'how many days of $1 are in stock',
-    'if (the )?(+petrol|diesel|aviation fuel|jet fuel|lpg|cooking gas) (imports? |supply |supplies )?(stops?|stopped|ends?|is cut off) (coming( in)?|arriving|entering)?( today| now| tomorrow)?,? (how many days|how long|for how long) (would|will|could|can|does|do) .*last',
+    `if (the )?(+${jet}|lpg|cooking gas) (imports? |supply |supplies )?(stops?|stopped|ends?|is cut off) (coming( in)?|arriving|entering)?( today| now| tomorrow)?,? (how many days|how long|for how long) (would|will|could|can|does|do) .*last`,
   ],
   [
     'how much $1 is supplied a day',
-    `how much (+petrol|diesel|aviation fuel|jet fuel|lpg|cooking gas) (does|do|did|is) ${nation} (get|receive|gets|getting)( in)? (a|per|each|every|one) day`,
+    `how much (+${jet}|lpg|cooking gas) (does|do|did|is) ${nation} (get|receive|gets|getting)( in)? (a|per|each|every|one) day`,
   ],
   ['and how much is imported', 'and how much of (that|it|this) (is|was) imported'],
 

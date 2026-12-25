@@ -1,11 +1,10 @@
 // What people want to check before they act or argue: does this count, is that allowed, is it still so.
 // See ../rows.ts.
-import { money } from '../known/patterns.ts';
+import { family, licence, money } from '../known/patterns.ts';
 import { rowsOf, rule } from '../rows.ts';
 
 const buying = 'price|prices|how much is|cost of (a|one) (litre|kg|cylinder)';
-const people =
-  '(my|our|the|some|his|her|their) (father|mother|brother|sister|uncle|friend|boss|company|firm|partner|team|town|village|drivers?|house|shop|kitchen|side|area|street|lecturer|teacher|customers?|boys)|i|we|you|they|somebody|someone|anybody|is it (true|ok|okay|legal|allowed|right|correct)|nothing big|right there|straight|directly|just|early|late|this time|still';
+const people = `(my|our|the|some|his|her|their) (${family}|drivers?|house|shop|kitchen|side|lecturer|teacher|customers?|boys)|i|we|you|they|somebody|someone|anybody|is it (true|ok|okay|legal|allowed|right|correct)|nothing big|right there|straight|directly|just|early|late|this time|still`;
 
 export const checks = rowsOf([
   [
@@ -17,7 +16,7 @@ export const checks = rowsOf([
         'quota',
         'counts?|counted|include[sd]?|part of|add(ed)?|left out|exclude[sd]?|with or without',
       ],
-      /* not */ undefined,
+      /* not */ '',
       /* also */ `${people}|when|check|against|nigeria|opec|set|compare[sd]?`,
     ),
   ],
@@ -198,7 +197,7 @@ export const checks = rowsOf([
       ],
       /* ask */ [
         'software|apps?|platform|web ?site|dashboard',
-        'permits?|licen[cs]es?|approval|regist\\w*',
+        `permits?|${licence}|approval|regist\\w*`,
         'gas|lpg|fuel|petroleum|diesel|petrol|distributors?|depots?|nmdpra',
       ],
       /* not */ `${money}|how long|ndpc|data protection|naira`,

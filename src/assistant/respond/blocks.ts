@@ -27,6 +27,9 @@ export const noQuery: ParsedQuery = {
   entities: [],
 };
 
+/** Empty reading notes when a reply introduces no spelling corrections or ignored words. */
+export const noReading = { corrections: [], notUsed: [] } as const;
+
 /** A sentence or block that may be left out: `isPlanned && 'It is planned.'`. */
 export type Maybe<Item> = Item | false | undefined | '';
 

@@ -4,12 +4,11 @@
 import { formatMoneyRange } from '../shared/format.ts';
 import type { AskResponse, Context } from './contract.ts';
 import { answerFrom, entryOf } from './intents/glossary/entry.ts';
-import { noQuery, prose } from './respond/blocks.ts';
+import { noQuery, noReading, prose } from './respond/blocks.ts';
 import { respond } from './respond/index.ts';
 import { linkToRecord } from './respond/links.ts';
 
 type Ask = (q: string) => AskResponse;
-const reading = { corrections: [], notUsed: [] };
 const ordinary =
   /^(a|an|the|my|our|me|i|we|please|in|for|under|to|on|of|is|are|how|what|does|do|much|can|should|must|which|its|s|by|from|it|as|at)$/;
 
@@ -56,7 +55,7 @@ function definition(q: string, ctx: Context): AskResponse | undefined {
       reading: term.term + ', glossary term.',
       blocks: entryOf(term),
     }),
-    reading,
+    noReading,
     ctx,
   );
 }
@@ -109,7 +108,7 @@ function renewal(q: string, ctx: Context): AskResponse | undefined {
       cites: event.cites,
       links: [link],
     },
-    reading,
+    noReading,
     ctx,
   );
 }
@@ -214,7 +213,7 @@ function permitChoice(q: string, ctx: Context): AskResponse | undefined {
         cites: permit.cites,
         links: [link],
       },
-      reading,
+      noReading,
       ctx,
     );
   }
@@ -251,7 +250,7 @@ function serviceCost(q: string, ctx: Context, ask: Ask) {
       query: noQuery,
       options,
     },
-    reading,
+    noReading,
     ctx,
   );
 }

@@ -1,6 +1,6 @@
 // What people ask when something has happened to them, or when they want to do a thing in a certain
 // way: a missed date, a fire, stolen data, a sale of a licence. See table.ts.
-import { length, money, permit, station } from './patterns.ts';
+import { company, family, length, licence, money, months, permit, station } from './patterns.ts';
 import { rule, type Rows } from '../rows.ts';
 
 const whom = 'who|whom|where|report|tell|notify|inform|call|contact|do|must|have to|need to';
@@ -12,9 +12,9 @@ const notTheRate =
   'tax\\w*|deduct\\w*|who|where|goes|go|used|fund|federation|communit\\w*|total|collected|revenue|avoid|exempt\\w*|vent\\w*|emergenc\\w*|when|why|which|act|happens?|did|paid|20\\d\\d';
 const aroundFlaring =
   'thousand|cubic|feet|foot|mscf|scf|standard|gas|flared|oil|company|companies|operators?|producers?|fields?|nigeria|every|for|at|it|they|that|off|away|in|by|of|a|the|does|do|is|are|pay|pays';
+const upstreamLease = `prospecting ${licence}|mining leases?|ppls?|pmls?|oil (block|licen[cs]e|lease)s?|(stake|share|interest|part) (in|of) (an?|our|the|my) (oil )?(block|field|licen[cs]e|lease)`;
 /** What people say around the thing they ask about. */
-const story =
-  '(my|our|the|an?|some|his|her) (father|mother|brother|sister|uncle|son|daughter|husband|wife|friend|boss|company|firm|partner|team|town|village|street|area)|(this|yesterday|last|in the) (morning|afternoon|evening|night|week)|yesterday|today|tomorrow|just now|there (was|is|has been)|we (had|have|want|are)|i (had|have|want|am)|is that (normal|right|legal|correct|allowed)|what happens|nobody|somebody|someone|(already|still|even)';
+const story = `(my|our|the|an?|some|his|her) (${family}|son|daughter|husband|wife)|(this|yesterday|last|in the) (morning|afternoon|evening|night|week)|yesterday|today|tomorrow|just now|there (was|is|has been)|we (had|have|want|are)|i (had|have|want|am)|is that (normal|right|legal|correct|allowed)|what happens|nobody|somebody|someone|(already|still|even)`;
 
 export const duties: Rows = [
   [
@@ -97,11 +97,11 @@ export const duties: Rows = [
       ],
       /* ask */ [
         'buy(ing|s|er|ers)?|acquire|purchase|take over',
-        'prospecting licen[cs]es?|mining leases?|ppls?|pmls?|oil (block|licen[cs]e|lease)s?|(stake|share|interest|part) (in|of) (an?|our|the|my) (oil )?(block|field|licen[cs]e|lease)',
+        upstreamLease,
         'who|can|may|could|foreign\\w*|abroad|allowed|need|must',
       ],
       /* not */ `how (much|many|long)|fees?|bid|round|${station}|depot|sell|car|house`,
-      /* also */ `${story}|existing|another|compan(y|ies)|firms?|investors?|from|holder`,
+      /* also */ `${story}|existing|another|${company}|firms?|investors?|from|holder`,
     ),
     rule(
       /* says */ [
@@ -111,11 +111,11 @@ export const duties: Rows = [
       ],
       /* ask */ [
         'sell(ing)?|sold|transfer(ring|red)?|assign(ing|ed)?|farm(ing)? (out|down)|giv(e|ing) up',
-        'prospecting licen[cs]es?|mining leases?|ppls?|pmls?|oil (block|licen[cs]e|lease)s?|(stake|share|interest|part) (in|of) (an?|our|the|my) (oil )?(block|field|licen[cs]e|lease)',
+        upstreamLease,
         'who|whose|consent|approv\\w*|permission|allowed|may|can|need|how|agree\\w*',
       ],
       /* not */ `how (much|many|long|soon)|fees?|bid|round|${station}|depot|most|2025|car|house`,
-      /* also */ `${story}|\\d+ percent|percent|another|other|compan(y|ies)|part|share|stake`,
+      /* also */ `${story}|\\d+ percent|percent|another|other|${company}|part|share|stake`,
       /* title */ 'The Minister has to consent in writing first',
     ),
   ],
@@ -134,14 +134,14 @@ export const duties: Rows = [
       /* title */ 'The repair cost is taken from what the community would receive',
     ),
     rule(
-      /* says */ ['The yearly contribution is'],
+      /* says */ 'The yearly contribution is',
       /* ask */ [
         'communit(y|ies)|villages?|host',
         'every year|each year|yearly|annual(ly)?|per year',
         'give|pay|contribut\\w*|share|money|owe|get|receive|percent',
       ],
       /* not */ 'project|scholarship|jobs?|deadline|when|late',
-      /* also */ `${story}|oil|compan(y|ies)|law|say|says|suppose(d)?|dem|them|must|since|here`,
+      /* also */ `${story}|oil|${company}|law|say|says|suppose(d)?|dem|them|must|since|here`,
     ),
   ],
   [
@@ -158,7 +158,7 @@ export const duties: Rows = [
         `need|must|required?|have to|should|necessary|law`,
       ],
       /* not */ `how (much|long|often|many)|${money}|drivers?|trucks?|depot|lpg|cng|gas|offshore|upstream|years? old`,
-      /* also */ undefined,
+      /* also */ '',
       /* title */ 'Station staff need the MISTDO safety training',
       /* yes */ 'Yes',
     ),
@@ -335,7 +335,7 @@ export const duties: Rows = [
         `${length}|by|day|days|deadline|must|have to`,
       ],
       /* not */ `${money}|crude|gas|when|due|sales report`,
-      /* also */ `${story}|\\d+|january|february|march|april|may|june|july|august|september|october|november|december|petrol|diesel|of|on|have|the`,
+      /* also */ `${story}|\\d+|${months}|petrol|diesel|of|on|have|the`,
     ),
   ],
   [
@@ -360,7 +360,7 @@ export const duties: Rows = [
         'sufficiency|sufficient|days of (stock|supply|cover)|stock days|operating stock|fuel in (store|depots)',
         'same|difference|different|versus|vs|or|and|confus\\w*',
       ],
-      /* not */ undefined,
+      /* not */ '',
       /* also */ '\\d+( ?-? ?days?)?|days?|stocks?|fuel|thing|reports?|that|nmdpra|national|reserves?',
       /* title */ 'The strategic stock is a reserve for emergencies, and stock sufficiency counts all fuel in store',
       /* yes */ 'No',

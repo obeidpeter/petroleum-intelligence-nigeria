@@ -3,23 +3,22 @@ import { formatPeriods, periodRange } from '../shared/periods.ts';
 import { monthsAskedFor, point, trend } from './engine/index.ts';
 import { requestIntent } from './language.ts';
 import { respond } from './respond/index.ts';
-import { prose, noQuery, statOf } from './respond/blocks.ts';
+import { prose, noQuery, noReading, statOf } from './respond/blocks.ts';
 import { figure, monthText } from './respond/words.ts';
 import { spansOf } from './taggers/span.ts';
 
-const clean = { corrections: [], notUsed: [] };
-const connectors = new Set(
-  'what which is are there would you please can could i we do did have has was were it our the for this in of on as to a an by from and between me give show tell get prepare write make monthly nigeria nigerian data figures numbers number figure amount value latest that about over during across all year set your alone'.split(
-    ' ',
-  ),
+const wordsOf = (s: string) => new Set(s.split(' '));
+const connectors = wordsOf(
+  'what which is are there would you please can could i we do did have has was were it our the for this in of on as to a an by from and between me give show tell get prepare write make monthly nigeria nigerian data figures numbers number figure amount value latest that about over during across all year set your alone',
 );
 const allowed = {
-  chart: 'chart plot trend graph draw line visualise visualize time series',
-  brief:
+  chart: wordsOf('chart plot trend graph draw line visualise visualize time series'),
+  brief: wordsOf(
     'draft short concise summary brief summarise summarize changes change two sentence sentences briefing note trend',
-  file: 'export download csv file save spreadsheet',
-  coverage: 'complete full available missing how months records published coverage',
-  point: 'much how',
+  ),
+  file: wordsOf('export download csv file save spreadsheet'),
+  coverage: wordsOf('complete full available missing how months records published coverage'),
+  point: wordsOf('much how'),
 };
 function choices(subject: 'gas' | 'price' | 'use' | 'stock', period: string, ctx: Context) {
   const labels =
@@ -50,7 +49,7 @@ function choices(subject: 'gas' | 'price' | 'use' | 'stock', period: string, ctx
         question: [label, period].filter(Boolean).join(' ') + '?',
       })),
     },
-    clean,
+    noReading,
     ctx,
   );
 }
@@ -137,7 +136,7 @@ export function analyse(
             { label: 'Oil and condensate', to: 'explore/combined' },
           ],
         },
-        clean,
+        noReading,
         ctx,
       );
   }
@@ -206,12 +205,12 @@ export function analyse(
         blocks: [statOf(measure, item)],
         results: [point(view, from)],
       },
-      clean,
+      noReading,
       ctx,
     );
   }
   const intent = requestIntent(words);
-  if (!intent || !rest.every((w) => allowed[intent].split(' ').includes(w))) return;
+  if (!intent || !rest.every((w) => allowed[intent].has(w))) return;
   if (intent === 'point') {
     const item = points[0];
     if (
@@ -231,7 +230,7 @@ export function analyse(
         blocks: [statOf(measure, item)],
         results: [point(view, from)],
       },
-      clean,
+      noReading,
       ctx,
     );
   }
@@ -254,7 +253,7 @@ export function analyse(
         ],
         results: months.map((m) => point(view, m)),
       },
-      clean,
+      noReading,
       ctx,
     );
   }
@@ -323,7 +322,7 @@ export function analyse(
       blocks,
       results: months.map((m) => point(view, m)),
     },
-    clean,
+    noReading,
     ctx,
   );
   return { ...answer, links };
