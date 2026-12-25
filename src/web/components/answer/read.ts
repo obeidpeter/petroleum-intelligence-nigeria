@@ -11,6 +11,7 @@ import type {
   Link,
   Option,
 } from '../../../assistant/contract.ts';
+import { askedInText } from '../../../shared/asking.ts';
 import { isPeriod, formatPeriod } from '../../../shared/periods.ts';
 import { upperFirst } from '../../../shared/words.ts';
 
@@ -80,12 +81,14 @@ const nameInWords = (name: string): string =>
 /** Of a field that nobody described: a sentence or a name, and no code such as "v2" or "high". */
 const isSaid = (text: string): boolean => /\s|^\p{Lu}/u.test(text);
 
+const inText = new RegExp(`(?:[“"]|: )(${askedInText.source})`, 'gu');
+
 /**
  * The questions that a text tells the reader to ask instead: one in quotation marks, or one after a
  * colon. A page offers them as buttons.
  */
 export const questionsIn = (text: string): string[] =>
-  [...text.matchAll(/(?:[“"]|: )(\p{Lu}[^“”"?:]{6,200}\?)/gu)].map(([, question = '']) => question);
+  [...text.matchAll(inText)].map(([, question = '']) => question);
 
 // ---------- The parts ----------
 

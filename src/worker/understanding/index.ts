@@ -1,13 +1,37 @@
 // Interpret a bounded request after the exact path. Missing source rows,
 // access decisions and unresolved ambiguities cannot turn into facts.
+import { toAsk } from '../../assistant/account/refuse.ts';
 import { answer as exact, type AnswerOptions } from '../../assistant/index.ts';
 import { contextFor } from '../../assistant/pipeline.ts';
 import type { AskResponse } from '../../assistant/contract.ts';
+import { prose } from '../../assistant/respond/blocks.ts';
+import { askedInText } from '../../shared/asking.ts';
 import type { SiteData } from '../../shared/types.ts';
+import { isOffer, type Found, type Offer } from './plan.ts';
 import { business, facility, glossary, regulator } from './records.ts';
 import { series } from './series.ts';
 import { cleanQuestion } from './slots.ts';
 import { leftOver } from './usage.ts';
+
+/** The page finds a question in a text by these signs. One that it would cut short is not offered. */
+const whole = new RegExp(`^${askedInText.source}$`, 'u');
+
+/**
+ * The refusal of the exact path, with the request that the model read as a question to ask. It
+ * stands first, in the place of the example that the exact path ends a refusal with. Nothing else
+ * changes: the reply stays a refusal, says which words stood in the way, and has no figure. The
+ * page shows a question after a colon as a button, and pressing it asks the exact path.
+ */
+function withOffer(base: AskResponse, { offer }: Offer): AskResponse {
+  if (base.kind !== 'not_covered' || !whole.test(offer)) return base;
+  return {
+    ...base,
+    blocks: [
+      prose(toAsk, `Did you mean: ${offer}`),
+      ...base.blocks.filter(({ label }) => label !== toAsk),
+    ],
+  };
+}
 
 export function answer(data: SiteData, question: string, options: AnswerOptions): AskResponse {
   const base = exact(data, question, options);
@@ -42,36 +66,42 @@ export function answer(data: SiteData, question: string, options: AnswerOptions)
     const ask = (s: string) => exact(data, s, options);
     // The words that a proposed reading would leave out. Each route checks how they stand.
     const left = leftOver(question, ctx);
+    // A request whose words could not be confirmed is a question back, and only after a refusal.
+    const settle = (found: Found): AskResponse =>
+      isOffer(found) ? withOffer(base, found) : (found ?? base);
     if (base.query.topic) {
       if (base.query.topic === 'demand')
-        return business(q, ctx, ask, left, base.query.topic) ?? base;
+        return settle(business(q, ctx, ask, left, base.query.topic));
       if (base.query.topic === 'undefined-term' && q.includes('fee'))
-        return regulator(q, ctx, ask, left) ?? base;
+        return settle(regulator(q, ctx, ask, left));
       if (
         base.query.topic === 'asset-activity' &&
         /\b(products?|liquids?)\b/.test(q) &&
         /\b(through|handle|handles)\b/.test(q)
       )
-        return facility(q, ctx, ask, left) ?? base;
+        return settle(facility(q, ctx, ask, left));
       return base;
     }
-    if (issuer) return regulator(q, ctx, ask, left) ?? base;
+    if (issuer) return settle(regulator(q, ctx, ask, left));
     if (output) {
       const r = series(q, ctx, ask, left);
-      return r?.kind === 'answer' &&
+      return r &&
+        !isOffer(r) &&
+        r.kind === 'answer' &&
         r.query.measures[0] === base.query.measures[0] &&
         r.links.some((l) => l.href.startsWith('/api/series.csv?'))
         ? r
         : base;
     }
-    return (
-      series(q, ctx, ask, left) ??
-      regulator(q, ctx, ask, left) ??
-      facility(q, ctx, ask, left) ??
-      business(q, ctx, ask, left) ??
-      glossary(q, ctx, left) ??
-      base
-    );
+    // The reply of a later route goes before a question that an earlier one could only offer.
+    let offer: Found;
+    for (const route of [series, regulator, facility, business, glossary]) {
+      const found = route(q, ctx, ask, left);
+      if (!isOffer(found)) {
+        if (found) return found;
+      } else offer ??= found;
+    }
+    return settle(offer);
   } catch (error) {
     if (!options.onError) throw error;
     options.onError(error);

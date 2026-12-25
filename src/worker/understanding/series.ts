@@ -1,7 +1,8 @@
 import type { AskResponse, Context, Operation } from '../../assistant/contract.ts';
 import { prose } from '../../assistant/respond/blocks.ts';
-import { periodRange } from '../../shared/periods.ts';
-import { propose } from './plan.ts';
+import { fromTo, isOrAre, measureInText } from '../../assistant/respond/words.ts';
+import { formatPeriod, periodRange } from '../../shared/periods.ts';
+import { propose, type Found } from './plan.ts';
 import { dates, index } from './slots.ts';
 import type { Task } from './model.ts';
 import type { LeftOver } from './usage.ts';
@@ -24,6 +25,32 @@ const commands: Partial<Record<Task, [RegExp, string, Operation?]>> = {
   brief: [/\b(brief|briefing|summary|summari[sz]e)\b/, 'Give me a short briefing on'],
 };
 
+/**
+ * Each request as a question in the words of the site, for a plan that may only be offered. `name`
+ * is the figure as a sentence names it, and `when` its months: "in March 2025", "from March to
+ * November 2026", or "in March 2025 and June 2025" for a comparison. The exact path is asked each of
+ * them before it is offered, and a test asks them for every figure.
+ */
+type Wording = (name: string, when: string) => string;
+const figure: Wording = (name, when) =>
+  `What ${isOrAre(name) === 'are' ? 'were' : 'was'} ${name} ${when}?`;
+const comparison: Wording = (name, when) => `How did ${name} compare ${when}?`;
+export const questions: Partial<Record<Task, Wording>> = {
+  point: figure,
+  // Whether there was any is a question for the figure.
+  zero: figure,
+  change: comparison,
+  // Every comparison says the change in percent as well, where there is one.
+  percent: comparison,
+  high: (name, when) => `What was the highest month for ${name} ${when}?`,
+  low: (name, when) => `What was the lowest month for ${name} ${when}?`,
+  mean: (name, when) => `What was the average ${name} ${when}?`,
+  sum: (name, when) => `What was the total ${name} ${when}?`,
+  chart: (name, when) => `Can you show a chart of ${name} ${when}?`,
+  file: (name, when) => `Can I download ${name} ${when} as a CSV file?`,
+  brief: (name, when) => `Can I have a short briefing on ${name} ${when}?`,
+};
+
 const units = [
   [
     /\b(?:barrels (?:per|a|each) day|bpd|b\/d)\b/,
@@ -43,7 +70,12 @@ const units = [
   [/\b(?:in )?mmscf\b/, '', /^MMSCF$/, /\bMMSCF\b/i],
 ] as const;
 
-export function series(q: string, ctx: Context, ask: (s: string) => AskResponse, left: LeftOver) {
+export function series(
+  q: string,
+  ctx: Context,
+  ask: (s: string) => AskResponse,
+  left: LeftOver,
+): Found {
   const time = dates(q);
   if (!time) return;
   const found = index(ctx).metric.match(time.text, 'metric');
@@ -68,12 +100,13 @@ export function series(q: string, ctx: Context, ask: (s: string) => AskResponse,
   )
     return;
   // An isolated year is not an invitation to invent a month or an aggregation.
-  const task = propose(
+  const proposal = propose(
     text,
     'difference change compare decrease increase higher lower more than rise fall gap vary vs move moved movement grew fell shift drop biggest largest show put stood stand level amount available published produced produce reported record recorded report put rate count output number daily during listed single quoted readings read data cover out ended were showing see missing percentage percent terms relative zero nil any no',
     left.figure(m.id),
   );
-  if (!task) return;
+  if (!proposal) return;
+  const { task, stands } = proposal;
   if (/\b(trade|trading|fetch)\b/.test(text) && m.id !== 'price-crude') return;
   if (/\blast\b/.test(text) && m.unit !== 'days') return;
   if (/\b(day|daily|rate)\b/.test(text) && m.quantity !== 'rate' && !unit?.[1]) return;
@@ -132,9 +165,20 @@ export function series(q: string, ctx: Context, ask: (s: string) => AskResponse,
       : pair
         ? 'in ' + first + ' and ' + last
         : 'from ' + first + ' to ' + last;
-  const result = ask(
-    [plan[1], m.name, span, unit?.[1] ? 'in ' + unit[1] : ''].join(' ').trim() + '?',
-  );
+  const inUnit = unit?.[1] ? ' in ' + unit[1] : '';
+  // A plan whose words could not be confirmed is asked as the visitor would read it, and it has to
+  // pass every check below like one that stands. Then the question is offered, and not its reply.
+  const when =
+    single || first === last
+      ? 'in ' + formatPeriod(first)
+      : pair
+        ? 'in ' + formatPeriod(first) + ' and ' + formatPeriod(last)
+        : 'from ' + fromTo(first, last);
+  const asked = stands
+    ? [plan[1], m.name, span + inUnit].join(' ') + '?'
+    : questions[task]?.(measureInText(m), when + inUnit);
+  if (!asked) return;
+  const result = ask(asked);
   const { query } = result;
   // A chart lists only observations it used. The coverage record must
   // account for every omitted month and both links must retain the span.
@@ -159,6 +203,8 @@ export function series(q: string, ctx: Context, ask: (s: string) => AskResponse,
   )
     return;
   if (result.kind === 'not_covered' && single) {
+    // A question that gets no figure is not offered.
+    if (!stands) return;
     const row = m.months.find((item) => item.period === first);
     if (row?.status !== 'missing' || row.value !== null) return result;
     const reason =
@@ -173,5 +219,5 @@ export function series(q: string, ctx: Context, ask: (s: string) => AskResponse,
   )
     return;
   if (task === 'brief' && !result.title.startsWith('Briefing')) return;
-  return result;
+  return stands ? result : { offer: asked };
 }
