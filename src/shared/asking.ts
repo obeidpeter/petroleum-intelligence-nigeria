@@ -48,6 +48,13 @@ export function questionIn(hash: string): string | undefined {
   return cleanQuestion(question) || undefined;
 }
 
+/**
+ * A question that a text tells the reader to ask, as the page finds it after a colon or an opening
+ * quotation mark to offer it as a button. It begins with a capital and ends at its question mark.
+ * A sign in between that could end it early makes it none.
+ */
+export const askedInText = /\p{Lu}[^“”"?:]{6,200}\?/u;
+
 const beginnings =
   /^(what|whats|what['’]s|which|who|whose|where|when|why|how|is|are|was|were|do|does|did|can|could|should|may|must|will|would|has|have|had|compare|show|list|tell|give|explain)\b/i;
 
