@@ -16,6 +16,18 @@ The encoder is a specialist English language model for understanding questions. 
 4. A canonical question goes to the existing engine with the same day and role. A numerical result needs the exact requested measure and months. The router checks the operation, requested units or output format and citations. Definitions, infrastructure descriptions, map precision and permit issuers use the corresponding public record and the existing response validator. Missing observations retain their source notes.
 5. An inference error in production leaves the original response available. Removing the worker wrapper and reverting the matching test subject restores the previous path. The calculator, data files, frontend and access settings are separate.
 
+### Reading monthly reports
+
+The worker recognises complete gas flow expressions such as “gas sold on the domestic market” and “gas supplied to power stations”. The destination is part of the measure. NUPRC domestic sales are a monthly volume. NMDPRA deliveries to power, commercial users and gas-based industries are distinct daily rates. The catalogue supplies the measure, geography, sources and supported units.
+
+When one of these expressions occurs in a reporting question, the parser in `reports.ts` matches the entire clause around the measure and dates. A request for the reported daily average of a single monthly rate is a point request. A request for an average across months needs the engine’s multi-month calculation. Only a complete recognised construction can be normalised to a taught expression. The model scores the normalised wording. A number still comes from the verified engine, under the same role and date, with checks on periods, units, the selected measure, citation and any named publisher. There is no fallback that turns an unmatched qualifier into a national total.
+
+The worker leaves unsupported requests for field-use components or vented volumes unanswered and cites the coverage note where available. For a causal question it can reuse the engine’s cited explanation of why a numerical change cannot establish a cause.
+
+When the exact reader defaults two unspecified months to a year, the answer states the assumption and asks which year the reader meant. An unspecified earlier comparison can prompt a choice of supported dates. Unspecified licence fees require a specific business activity. A request for non-public records is checked against the caller’s role. A request to redistribute a table can instead point to the source register and its terms. None of these paths accepts a role from the wording of a question.
+
+The generated example file uses a word dictionary to keep the same phrases in the worker size budget. The generation test compares the decoded examples with the training data. The confidence and margin thresholds are unchanged. For evaluation, record the first reply and the reply after a user confirms a proposed reading separately. Use a fresh set after changing the implementation in response to any of its results.
+
 ### Words that the exact path could not use
 
 A question reaches the model because the exact path could not use some of its words. The model proposes a request that leaves those words out. A list of allowed words cannot tell whether that is right. After "what did we", "record" asks for a figure. After "a", it asks whether the figure was the highest ever. So `src/worker/understanding/usage.ts` asks the exact path which words it could not use, and the proposed request must explain each of them.

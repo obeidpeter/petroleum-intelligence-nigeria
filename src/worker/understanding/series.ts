@@ -3,6 +3,8 @@ import { prose } from '../../assistant/respond/blocks.ts';
 import { fromTo, isOrAre, measureInText } from '../../assistant/respond/words.ts';
 import { formatPeriod, periodRange } from '../../shared/periods.ts';
 import { idiom, propose, type Found, type Idiom } from './plan.ts';
+import { gasFlow } from './gas.ts';
+import { reportReading } from './reports.ts';
 import { dates, index } from './slots.ts';
 import type { Task } from './model.ts';
 import type { LeftOver } from './usage.ts';
@@ -155,7 +157,18 @@ const units = [
     /^(k|m)b\/d$/,
     /\bbarrels (a|per) day\b/i,
   ],
-  [/\b(?:mmscf (?:a|per) day|mmscf\/d)\b/, 'MMSCF per day', /^MMSCF$/, /\bMMSCF\/d\b/i],
+  [
+    /\b(?:in )?(?:mmscf|million standard cubic feet)(?: (?:a|per|each) day|\/d|d)\b/,
+    'MMSCF per day',
+    /^(?:MMSCF|Bscf\/d)$/,
+    /\bMMSCF\/d\b/i,
+  ],
+  [
+    /\b(?:in )?(?:bscf|billion standard cubic feet)(?: (?:a|per|each) day|\/d|d)\b/,
+    'Bscf per day',
+    /^(?:MMSCF|Bscf\/d)$/,
+    /\bBscf\/d\b/i,
+  ],
   [
     /\b(?:million )?litres (?:a|per) day\b/,
     'million litres a day',
@@ -164,7 +177,8 @@ const units = [
   ],
   [/\b(?:in )?days\b/, '', /^days$/, /\bdays?\b/i],
   [/\b(?:in )?kb\/d\b/, '', /^kb\/d$/, /\bkb\/d\b/i],
-  [/\b(?:in )?mmscf\b/, '', /^MMSCF$/, /\bMMSCF\b/i],
+  [/\b(?:in )?(?:mmscf|million standard cubic feet)\b/, 'MMSCF', /^MMSCF$/, /\bMMSCF\b(?!\/)/i],
+  [/\b(?:in )?(?:bscf|billion standard cubic feet)\b/, 'Bscf', /^MMSCF$/, /\bBscf\b(?!\/)/i],
 ] as const;
 
 export function series(
@@ -173,9 +187,21 @@ export function series(
   ask: (s: string) => AskResponse,
   left: LeftOver,
 ): Found {
-  const time = dates(q);
+  const time = dates(
+    q
+      .replace(/\bper cent\b/g, 'percent')
+      .replace(/\b(in|for|during|over) the (?=(?:first|second|third|fourth) quarter\b)/, '$1 '),
+  );
   if (!time) return;
-  const found = index(ctx).metric.match(time.text, 'metric');
+  const original = index(ctx).metric.match(time.text, 'metric');
+  const flow = gasFlow(time.text);
+  // Do not reduce a more specific measure (a share or a type of gas)
+  // to a shorter substring such as "gas produced".
+  const expanded =
+    flow &&
+    (!original ||
+      (original.ids.length === 1 && flow.labels[0]!.length > original.labels[0]!.length));
+  const found = expanded ? flow : original;
   if (!found || found.ids.length !== 1) return;
   const m = ctx.measures.get(found.ids[0]!)?.measure;
   if (!m) return;
@@ -183,7 +209,24 @@ export function series(
   if (left.asksPrice && m.id !== 'price-crude') return;
   // "When was crude oil highest": there the exact path reads the price as well, and for certain.
   if (left.readsAnother(m.id, found.labels.join(' '))) return;
+  // A new predicate must not absorb an owner's name into the slot.
+  const unused = left.figure(m.id);
+  if (found.labels.some((label) => label.split(' ').some((w) => unused(w)?.owns))) return;
   let text = found.text;
+  const oneMonth = !time.span && time.periods.length === 1;
+  if (
+    /\b(?:vented|reinjec\w*|demand|proven|reserves|planned|contracted|allocated|consumed|ownership|hypothetical)\b/.test(
+      text,
+    )
+  )
+    return;
+  const dailyGas =
+    oneMonth &&
+    m.unit === 'MMSCF' &&
+    /\b(?:per day|a day|each day|daily|on an average day)\b/.test(text);
+  // A source named by the user must publish this particular series.
+  const publisher = /\b(nuprc|nmdpra|cbn)\b/.exec(text)?.[1];
+  if (publisher && !m.sources[0]?.startsWith(publisher + '-')) return;
   // A publication question may identify an absent observation even when there is
   // no number to display. Never use it to supply a total for a rate.
   const availability =
@@ -199,10 +242,20 @@ export function series(
   ) {
     text = 'what did we record for metric in period';
   }
-  const unit = units.find(([pattern]) => pattern.test(text));
-  if (unit) {
-    if (!unit[2].test(m.unit)) return;
-    text = text.replace(unit[0], ' ').replace(/\s+/g, ' ').trim();
+  const requested = units.find(([pattern]) => pattern.test(text));
+  if (dailyGas && requested && !requested[1].includes('per day')) return;
+  // For a gas delivery rate the whole-month amount is a separate
+  // calculation. Request it explicitly and check both outputs.
+  const fullMonth = m.unit === 'Bscf/d' && /\btotal\b/.test(q);
+  if (fullMonth) {
+    if (!oneMonth || requested || !/\btotal (?:natural gas|metric)\b/.test(q + ' ' + text)) return;
+    text = text.replace(/\btotal metric\b/, 'metric');
+  }
+  const unit =
+    requested ?? (dailyGas ? units.find((rule) => rule[1] === 'Bscf per day') : undefined);
+  if (requested) {
+    if (!requested[2].test(m.unit)) return;
+    text = text.replace(requested[0], ' ').replace(/\s+/g, ' ').trim();
     if (
       m.unit === 'days' &&
       /^how many would (?:the )?metric have lasted (?:in|for|during) period$/.test(text)
@@ -216,6 +269,36 @@ export function series(
     (!unit?.[1].startsWith('barrels') || !/\b(?:produce|produced)\b/.test(text))
   )
     return;
+  // The exact reader can explain why a change has no supported causal
+  // attribution. Only reuse a cited limitation for the same two months.
+  if (
+    /^why did (?:the )?metric (?:move|shift|vary|change) (?:from period to|between period and) period$/.test(
+      text,
+    ) &&
+    !time.span &&
+    time.periods.length === 2 &&
+    !unit &&
+    !publisher &&
+    left.times &&
+    [...new Set(left.times.flat())].join() === time.periods.join() &&
+    time.periods[1]! <= ctx.now.slice(0, 7)
+  ) {
+    const r = ask(
+      'Why did ' +
+        m.name +
+        ' change between ' +
+        time.periods.map((p) => formatPeriod(p)).join(' and ') +
+        '?',
+    );
+    if (
+      r.kind === 'not_covered' &&
+      r.query.topic === 'causes' &&
+      r.query.measures.join() === m.id &&
+      r.query.periods.join() === time.periods.join() &&
+      r.citations.length
+    )
+      return r;
+  }
   if (
     /\b(latest|current|today|why|before|after|yearly|next|annual|since|until|new|previous|or more|and then|every other)\b/.test(
       text,
@@ -229,21 +312,51 @@ export function series(
     !time.span && time.periods.length === 1
       ? text.replace(/^(?:in|for|during) period (.+)$/, '$1 in period')
       : text;
+  if (
+    oneMonth &&
+    /^(?:what (?:was|is)|give me) (?:the )?published period (?:figure|value) for (?:national )?metric$/.test(
+      text,
+    )
+  )
+    text = 'what did we record for metric in period';
+  if (unit && (m.id === 'gas-associated' || m.id === 'gas-nonassociated'))
+    text = text.replace(
+      /^how many did (?:we|nigeria) produce from metric in period$/,
+      'how many metric in period',
+    );
+  const report = reportReading(text, m, oneMonth, unused, unit?.[1]);
   const proposal =
-    idiom(sentence, readings, left.figure(m.id)) ??
+    report ??
+    idiom(sentence, readings, unused) ??
     propose(
       text,
       'difference change compare decrease increase higher lower more than rise fall gap vary vs move moved movement grew fell shift drop biggest largest show put stood stand level amount available published produced produce reported record recorded report put rate count output number daily during listed single quoted readings read data cover out ended were showing see missing percentage percent terms relative zero nil any no',
       left.figure(m.id),
     );
-  if (!proposal) return;
+  if (!proposal || (publisher && !report)) return;
+  if (expanded && !report && !proposal.stands) return;
   const { task, stands } = proposal;
   if (/\b(trade|trading|fetch)\b/.test(text) && m.id !== 'price-crude') return;
   if (/\blast\b/.test(text) && m.unit !== 'days') return;
   if (/\b(day|daily|rate)\b/.test(text) && m.quantity !== 'rate' && !unit?.[1]) return;
-  if (/\b(volume|volumes)\b/.test(text) && m.quantity !== 'volume' && !unit?.[1]) return;
+  if (
+    /\b(volume|volumes)\b/.test(text) &&
+    m.quantity !== 'volume' &&
+    !unit?.[1] &&
+    !(report && oneMonth && m.unit === 'Bscf/d' && !/\btotal\b/.test(text))
+  )
+    return;
   if (/\b(count|tally)\b/.test(text) && m.quantity !== 'count') return;
-  if (/\b(brief|briefing|summari[sz]e|summary)\b/.test(text) && task !== 'brief') return;
+  if (
+    /\b(brief|briefing|summari[sz]e|summary)\b/.test(text) &&
+    task !== 'brief' &&
+    !(
+      report &&
+      task === 'point' &&
+      /^for (?:a |the )?(?:monthly )?brief(?:ing)? i need /.test(text)
+    )
+  )
+    return;
   if (/\b(chart|plot|graph)\b/.test(text) && task !== 'chart') return;
   if (/\b(csv|download|export|spreadsheet)\b/.test(text) && task !== 'file') return;
   const plan = commands[task];
@@ -305,8 +418,9 @@ export function series(
       : pair
         ? 'in ' + formatPeriod(first) + ' and ' + formatPeriod(last)
         : 'from ' + fromTo(first, last);
+  if (fullMonth && (!stands || task !== 'point')) return;
   const asked = stands
-    ? [plan[1], m.name, span + inUnit].join(' ') + '?'
+    ? [fullMonth ? 'What was the total' : plan[1], m.name, span + inUnit].join(' ') + '?'
     : questions[task]?.(measureInText(m), when + inUnit);
   if (!asked) return;
   const result = ask(asked);
@@ -333,6 +447,7 @@ export function series(
     !result.citations.length
   )
     return;
+  if (publisher && !result.citations.some((c) => c.id.startsWith(publisher + '-'))) return;
   if (result.kind === 'not_covered' && single) {
     // A question that gets no figure is not offered.
     if (!stands) return;
@@ -343,6 +458,7 @@ export function series(
     return { ...result, blocks: [prose('Why this month has no figure', reason), ...result.blocks] };
   }
   if (result.kind !== 'answer' || (availability && /\btotal\b/.test(found.labels[0] ?? ''))) return;
+  if (fullMonth && !result.blocks.some((b) => b.type === 'calc' && b.unit === 'Bscf')) return;
   if (unit && !unit[3].test(result.title)) return;
   if (
     (task === 'percent' || /\b(percent|percentage|relative)\b/.test(text)) &&

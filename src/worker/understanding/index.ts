@@ -7,9 +7,11 @@ import type { AskResponse } from '../../assistant/contract.ts';
 import { prose } from '../../assistant/respond/blocks.ts';
 import { askedInText } from '../../shared/asking.ts';
 import type { SiteData } from '../../shared/types.ts';
+import { detailGap, gasExplanation } from './gas.ts';
 import { clarify } from './clarify.ts';
 import { isOffer, type Found, type Offer } from './plan.ts';
 import { business, facility, glossary, interview, regulator } from './records.ts';
+import { licenceChoice, scope, unresolvedPeriod } from './scope.ts';
 import { series } from './series.ts';
 import { cleanQuestion } from './slots.ts';
 import { leftOver } from './usage.ts';
@@ -36,23 +38,91 @@ function withOffer(base: AskResponse, { offer }: Offer): AskResponse {
 
 export function answer(data: SiteData, question: string, options: AnswerOptions): AskResponse {
   const base = exact(data, question, options);
-  if (
-    base.kind === 'denied' ||
-    base.query.intent === 'restricted' ||
-    base.kind === 'clarify' ||
-    base.kind === 'help'
-  )
-    return base;
+  if (base.kind === 'denied' || base.query.intent === 'restricted') return base;
   // The exact reader already caught and reported this failure. Reopening a broken
   // dataset here would throw a second time and bypass its safe response.
   if (base.title === 'That question could not be answered') return base;
   try {
     const ctx = contextFor(data, options.now, options.role);
     const ask = (s: string) => exact(data, s, options);
-    const questionBack = clarify(question, base, ctx, ask);
+    const scoped = scope(question, base, ctx, ask);
+    if (scoped) return scoped;
+    if (base.kind === 'clarify' || base.kind === 'help') return base;
+    if (
+      (base.kind === 'not_covered' || base.query.intent === 'glossary') &&
+      !base.coverage &&
+      !base.query.periods.length
+    ) {
+      const definition = cleanQuestion(question);
+      const explanation = definition && gasExplanation(definition, ask);
+      if (explanation) return explanation;
+    }
+    const questionBack = licenceChoice(question, ctx, ask) ?? clarify(question, base, ctx, ask);
     if (questionBack) return questionBack;
-    const q = cleanQuestion(question);
+    // Only framing with no operator, state, source or numerical constraint can
+    // be removed. The scope and date reader always sees the original question.
+    const framed = question
+      .replace(
+        /^i(?: am|['’]m) (?:checking|looking at) (.+?)\. what (?:was|is) the (?:volume|figure|value) for the month( in [a-z/ ]+)?\??$/i,
+        'What was $1$2',
+      )
+      .replace(
+        /[?.,] (?:give (?:me )?the (?:rate|figure|month) too|what should i enter|i need the month too)[.!?]?$/i,
+        '',
+      )
+      .replace(
+        /^(?:i(?: am|['’]m) costing (?:an? )?(?:petroleum |fuel )?haulage start[ -]?up[.,] )/i,
+        '',
+      )
+      .replace(/\bproducers[’'] own operations\b/i, 'producers own operations');
+    const q = cleanQuestion(framed);
+    const incomplete = cleanQuestion(
+      question.replace(/[.?] i (?:do not|don['’]t) remember which month (?:we|i) used[.!]?$/i, ''),
+    );
+    if (
+      incomplete &&
+      /\b(?:than|compare)\b/.test(incomplete) &&
+      (!/\d/.test(incomplete) || /\b(?:earlier|other|previous)\b/.test(incomplete))
+    ) {
+      const choice = unresolvedPeriod(incomplete, ctx, ask, base);
+      if (choice) return choice;
+    }
     if (!q) return base;
+    if (
+      /^(?:what (?:is|was) (?:the )?|how much is (?:the )?)(?:scheduled |official )?(?:charge|fee|cost) (?:to calibrate|for calibrating) (?:a |one )?(?:fuel |petroleum )?(?:truck|tanker)$/.test(
+        q,
+      )
+    ) {
+      const fee = ask('What is the licence fee for calibrating a petroleum truck?');
+      if (
+        fee.kind === 'answer' &&
+        fee.citations.some((c) => c.id === 'nmdpra-fees-regulations-2024') &&
+        /calibrat.+truck/i.test(fee.title)
+      )
+        return fee;
+    }
+    if (base.kind === 'not_covered' && !base.coverage && !base.query.topic) {
+      const missing = detailGap(q, ctx);
+      if (missing) return missing;
+    }
+    // A regulator's published figure is different from its reuse policy.
+    // Only a complete, single-month reporting clause can resolve that overlap.
+    if (
+      base.kind === 'answer' &&
+      base.query.intent === 'meta' &&
+      /\b(?:nuprc|nmdpra|cbn|published)\b/.test(q) &&
+      /\b(?:gas|oil|condensate|petrol|diesel|rigs)\b/.test(q)
+    ) {
+      const point = series(q, ctx, ask, leftOver(question, ctx));
+      if (
+        point &&
+        !isOffer(point) &&
+        (point.kind === 'answer' || point.kind === 'not_covered') &&
+        point.query.operation === 'point' &&
+        point.citations.length
+      )
+        return point;
+    }
     if (!/[’']s\b/i.test(question) && !base.coverage && !base.query.periods.length) {
       if ((base.kind === 'not_covered' || base.query.intent === 'route') && /\bbefore\b/.test(q)) {
         const r = interview(q, ctx, ask, base);
@@ -139,6 +209,21 @@ export function answer(data: SiteData, question: string, options: AnswerOptions)
     const settle = (found: Found): AskResponse =>
       isOffer(found) ? withOffer(base, found) : (found ?? base);
     if (base.query.topic) {
+      if (
+        base.query.topic === 'forecasts' &&
+        /\bgas going to\b/.test(q) &&
+        !/\b(?:future|predict|will|expect|would|forecast)\b/.test(q)
+      ) {
+        const past = series(q, ctx, ask, left);
+        if (
+          past &&
+          !isOffer(past) &&
+          past.kind === 'answer' &&
+          past.query.operation === 'point' &&
+          past.citations.length
+        )
+          return past;
+      }
       // A definition or a design rating is not a request for real-time activity
       // or an estimate of reserves. Only accept a complete, sourced record answer.
       if (
@@ -150,10 +235,39 @@ export function answer(data: SiteData, question: string, options: AnswerOptions)
       }
       if (
         base.query.topic === 'asset-activity' &&
-        /\b(?:designed|meant|built) to (?:carry|process|handle|transport)\b/.test(q)
+        /\b(?:designed|meant|built|rated) to (?:carry|process|handle|transport)\b/.test(q)
       ) {
         const record = facility(q, ctx, ask, left);
         if (record && !isOffer(record) && record.kind === 'answer' && record.citations.length)
+          return record;
+      }
+      if (
+        base.query.topic === 'undefined-term' &&
+        /\b(?:distinction|difference|abbreviation|acronym|gas (?:reporting|data|reports|tables))\b/.test(
+          q,
+        )
+      ) {
+        const terms = glossary(q, ctx, ask, left);
+        if (
+          terms &&
+          !isOffer(terms) &&
+          terms.kind === 'answer' &&
+          terms.citations.length &&
+          terms.query.intent === 'glossary'
+        )
+          return terms;
+      }
+      if (base.query.topic === 'undefined-term' && /\bcapacity\b/.test(q)) {
+        const record = facility(q, ctx, ask, left);
+        if (
+          record &&
+          !isOffer(record) &&
+          record.kind === 'answer' &&
+          record.citations.length &&
+          record.blocks.some(
+            (b) => b.type === 'stat' && (b.label === 'Capacity' || b.label === 'Planned capacity'),
+          )
+        )
           return record;
       }
       if (base.query.topic === 'demand')

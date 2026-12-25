@@ -42,10 +42,30 @@ export async function writeExamples(root: string): Promise<void> {
     (text) => !isPlain(text),
   );
   if (odd) throw new Error(`"${odd}" is not words in small letters with one space between`);
+  // The same slot names and verbs occur in hundreds of examples. Store
+  // words once without removing examples or changing model vocabulary.
+  // The short codes cover the common words, the rest use ~ plus two digits.
+  const counts = new Map<string, number>();
+  for (const phrase of Object.values(examples).flat())
+    for (const word of phrase.split(' ')) counts.set(word, (counts.get(word) ?? 0) + 1);
+  const words = [...counts.keys()].sort((a, b) => counts.get(b)! - counts.get(a)!);
+  if (words.length > 36 ** 2) throw new Error('The example dictionary needs wider codes');
+  const codes = new Map(
+    words.map((word, i) => [word, i < 36 ? i.toString(36) : '~' + i.toString(36)]),
+  );
+  const pack = (phrase: string) =>
+    phrase
+      .split(' ')
+      .map((w) => codes.get(w)!)
+      .join('');
   const content = [
     `// Written by scripts/generate.ts from ${corpus} and ${trainer}. Do not edit it.`,
+    "const words = '" + words.join(' ') + "'.split(' ');",
+    "const unpack=(s:string)=>s.split('|').map(line=>line.match(/~..|./g)!.map(c=>words[parseInt(c.replace('~',''),36)]).join(' ')).join('|');",
     'export const examples: Readonly<Record<string, string>> = {',
-    ...Object.entries(examples).map(([label, own]) => `  ${label}: '${own.join('|')}',`),
+    ...Object.entries(examples).map(
+      ([label, own]) => `  ${label}: unpack('${own.map(pack).join('|')}'),`,
+    ),
     '};',
     '/** What the training puts before any example, and after it. */',
     `export const leadIns = '${leadIns.join('|')}';`,

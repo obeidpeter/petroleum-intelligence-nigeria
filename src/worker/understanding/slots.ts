@@ -76,6 +76,9 @@ const extra: Record<string, string[]> = {
     'crude oil without condensate',
     'oil without condensate',
     'crude production excluding condensate',
+    'crude oil alone',
+    'crude oil only',
+    'crude without condensates',
     'crude output',
     'oil excluding condensates',
     'crude oil excluding condensates',
@@ -95,6 +98,9 @@ const extra: Record<string, string[]> = {
     'active rig count',
     'rigs were active',
     'rigs in operation',
+    'rigs were in operation',
+    'rigs were working',
+    'rigs were operating',
     'rigs working',
     'operating rigs',
   ],
@@ -157,6 +163,8 @@ const extra: Record<string, string[]> = {
     'bonny light per barrel',
     'price of bonny light',
     'bonny light crude price',
+    'price of bonny light crude',
+    'price of bonny light crude oil',
   ],
   'petrol-stock-days': [
     'petrol stock cover',
@@ -223,7 +231,12 @@ export function index({ data, measures }: Context) {
     facility: new Names(),
     venture: new Names(),
   };
-  for (const item of data.assets) catalog.facility.add(item.id, [item.name, ...item.aliases]);
+  for (const item of data.assets)
+    catalog.facility.add(item.id, [
+      item.name,
+      item.name.replace(/ \(NIPP\)$/, ''),
+      ...item.aliases,
+    ]);
   for (const item of data.glossary) catalog.entry.add(item.id, [item.term, ...item.aliases]);
   for (const item of data.routes) catalog.venture.add(item.id, [item.name, ...item.aliases]);
   for (const { measure: m } of measures.values())

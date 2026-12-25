@@ -1,7 +1,7 @@
 // Ask about unresolved dimensions before a broad lookup can silently choose a default.
 // This module can clarify or deny. It never makes a numerical answer.
 import type { AskResponse, Context, Option } from '../../assistant/contract.ts';
-import { noQuery } from '../../assistant/respond/blocks.ts';
+import { noQuery, prose } from '../../assistant/respond/blocks.ts';
 import { respond } from '../../assistant/respond/index.ts';
 import { formatPeriod, monthNames } from '../../shared/periods.ts';
 import { cleanQuestion, dates, sentence } from './slots.ts';
@@ -33,7 +33,11 @@ export function clarify(
     if (denial.kind === 'denied') return denial;
   }
   // A second sentence may ask which figure to use. Accept only that explicit continuation.
-  const q = cleanQuestion(sentence(question).replace(/\.\s+(?=(?:what|which|how) )/i, ' '));
+  const q = cleanQuestion(
+    sentence(question)
+      .replace(/^i(?: am|['’]m) looking at gas\b/i, 'i need gas')
+      .replace(/\.\s+(?=(?:what|which|how) )/i, ' '),
+  );
   if (!q || /\b(?:instead|but|except)\b/.test(q)) return;
   if (
     /^(?:i (?:need|want) a (?:service )?permit )?how much (?:do i pay|will it cost|is (?:a|the) (?:service )?permit)(?: in total)?$/.test(
@@ -44,13 +48,39 @@ export function clarify(
     const reply = ask('How much is a service permit?');
     if (reply.kind === 'clarify') return reply;
   }
+  // "for Total" names an operator even if the numeric parser has read
+  // the company name as a calculation. Never attach a national result.
+  if (
+    /\b(?:for|by|from) total(?:energies)?$|\btotal(?:energies)?[’']s\b/i.test(sentence(question)) &&
+    /\bgas\b/.test(q) &&
+    base.kind === 'answer' &&
+    base.query.intent === 'series' &&
+    !base.query.topic
+  ) {
+    return respond(
+      {
+        kind: 'not_covered',
+        title: 'The gas figures cover Nigeria as a whole',
+        reading: 'You asked about an individual company.',
+        blocks: [
+          prose(
+            'Why no company figure is shown',
+            'The published series cannot isolate production, sales or deliveries for an individual company.',
+          ),
+        ],
+        query: noQuery,
+      },
+      { corrections: [], notUsed: [] },
+      ctx,
+    );
+  }
   if (/\bgas\b/.test(q)) {
     const time = dates(q);
     if (
       time &&
       !time.span &&
       time.periods.length === 1 &&
-      /^(?:(?:i (?:want|need) to (?:check|see)|show me|give me|i need|what (?:was|is)) )?(?:the )?(?:gas|natural gas)(?: (?:number|figure|data|figures))? (?:for|in|during) period(?: (?:which|what) (?:number|figure|measure) (?:should|do) i use)?$/.test(
+      /^(?:(?:i (?:want|need) to (?:check|see)|show me|give me|i need|how much|what (?:was|is)) )?(?:the )?(?:gas|natural gas)(?: (?:number|figure|data|figures))? (?:for|in|during) period(?: (?:which|what) (?:number|figure|measure) (?:should|do) i use)?$/.test(
         time.text,
       )
     ) {

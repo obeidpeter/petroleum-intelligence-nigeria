@@ -1,3 +1,4 @@
+import { isAhead } from '../../shared/asset-words.ts';
 import type { AskResponse, Context } from '../../assistant/contract.ts';
 import { answerFrom, entryOf } from '../../assistant/intents/glossary/entry.ts';
 import { prose, noQuery } from '../../assistant/respond/blocks.ts';
@@ -7,7 +8,7 @@ import { lowerFirst } from '../../assistant/respond/words.ts';
 import { formatMoneyRange } from '../../shared/format.ts';
 import { index } from './slots.ts';
 import { idiom, isOffer, orOffer, propose, type Found, type Idiom } from './plan.ts';
-import type { LeftOver } from './usage.ts';
+import { namesOwner, type LeftOver } from './usage.ts';
 
 type Ask = (s: string) => AskResponse;
 const reading = { corrections: [], notUsed: [] };
@@ -31,17 +32,17 @@ function offered(ask: Ask, question: string, said: string, ...entities: string[]
 
 const definitions: readonly Idiom[] = [
   [
-    /(?:in (?:ordinary|everyday|plain|simple) (?:terms|english|words|language) )?(?:what (?:do people|does the industry|do you|do we) mean by|what is meant by|help me understand|how should i read|explain|define) (?:the (?:term|word|phrase) )?entry(?: in (?:ordinary|everyday|plain|simple) (?:terms|english|words|language))?/,
+    /(?:what (?:do people|does the industry|do you|do we) mean by|what is meant by|what is the definition of|what is|help me understand|how should i read|explain|define) (?:the (?:term|word|phrase) )?entry/,
     'meaning',
     'what does entry mean',
   ],
   [
-    /(?:in (?:ordinary|everyday|plain|simple) (?:terms|english|words|language) )?what does (?:the (?:term|word|phrase) )?entry (?:mean|refer to)(?: in (?:ordinary|everyday|plain|simple) (?:terms|english|words|language))?/,
+    /what does (?:the (?:term|word|phrase|abbreviation|acronym) )?entry (?:mean|refer to|stand for)/,
     'meaning',
     'what does entry mean',
   ],
   [
-    /(?:what (?:sets|keeps) entry apart from entry|how (?:can|do) (?:i|we|you) (?:tell|set) entry (?:and|apart from) entry apart|what distinguishes entry from entry)/,
+    /(?:what (?:sets|keeps) entry apart from entry|how (?:can|do) (?:i|we|you) (?:tell|set) entry (?:and|apart from) entry apart|what distinguishes entry from entry|how (?:does entry differ from entry|is entry different from entry)|(?:what is|explain) the (?:difference|distinction) between entry and entry)/,
     'contrast',
     'what is the difference between entry and entry',
   ],
@@ -52,6 +53,16 @@ const infrastructure: readonly Idiom[] = [
     /who (?:has responsibility|is responsible) for (?:operating|managing|running) (?:the )?facility/,
     'operator',
     'who operates facility',
+  ],
+  [
+    /(?:(?:what|which) (?:company|firm)|who) is (?:(?:listed|named|shown) as )?(?:the )?operator (?:of|for|at) (?:the )?facility/,
+    'operator',
+    'who operates facility',
+  ],
+  [
+    /(?:what is (?:the )?(?:published |reported |stated )?(?:design |rated |nameplate )?(?:gas )?(?:processing )?capacity of (?:the )?facility(?: in (?:mmscf\/d|mmscfd|million standard cubic feet per day))?|what is (?:the )?facility rated to process (?:daily|per day|each day|a day))/,
+    'capacity',
+    'what is the stated capacity of facility',
   ],
   [
     /what is (?:the )?(?:published |reported |stated )?(?:nameplate |installed |design )?capacity of (?:the )?facility in (?:mw|megawatts)/,
@@ -74,20 +85,21 @@ const infrastructure: readonly Idiom[] = [
     'what does facility handle',
   ],
   [
-    /(?:what (?:daily (?:volume|capacity)|volume per day) is (?:the )?facility (?:designed|built|rated) to (?:handle|process)|how much (?:is|was) (?:the )?facility (?:designed|built|rated) to (?:handle|process)(?: (?:daily|per day|each day|a day))?)/,
+    /(?:what (?:daily (?:volume|capacity)|volume per day) is (?:the )?facility (?:designed|built|rated) to (?:handle|process)|how much (?:gas )?(?:is|was) (?:the )?facility (?:designed|built|rated) to (?:handle|process)(?: (?:daily|per day|each day|a day|in a day))?)/,
     'capacity',
     'what is the stated capacity of facility',
+  ],
+  [
+    /(?:does the map show the (?:precise|exact|surveyed) (?:route|location|position) of (?:the )?facility|is the (?:map )?(?:pin|marker|route|position|location) (?:of|for) (?:the )?facility (?:on the map )?(?:exact|precise|surveyed|approximate)(?: or approximate)?)/,
+    'precision',
+    'how accurate is the location of facility',
   ],
   [
     /(?:can (?:i|we) (?:treat|take) (?:the )?facility (?:line|route|marker|pin|location) on the map as (?:an? )?(?:exact |precisely )?(?:surveyed route|surveyed location|exact location)|is (?:the )?facility (?:line|route|marker|pin|location) (?:on the map )?(?:exact|surveyed|precise|approximate)(?: or approximate)?)/,
     'precision',
     'how accurate is the location of facility',
   ],
-  [
-    /(?:which (?:company|firm)|who) (?:is responsible for operating|operates|runs|manages) (?:the )?facility(?: according to the public (?:records|data))?/,
-    'operator',
-    'who operates facility',
-  ],
+  [/who operates facility/, 'operator', 'who operates facility'],
 ];
 
 const ventures: readonly Idiom[] = [
@@ -162,13 +174,48 @@ export function glossary(q: string, ctx: Context, ask: Ask, left: LeftOver): Fou
     )
       return;
   }
+  // Gas-specific qualifiers are meaningful. Accept only definitions tied to that domain.
+  const gas = terms.every(
+    (t) => /\bgas\b/i.test(t.term + ' ' + t.definition) || t.cites.some((c) => c.source === 'gas'),
+  );
+  const qualified = gas
+    ? found.text.replace(
+        /^(?:in|for) gas (?:reporting|production|data|reports|tables) | in (?:the )?gas (?:reporting|production|data|reports|tables)$/,
+        '',
+      )
+    : found.text;
   const text = found.text.replace(
     /\b(gas|oil|production) (statistics|tables|figures|reports|data)\b/g,
     (_, field: string, group: string) =>
       terms.every((t) => (t.term + ' ' + t.definition).toLowerCase().includes(field)) ? group : _,
   );
+  if (
+    /\b(?:abbreviation|acronym)\b/.test(text) &&
+    !found.labels.every((word, i) => {
+      const term = terms[i]!;
+      return (term.term + ' ' + term.definition)
+        .split(/[^a-z/]+/i)
+        .some(
+          (name) =>
+            name.toLowerCase() === word && (/[A-Z].*[A-Z]/.test(name) || term.category === 'units'),
+        );
+    })
+  )
+    return;
+  // Strip framing only for the whole-phrase matches. Unused words still block the ordinary route.
+  const wording = qualified
+    .replace(
+      /^(?:in (?:plain|ordinary|simple|everyday) (?:english|terms|words|language) |(?:can|could) you )/,
+      '',
+    )
+    .replace(/ in (?:plain|ordinary|simple|everyday) (?:english|terms|words|language)$/, '')
+    .replace(/^(?:tell me|explain|break down) what entry means$/, 'what does entry mean')
+    .replace(
+      /^explain the difference between entry and entry$/,
+      'what is the difference between entry and entry',
+    );
   const plan =
-    idiom(text, definitions, left.record) ??
+    (!namesOwner(text, left.record) ? idiom(wording, definitions, left.record) : undefined) ??
     propose(
       text,
       'actually really ordinary plain terms definition differs apart why listed separately category results figures reporting separate treated different',
@@ -184,7 +231,7 @@ export function glossary(q: string, ctx: Context, ask: Ask, left: LeftOver): Fou
     return;
   if (
     terms.length === 2 &&
-    !/\b(same|compare|compared|unlike|identical|contrast|separate|separately|differ|different|difference|differs|apart|distinguish|distinguishes)\b/.test(
+    !/\b(same|compare|compared|unlike|identical|contrast|separate|separately|differ|different|difference|differs|apart|distinguish|distinguishes|distinction)\b/.test(
       text,
     )
   )
@@ -221,15 +268,33 @@ export function facility(q: string, ctx: Context, ask: Ask, left: LeftOver): Fou
   const asset = ctx.data.assets.find((a) => a.id === found.ids[0]);
   if (!asset) return;
   const text = found.text;
+  if (
+    /\b(?:gas|mmscfd|mmscf\/d|million standard cubic feet)\b/.test(text) &&
+    asset.capacity?.unit !== 'million standard cubic feet per day'
+  )
+    return;
+  // Gathering hubs may list a throughput distinct from that of an adjoining gas plant.
+  if (
+    /\b(?:processing|process)\b/.test(text) &&
+    (!['refinery', 'processing'].includes(asset.layer) ||
+      /\bnot of the gas plant\b/i.test(asset.capacity?.basis ?? ''))
+  )
+    return;
   if (/\b(?:mw|megawatts)\b/.test(text) && asset.capacity?.unit !== 'MW') return;
-  if (/\b(?:surveyed route|line on the map)\b/.test(text) && asset.layer !== 'pipeline') return;
+  if (/\b(?:route|line on the map)\b/.test(text) && asset.layer !== 'pipeline') return;
   if (
     /\b(?:daily|per day|each day|a day)\b/.test(text) &&
     !/(?:per day|a day|\/d)$/i.test(asset.capacity?.unit ?? '')
   )
     return;
+  // "Which company operates" and "who operates" ask for the named operator.
+  // No owner, time, second entity or named publisher is removed by this rule.
+  const wording = text.replace(
+    /^(?:according to (?:the )?public (?:records|data) )?(?:who|(?:which|what) (?:company|firm)) (?:runs|operates|manages|is responsible for operating) (?:the )?facility(?: according to (?:the )?public (?:records|data))?$/,
+    'who operates facility',
+  );
   const plan =
-    idiom(text, infrastructure, left.record) ??
+    (!namesOwner(text, left.record) ? idiom(wording, infrastructure, left.record) : undefined) ??
     propose(
       text,
       'its their claims claim reported says stated published actually located here process processing daily place sits situated responsible identify currently still describes describe purpose used handles carry carries' +
@@ -246,7 +311,16 @@ export function facility(q: string, ctx: Context, ask: Ask, left: LeftOver): Fou
   )
     return;
   const entity = 'asset/' + asset.id;
-  const check = (question: string) => orOffer(plan, question, verified(ask(question), entity));
+  const check = (question: string, field?: string) => {
+    const reply = verified(ask(question), entity);
+    if (
+      field &&
+      !reply?.title.includes(field) &&
+      !reply?.blocks.some((b) => b.type === 'text' && b.text.includes(field))
+    )
+      return;
+    return orOffer(plan, question, reply);
+  };
   if (label === 'function' || label === 'precision') {
     if (
       label === 'function' &&
@@ -295,7 +369,16 @@ export function facility(q: string, ctx: Context, ask: Ask, left: LeftOver): Fou
     if (/\b(claims?|company)\b/.test(text) && !/\bcompany\b/i.test(asset.capacity.basis)) return;
     const question = 'What is the capacity of ' + name + '?';
     const r = verified(ask(question), entity);
-    if (r?.citations.some((c) => c.id === asset.capacity!.source))
+    if (
+      r?.citations.some((c) => c.id === asset.capacity!.source) &&
+      r.blocks.some(
+        (b) =>
+          b.type === 'stat' &&
+          b.label === (isAhead(asset) ? 'Planned capacity' : 'Capacity') &&
+          b.value === asset.capacity!.value &&
+          b.unit === asset.capacity!.unit,
+      )
+    )
       return orOffer(plan, question, r);
   }
   if (
@@ -305,12 +388,12 @@ export function facility(q: string, ctx: Context, ask: Ask, left: LeftOver): Fou
     ) &&
     asset.operator
   )
-    return check('Who operates ' + name + '?');
+    return check('Who operates ' + name + '?', asset.operator);
   if (
     label === 'location' &&
     /\b(where|states?|location|locate|located|part|situated|find)\b/.test(text)
   )
-    return check('What is the location of ' + name + '?');
+    return check('What is the location of ' + name + '?', asset.geography);
   if (
     label === 'status' &&
     /\b(status|construction|operating|commissioned|running|active|idle|online|operational)\b/.test(
