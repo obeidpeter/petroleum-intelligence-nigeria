@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import * as esbuild from 'esbuild';
 import { answer as exact } from '../../../src/assistant/index.ts';
 import { answer } from '../../../src/worker/understanding/index.ts';
 import { predict } from '../../../src/worker/understanding/model.ts';
@@ -10,6 +12,7 @@ import { propose } from '../../../src/worker/understanding/plan.ts';
 import { dates } from '../../../src/worker/understanding/slots.ts';
 import { realContext } from '../../fixtures/assistant.ts';
 
+const root = fileURLToPath(new URL('../../../', import.meta.url));
 const { data, now } = realContext;
 const ask = (q: string) => answer(data, q, { now });
 
@@ -135,4 +138,27 @@ test('a chart with gaps retains the requested year, both blanks and the full exp
     a.links.find((l) => l.href.startsWith('/api/series.csv?'))?.href,
     '/api/series.csv?s=rigs-active&from=2025-01&to=2025-12',
   );
+});
+
+test('the worker understanding layer stays within its own size and import boundaries', async () => {
+  const { metafile } = await esbuild.build({
+    entryPoints: ['src/worker/understanding/index.ts'],
+    absWorkingDir: root,
+    bundle: true,
+    write: false,
+    metafile: true,
+    format: 'esm',
+    target: 'es2022',
+    charset: 'utf8',
+    platform: 'neutral',
+    minify: true,
+    keepNames: false,
+  });
+  const allowed = /^src\/(worker\/understanding|assistant|shared)\//;
+  const strays = Object.keys(metafile.inputs).filter((path) => !allowed.test(path));
+  assert.deepEqual(strays, []);
+  const ownBytes = Object.entries(Object.values(metafile.outputs)[0]?.inputs ?? {})
+    .filter(([path]) => path.startsWith('src/worker/understanding/'))
+    .reduce((sum, [, { bytesInOutput }]) => sum + bytesInOutput, 0);
+  assert.ok(ownBytes > 100_000 && ownBytes <= 195_000, `${ownBytes} bytes`);
 });
