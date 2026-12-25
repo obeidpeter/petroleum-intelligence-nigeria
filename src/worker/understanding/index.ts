@@ -43,10 +43,12 @@ export function answer(data: SiteData, question: string, options: AnswerOptions)
     base.kind === 'help'
   )
     return base;
-  const ctx = contextFor(data, options.now, options.role);
-  const ask = (s: string) => exact(data, s, options);
+  // The exact reader already caught and reported this failure. Reopening a broken
+  // dataset here would throw a second time and bypass its safe response.
+  if (base.title === 'That question could not be answered') return base;
   try {
-    if (base.title === 'That question could not be answered') return base;
+    const ctx = contextFor(data, options.now, options.role);
+    const ask = (s: string) => exact(data, s, options);
     const questionBack = clarify(question, base, ctx, ask);
     if (questionBack) return questionBack;
     const q = cleanQuestion(question);
