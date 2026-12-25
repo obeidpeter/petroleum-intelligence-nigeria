@@ -381,6 +381,14 @@ function explained(task: string, text: string, left: Left): boolean {
   return taughtFor(task).some((example) => matches(asked, free, example));
 }
 
+/**
+ * Whether a word of the question is written as the owner of something: "Total's". Such a word is a
+ * name, and nothing here is by company. So the question asks for something that the site does not
+ * have, which is more than a word that could not be confirmed.
+ */
+export const namesOwner = (text: string, left: Left): boolean =>
+  text.split(' ').some((word) => !slot.test(word) && left(word)?.owns === true);
+
 const without = (text: string, phrases: string, atEnd: boolean): string[] => {
   const result = [text];
   for (const phrase of phrases.split('|'))

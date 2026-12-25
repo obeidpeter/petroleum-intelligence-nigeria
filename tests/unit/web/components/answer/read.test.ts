@@ -176,6 +176,11 @@ test('questions in the text of a refusal are found', () => {
     'Who owns it?',
   ]);
   assert.deepEqual(questionsIn('Bonny Light. Ask: What does it cost?'), ['What does it cost?']);
+  // A refusal may offer how the question was read. That is one question, to its last word.
+  assert.deepEqual(
+    questionsIn('Did you mean: What was crude oil (Central Bank) from March to November 2026?'),
+    ['What was crude oil (Central Bank) from March to November 2026?'],
+  );
   for (const text of ['Is that so?', 'The word "Rivers" has two meanings.', 'Ask: why'])
     assert.deepEqual(questionsIn(text), [], text);
 });

@@ -356,6 +356,22 @@ test('a question back offers buttons that ask', async ({ page }) => {
   await expect(heads(page).last()).toBeFocused();
 });
 
+test('a refusal offers how the question was read, and pressing that asks it', async ({ page }) => {
+  await openAsk(page);
+  // The site reads the figure and the month, and cannot place "how many days". So it shows no
+  // figure, and asks back with the question that it can answer.
+  await ask(page, 'June 2026 jet fuel stock, how many days?');
+  await expect(titles(page)).toHaveCount(1);
+  await expect(titles(page)).not.toContainText(/\d/);
+  await expect(answers(page).getByText(/^Did you mean: /)).toBeVisible();
+  const offer = answers(page).getByRole('button', { name: /^What .+ in June 2026\?$/ });
+  await expect(offer).toHaveCount(1);
+  await offer.click();
+  await expect(titles(page)).toHaveCount(2);
+  await expect(titles(page).last()).toContainText(/June 2026: \d/);
+  await expect(heads(page).last()).toBeFocused();
+});
+
 test('the questions can be cleared, and nothing of them stays', async ({ page, context }) => {
   /** What every page of the site can read, also in another tab and after the browser was closed. */
   const lasting = async () => {

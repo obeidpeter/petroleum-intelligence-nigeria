@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { toAsk } from '../../../src/assistant/account/refuse.ts';
+import type { AskResponse } from '../../../src/assistant/contract.ts';
 import { answer as exact } from '../../../src/assistant/index.ts';
 import { answer } from '../../../src/worker/understanding/index.ts';
 import { predict } from '../../../src/worker/understanding/model.ts';
@@ -30,8 +32,12 @@ test('a question must read like one example of the proposed request', () => {
   assert.ok(!standsAsTaught('point', 'was metric in period a record', all));
   // The model alone proposes the figure for both, and every word is one that it knows.
   assert.equal(predict('was metric in period a record')?.task, 'point');
-  assert.equal(propose('what did we record for metric in period'), 'point');
-  assert.equal(propose('was metric in period a record'), undefined);
+  assert.deepEqual(propose('what did we record for metric in period'), {
+    task: 'point',
+    stands: true,
+  });
+  // The second one does not stand. It may be offered as a question, and is never answered.
+  assert.deepEqual(propose('was metric in period a record'), { task: 'point', stands: false });
 
   // "Nigeria" for "we", and "reported" for "recorded" as train.py swaps them.
   assert.ok(standsAsTaught('zero', 'did nigeria record any metric in period', all));
@@ -124,13 +130,14 @@ test('a word in another sense than in the examples is no example', () => {
   // "Total's" is a company, whatever else the word may be.
   const sum: Why = { obstacle: 'operation', operation: 'sum' };
   assert.ok(standsAsTaught('sum', 'what was total metric in period', only({ total: sum })));
-  assert.ok(
-    !standsAsTaught(
-      'sum',
-      'what was total metric in period',
-      only({ total: { ...sum, owns: true } }),
-    ),
-  );
+  const owner = only({ total: { ...sum, owns: true } });
+  assert.ok(!standsAsTaught('sum', 'what was total metric in period', owner));
+  // A word that could not be confirmed leaves a request to offer. The name of an owner leaves none.
+  const loose = 'what was the total metric in period like';
+  const like: Why = { obstacle: 'unknown' };
+  assert.deepEqual(propose(loose, '', only({ like })), { task: 'sum', stands: false });
+  assert.equal(propose(loose, '', only({ like, total: { ...sum, owns: true } })), undefined);
+  assert.equal(propose('what was total metric in period', '', owner), undefined);
   // Two examples of the training ask for something else of some figures and plants.
   assert.ok(examples.point?.split('|').includes('where did metric end up in period'));
   assert.ok(!standsAsTaught('point', 'where did metric end up in period', all));
@@ -226,7 +233,50 @@ test('the exact path says what it could not use, and which months it read', () =
   assert.deepEqual(second.record('much'), { obstacle: 'question' });
 });
 
-test('a question that asks for something else keeps the reply of the exact path', () => {
+/** The question that a refusal offers to ask in the place of its example, if it offers one. */
+const offered = ({ blocks }: AskResponse): string | undefined =>
+  blocks.flatMap((block) =>
+    block.type === 'text' && block.label === toAsk
+      ? (/^Did you mean: (.+)$/.exec(block.text)?.[1] ?? [])
+      : [],
+  )[0];
+const others = ({ blocks }: AskResponse) => blocks.filter(({ label }) => label !== toAsk);
+
+/**
+ * The reply to a question that asks for something else: the refusal of the exact path, as it is or
+ * with one question to ask in the place of its example. It has no figure, and it cites nothing that
+ * the exact path did not cite.
+ */
+function refused(q: string): { kept: AskResponse; reply: AskResponse; offer: string | undefined } {
+  const kept = exact(data, q, { now });
+  assert.notEqual(kept.kind, 'answer', q);
+  const reply = ask(q);
+  const offer = offered(reply);
+  if (offer === undefined) {
+    assert.deepEqual(reply, kept, q);
+    return { kept, reply, offer };
+  }
+  // Title, reading, months, sources and links are those of the refusal. So are all other blocks.
+  assert.deepEqual({ ...reply, blocks: [] }, { ...kept, blocks: [] }, q);
+  assert.deepEqual(others(reply), others(kept), q);
+  assert.equal(reply.kind, 'not_covered', q);
+  assert.equal(reply.query.periods.length, 0, q);
+  assert.equal(reply.coverage, undefined, q);
+  assert.ok(
+    reply.blocks.every(({ type }) => type === 'text' || type === 'list'),
+    q,
+  );
+  // The offer is the first block and one question. Every number in it is a year of the visitor.
+  assert.equal(reply.blocks[0]?.label, toAsk, q);
+  assert.equal(reply.blocks.filter(({ label }) => label === toAsk).length, 1, q);
+  assert.match(offer, /^\p{Lu}[^?:"“”]+\?$/u, q);
+  for (const number of offer.match(/\d+/g) ?? []) assert.ok(q.includes(number), q);
+  // Asking it is a question that the exact path answers on its own.
+  assert.equal(exact(data, offer, { now }).kind, 'answer', q);
+  return { kept, reply, offer };
+}
+
+test('a question that asks for something else gets no figure, at most a question to ask', () => {
   for (const q of [
     // Another calculation, or none that the site has.
     'Was crude oil production in March 2025 a record?',
@@ -254,6 +304,12 @@ test('a question that asks for something else keeps the reply of the exact path'
     'What does gas flared mean in 2025?',
     'Where did gas exports end up in March 2025?',
     'When was crude oil highest in 2025 as reported?',
+  ]) {
+    // No figure, and no source: the exact path cites none in a refusal of a figure.
+    const { reply } = refused(q);
+    assert.deepEqual(reply.citations, [], q);
+  }
+  for (const q of [
     // The data on a plant, its storage, and a second question.
     'Is the Dangote refinery data online yet?',
     'How do I locate the figures for Bonny River Terminal?',
@@ -268,9 +324,9 @@ test('a question that asks for something else keeps the reply of the exact path'
     'Who is responsible for the fee at Bonny River Terminal?',
     'How much working capital should I expect to obtain for an LPG refilling plant?',
   ]) {
-    const kept = exact(data, q, { now });
-    assert.notEqual(kept.kind, 'answer', q);
-    assert.deepEqual(ask(q), kept, q);
+    // Where the exact path names a plant, it shows the record with its sources. Nothing is added.
+    const { kept, reply } = refused(q);
+    assert.deepEqual(reply.citations, kept.citations, q);
   }
   // The exact path reads "from March 2025" up to the latest month. A chart of March alone is not it.
   const open = 'Plot crude oil from March 2025';
@@ -279,6 +335,25 @@ test('a question that asks for something else keeps the reply of the exact path'
   const short = 'In brief, what was gas flared in March 2025?';
   assert.equal(exact(data, short, { now }).kind, 'answer');
   assert.deepEqual(ask(short), exact(data, short, { now }));
+});
+
+test('another question than the one that the model reads is refused outright', () => {
+  for (const q of [
+    // A price: "how much was". The model reads the output.
+    'How much was crude oil in March 2025?',
+    'How much was crude oil in March 2025, like?',
+    // Months that the two readers read differently: two months, and the months from one to the other.
+    'Total up gas flared for March 2025 and for June 2025',
+    'What did crude oil production average out at in March 2025 and in June 2025?',
+    // Another figure that the exact path reads for certain: the price in "crude oil".
+    'When was crude oil highest in 2025 as reported?',
+    // A name written as an owner.
+    "What was Total's gas production in 2025?",
+    "What was Total's gas production in 2025, like?",
+  ]) {
+    const { offer } = refused(q);
+    assert.equal(offer, undefined, q);
+  }
 });
 
 test('a rewording of an example is still answered, with the figure of the exact path', () => {
