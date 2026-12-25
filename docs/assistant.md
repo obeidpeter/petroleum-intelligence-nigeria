@@ -12,9 +12,39 @@ The encoder is a specialist English language model for understanding questions. 
 
 1. The exact answer path handles access control. Denials, restricted records, help, clarifications and existing explanations for missing observations stay with it.
 2. Named records, supported dates and units are resolved from the snapshot. The encoder sees words and placeholders. Repeated records, nonunique aliases and unknown qualifiers disqualify a proposed rephrasing. At most 31 words plus a start marker reach the encoder.
-3. The top label needs a score of at least 0.80 and a lead of 0.55 over the next label. These scores rank wording only. They cannot measure factual accuracy. The proposed operation must satisfy its own checks on vocabulary, dates, scope and units.
+3. The top label needs a score of at least 0.80 and a lead of 0.55 over the next label. These scores rank wording only. They cannot measure factual accuracy. The proposed operation must satisfy its own checks on vocabulary, dates, scope and units. It must also explain every word that the exact path could not use. The next section describes this check.
 4. A canonical question goes to the existing engine with the same day and role. A numerical result needs the exact requested measure and months. The router checks the operation, requested units or output format and citations. Definitions, infrastructure descriptions, map precision and permit issuers use the corresponding public record and the existing response validator. Missing observations retain their source notes.
 5. An inference error in production leaves the original response available. Removing the worker wrapper and reverting the matching test subject restores the previous path. The calculator, data files, frontend and access settings are separate.
+
+### Words that the exact path could not use
+
+A question reaches the model because the exact path could not use some of its words. The model proposes a request that leaves those words out. A list of allowed words cannot tell whether that is right. After "what did we", "record" asks for a figure. After "a", it asks whether the figure was the highest ever. So `src/worker/understanding/usage.ts` asks the exact path which words it could not use, and the proposed request must explain each of them.
+
+- Without its names and dates, the question must read like one example of the proposed request, or like one reviewed wording. The start of one example and the end of another make no example. "How many days could the stock last" does not teach "how many rigs could there be".
+- A word may be added to the example when the exact path used it, or reads nothing in it. For a figure, the same holds for a word in which the exact path reads the proposed calculation, such as "average" for a mean. It holds for "no" in a question whether there was any, and for "recorded" and "listed".
+- A question about a figure needs no example when every word may be added in this way and one of them says what is proposed: the calculation, or "no". A briefing, a file, a comparison and every question about a record always need an example.
+- Words that `train.py` swaps count as one word, and so do "is", "was" and "are". "The" and "our" are ignored. "In", "for" and the like before a name may differ or be missing. An example may lose its opening "what is": "Purpose of the terminal?".
+- The starts and ends that `train.py` puts around the examples may stand around the question. "On the platform" is the exception. It may mean a platform at sea, and no figure is by platform.
+
+Some words have a second sense, and then they are no example.
+
+- "Average" may stand where an example has "mean". "Mean" as a verb may not stand for "average": "what does gas flared mean" asks what it is.
+- A word written as an owner, such as "Total's", is a name. No figure and no record is by company, so the question is refused.
+- In a question about a record, "data", "figures", "report" and the like count as words: the data on a refinery is not the refinery. So does a second question, as in "what does the terminal handle and how much".
+- Two examples of the training are left out, in `otherSense`. "Where did gas exports end up" asks for a destination. "What volume can the terminal hold" asks for storage, and the record has what passes through in a day.
+
+Four more rules apply to a figure.
+
+- Both readers must find the same months. To the exact path, "from March 2025" runs to the latest month, so March alone is no answer. "In March and in June" is two months to it, so the four months from March to June are no answer either. Only a comparison takes the two ends of a range. "On record" and "ever" are every month to the exact path. They name no date, and their words need an example like any others.
+- A word in which the exact path read another figure than the proposed one is left over.
+- Where the exact path is sure of another figure in the very words of the proposed name, there is no plan. In "when was crude oil highest", it reads the price.
+- "How much was crude oil" asks the exact path for a price, so only the price series may answer it.
+
+`scripts/generate.ts` writes the examples for the worker to `src/worker/understanding/examples.gen.ts`. It reads them from `corpus.txt` and from the lists `prefixes` and `suffixes` in `train.py`, so the worker and the training cannot drift apart. A fair wording that is refused can be added to `reviewed` in `usage.ts`, once someone has checked that it asks for the same as the examples of its request, whatever name is filled in. This needs no new weights. A test makes sure that the model proposes the request for every reviewed wording. `tests/unit/worker/usage.test.ts` also holds questions that must keep the reply of the exact path, and rewordings that must still be answered.
+
+The check errs towards refusal. A new wording that is fair is refused like one that is not, until it is reviewed. Some training forms are refused as well once real names are filled in. "How much was crude oil in March 2025?" is one: the exact path reads a price in it.
+
+The check follows the exact path where it reads a question in its own way. "Was gas flared at its lowest in 2025?" gets the lowest month of 2025 from the exact path, and the same question with "as reported" at its end gets it through the model.
 
 ### Reproducing the language model
 

@@ -1,4 +1,5 @@
 import { predict, type Task } from './model.ts';
+import { standsAsTaught, type Left } from './usage.ts';
 import { config } from './weights.ts';
 
 const neutral = new Set(
@@ -8,12 +9,19 @@ const neutral = new Set(
 );
 
 // The label proposes a plan, never a value. Only allow extra vocabulary
-// whitelisted by the caller for the matched quantity or record.
-export function propose(text: string, extra = ''): Exclude<Task, 'reject'> | undefined {
+// whitelisted by the caller for the matched quantity or record. A word that
+// the exact path could not use must also be explained by the plan. Without
+// word from the exact path, that is every word.
+export function propose(
+  text: string,
+  extra = '',
+  left: Left = () => ({ obstacle: 'unknown' }),
+): Exclude<Task, 'reject'> | undefined {
   const result = predict(text);
   if (!result || result.task === 'reject' || result.probability < 0.8 || result.margin < 0.55)
     return;
   const words = new Set<string>([...config.allowed[result.task], ...extra.split(' ')]);
   if (!text.split(' ').every((w) => neutral.has(w) || words.has(w))) return;
+  if (!standsAsTaught(result.task, text, left)) return;
   return result.task;
 }

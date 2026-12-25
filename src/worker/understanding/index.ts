@@ -7,6 +7,7 @@ import type { SiteData } from '../../shared/types.ts';
 import { business, facility, glossary, regulator } from './records.ts';
 import { series } from './series.ts';
 import { cleanQuestion } from './slots.ts';
+import { leftOver } from './usage.ts';
 
 export function answer(data: SiteData, question: string, options: AnswerOptions): AskResponse {
   const base = exact(data, question, options);
@@ -39,21 +40,24 @@ export function answer(data: SiteData, question: string, options: AnswerOptions)
   try {
     const ctx = contextFor(data, options.now, options.role);
     const ask = (s: string) => exact(data, s, options);
+    // The words that a proposed reading would leave out. Each route checks how they stand.
+    const left = leftOver(question, ctx);
     if (base.query.topic) {
-      if (base.query.topic === 'demand') return business(q, ctx, ask, base.query.topic) ?? base;
+      if (base.query.topic === 'demand')
+        return business(q, ctx, ask, left, base.query.topic) ?? base;
       if (base.query.topic === 'undefined-term' && q.includes('fee'))
-        return regulator(q, ctx, ask) ?? base;
+        return regulator(q, ctx, ask, left) ?? base;
       if (
         base.query.topic === 'asset-activity' &&
         /\b(products?|liquids?)\b/.test(q) &&
         /\b(through|handle|handles)\b/.test(q)
       )
-        return facility(q, ctx, ask) ?? base;
+        return facility(q, ctx, ask, left) ?? base;
       return base;
     }
-    if (issuer) return regulator(q, ctx, ask) ?? base;
+    if (issuer) return regulator(q, ctx, ask, left) ?? base;
     if (output) {
-      const r = series(q, ctx, ask);
+      const r = series(q, ctx, ask, left);
       return r?.kind === 'answer' &&
         r.query.measures[0] === base.query.measures[0] &&
         r.links.some((l) => l.href.startsWith('/api/series.csv?'))
@@ -61,11 +65,11 @@ export function answer(data: SiteData, question: string, options: AnswerOptions)
         : base;
     }
     return (
-      series(q, ctx, ask) ??
-      regulator(q, ctx, ask) ??
-      facility(q, ctx, ask) ??
-      business(q, ctx, ask) ??
-      glossary(q, ctx) ??
+      series(q, ctx, ask, left) ??
+      regulator(q, ctx, ask, left) ??
+      facility(q, ctx, ask, left) ??
+      business(q, ctx, ask, left) ??
+      glossary(q, ctx, left) ??
       base
     );
   } catch (error) {

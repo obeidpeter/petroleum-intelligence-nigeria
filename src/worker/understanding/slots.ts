@@ -12,6 +12,10 @@ const normal = (s: string) =>
     .replace(/\s+/g, ' ')
     .trim();
 
+/** The words of a text as cleanQuestion() leaves them. */
+export const wordsOf = (text: string) =>
+  normal(text.replace(/%/g, ' percent ')).split(' ').filter(Boolean);
+
 export function cleanQuestion(raw: string) {
   const q = normal(
     raw

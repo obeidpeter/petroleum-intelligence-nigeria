@@ -5,6 +5,7 @@ import { respond } from '../../assistant/respond/index.ts';
 import { linkToRecord } from '../../assistant/respond/links.ts';
 import { index } from './slots.ts';
 import { propose } from './plan.ts';
+import type { LeftOver } from './usage.ts';
 
 type Ask = (s: string) => AskResponse;
 const reading = { corrections: [], notUsed: [] };
@@ -12,7 +13,7 @@ function verified(r: AskResponse, entity: string) {
   if (r.kind === 'answer' && r.citations.length && r.query.entities.includes(entity)) return r;
 }
 
-export function glossary(q: string, ctx: Context) {
+export function glossary(q: string, ctx: Context, left: LeftOver) {
   const expanded = q.replace(
     /\b(associated|non associated) (and|from|versus|or|with) ((?:non )?associated) gas\b/g,
     '$1 gas $2 $3 gas',
@@ -29,6 +30,7 @@ export function glossary(q: string, ctx: Context) {
   const label = propose(
     text,
     'actually really ordinary plain terms definition differs apart why listed separately category results figures reporting separate treated different',
+    left.record,
   );
   if (terms.length === 2 ? label !== 'contrast' : label !== 'meaning') return;
   if (
@@ -62,7 +64,7 @@ export function glossary(q: string, ctx: Context) {
   );
 }
 
-export function facility(q: string, ctx: Context, ask: Ask) {
+export function facility(q: string, ctx: Context, ask: Ask, left: LeftOver) {
   const found = index(ctx).facility.match(q, 'facility');
   if (!found || found.ids.length !== 1) return;
   const asset = ctx.data.assets.find((a) => a.id === found.ids[0]);
@@ -72,6 +74,7 @@ export function facility(q: string, ctx: Context, ask: Ask) {
     text,
     'its their claims claim reported says stated published actually located here process processing daily place sits situated responsible identify currently still describes describe purpose used handles carry carries' +
       (asset.layer === 'refinery' ? ' refinery crude' : ''),
+    left.record,
   );
   const name = asset.name;
   if (
@@ -148,7 +151,7 @@ export function facility(q: string, ctx: Context, ask: Ask) {
     return verified(ask('What is the status of ' + name + '?'), entity);
 }
 
-export function business(q: string, ctx: Context, ask: Ask, topic?: string) {
+export function business(q: string, ctx: Context, ask: Ask, left: LeftOver, topic?: string) {
   const found = index(ctx).venture.match(q, 'venture');
   if (!found || found.ids.length !== 1) return;
   const route = ctx.data.routes.find((r) => r.id === found.ids[0]);
@@ -157,6 +160,7 @@ export function business(q: string, ctx: Context, ask: Ask, topic?: string) {
   const task = propose(
     text,
     'plan allow earmark reserve budget need require required expect allocate estimate target potential secure obtain reach paying initial clients customers money naira realistically specifically approximately',
+    left.record,
   );
   const working = /\b(working|running|operating|going|run)\b/.test(text);
   const startup = /\b(startup|start|setup|initial|investment|started|launch|open|set up)\b/.test(
@@ -190,13 +194,14 @@ export function business(q: string, ctx: Context, ask: Ask, topic?: string) {
     return check('What is the startup and working capital for ');
 }
 
-export function regulator(q: string, ctx: Context, ask: Ask) {
+export function regulator(q: string, ctx: Context, ask: Ask, left: LeftOver) {
   if (
     /\b(service permits?|service licence|ogisp|mdogisp)\b/.test(q) &&
     /\b(who|which|regulator|authority|agency)\b/.test(q) &&
     propose(
       q,
       'upstream downstream midstream service services permit permits contractors suppliers contractor licence issues grants ogisp mdogisp or that body',
+      left.record,
     ) === 'issuer'
   ) {
     const guide = ctx.data.guide.find((g) => g.id === 'pia-service-permits');
@@ -233,6 +238,7 @@ export function regulator(q: string, ctx: Context, ask: Ask) {
     propose(
       q.replace(service, 'tariff'),
       'nmdpra schedule fees regulations lists statutory pay charges cost charge',
+      left.record,
     ) === 'fee'
   ) {
     const table = ctx.data.fees.find(
