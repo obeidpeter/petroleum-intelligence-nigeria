@@ -47,6 +47,7 @@ export const pages: Pages = {
     entries: words.split(' ').flatMap((name) => (name ? [makeEntry(name)] : [])),
     readAs: words.toLowerCase(),
   }),
+  listPages: () => [{ addresses: ['/', '/form', '/term/a'] }],
 };
 
 export const makeWorker = (changes: Partial<Content> = {}) =>

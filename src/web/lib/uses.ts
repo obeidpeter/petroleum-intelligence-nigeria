@@ -147,15 +147,34 @@ const doesUse = (
     hasWord(asWritten ? text : small, word, longer),
   );
 
+const passagesByAddress = oncePer((site: Site): ReadonlyMap<string, readonly Passage[]> => {
+  const byTo = new Map<string, Passage[]>();
+  for (const passage of passagesOf(site)) {
+    const list = byTo.get(passage.to);
+    if (list) list.push(passage);
+    else byTo.set(passage.to, [passage]);
+  }
+  return byTo;
+});
+
+const usesCache = oncePer<Site, WeakMap<Term, { place: Place; uses: Use[] }[]>>(
+  () => new WeakMap(),
+);
+
 /** The pages that use a term, by the kind of page. */
 export function usesOf(site: Site, term: Term): { place: Place; uses: Use[] }[] {
+  const cache = usesCache(site);
+  const cached = cache.get(term);
+  if (cached) return cached;
   const found = passagesOf(site).filter((passage) => doesUse(site, passage, term));
-  return places.flatMap((place) => {
+  const result = places.flatMap((place) => {
     const uses = found
       .filter((passage) => passage.place === place)
       .map(({ label, to }) => ({ label, to }));
     return uses.length ? [{ place, uses }] : [];
   });
+  cache.set(term, result);
+  return result;
 }
 
 /** The fee tables that carry the name of a permit or licence in their title. */
@@ -166,10 +185,21 @@ export const feesFor = (site: Site, term: Term): readonly RecordOf<'fees'>[] =>
 
 const titleOnly = (title: string) => ({ text: title, small: title.toLowerCase(), links: [] });
 
+const termsCache = oncePer<Site, Map<string, readonly Term[]>>(() => new Map());
+
 /** The terms that a page uses, in the order of the glossary: termsOn(site, 'guide/pia-overview'). */
 export function termsOn(site: Site, to: string): readonly Term[] {
-  const passages = passagesOf(site).filter((passage) => passage.to === to);
-  return site.glossary.filter((term) => passages.some((passage) => doesUse(site, passage, term)));
+  const passages = passagesByAddress(site).get(to);
+  if (!passages?.length) return [];
+  const cache = termsCache(site);
+  let found = cache.get(to);
+  if (!found) {
+    found = site.glossary.filter((term) =>
+      passages.some((passage) => doesUse(site, passage, term)),
+    );
+    cache.set(to, found);
+  }
+  return found;
 }
 
 const isLetter = (sign: string | undefined) => sign !== undefined && /[\p{L}\p{N}]/u.test(sign);

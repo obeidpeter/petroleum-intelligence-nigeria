@@ -56,6 +56,7 @@ export function Document({
         <meta name="description" content={description} />
         <meta name="application-name" content={siteName} />
         <meta name="color-scheme" content="light dark" />
+        <meta property="og:type" content="website" />
         <meta property="og:site_name" content={siteName} />
         <meta property="og:title" content={title} />
         <meta property="og:description" content={description} />

@@ -1,3 +1,4 @@
+import { oncePer } from './once.ts';
 import type { DeepReadonly, Entity } from './types.ts';
 
 type Route = DeepReadonly<Entity.Route>;
@@ -19,12 +20,17 @@ export interface FeeName {
 
 export const sameFee = (a: FeeName, b: FeeName): boolean => a.table === b.table && a.row === b.row;
 
+const feeIndex = oncePer((fees: readonly FeeTable[]) => {
+  const tables = new Map<string, ReadonlyMap<string, FeeTable['rows'][number]>>();
+  for (const table of fees) tables.set(table.id, new Map(table.rows.map((row) => [row.id, row])));
+  return tables;
+});
+
 /** The row of a fee table that a record names, or undefined when it does not exist. */
 export const findFee = (
   fees: readonly FeeTable[],
   { table, row }: FeeName,
-): FeeTable['rows'][number] | undefined =>
-  fees.find((item) => item.id === table)?.rows.find((item) => item.id === row);
+): FeeTable['rows'][number] | undefined => feeIndex(fees).get(table)?.get(row);
 
 /** The rows of a fee table that are paid together: how the id of the fee and of its charge end. */
 const endings = [

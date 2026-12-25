@@ -75,6 +75,7 @@ test('the worker answers every kind of request without Node', async () => {
     ['/About/', {}, 308],
     ['/about', { method: 'POST' }, 405],
     ['/feed.xml', {}, 200],
+    ['/sitemap.xml', {}, 200],
     ['/api/find?q=correction', {}, 200],
     ['/api/series.csv?s=combined&from=2026-01&to=2026-02', {}, 200],
     ['/api/series.csv?s=combined&from=2026-02&to=2026-01', {}, 400],

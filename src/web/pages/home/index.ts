@@ -19,15 +19,36 @@ const lasting = oncePer((site: Site) => ({
   facilities: facilitiesOf(site),
 }));
 
+/** The parts that change only when the day in Lagos changes. */
+const daily = oncePer((site: Site) => {
+  let saved:
+    | {
+        today: string;
+        value: Pick<HomeProps, 'today' | 'finding' | 'freshness' | 'figures' | 'dates'>;
+      }
+    | undefined;
+  return (today: string) => {
+    if (saved?.today !== today) {
+      saved = {
+        today,
+        value: {
+          today,
+          finding: findingOf(site, today),
+          freshness: freshnessItems(site, today),
+          figures: newestFigures(site, today),
+          dates: datesAhead(site, today),
+        },
+      };
+    }
+    return saved.value;
+  };
+});
+
 export default {
   id: 'home',
   paths: ['/'],
   load: ({ site, today }) => ({
-    today,
-    finding: findingOf(site, today),
-    freshness: freshnessItems(site, today),
-    figures: newestFigures(site, today),
-    dates: datesAhead(site, today),
+    ...daily(site)(today),
     ...lasting(site),
   }),
   head: ({ finding: { title, period } }) => ({

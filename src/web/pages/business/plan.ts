@@ -98,8 +98,11 @@ export function planOf(route: Route, fees: Fees, picked: Picked = {}): Plan {
     ...law.map((line) => ({ ...line, optional: false })),
     ...optional.filter(({ fee }) => fee).map((line) => ({ ...line, optional: true })),
   ];
+  const permitFees = new Map(permits.map((permit) => [permit.id, feesOf(permit, fees)]));
   const belongsTo = (line: Line, permit: Permit) =>
-    line.step ? line.step === permit.id : feesOf(permit, fees).some((fee) => isFor(line, fee));
+    line.step
+      ? line.step === permit.id
+      : (permitFees.get(permit.id) ?? []).some((fee) => isFor(line, fee));
 
   return {
     steps: permits.map((permit) => ({

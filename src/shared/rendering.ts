@@ -84,4 +84,6 @@ export interface Pages {
   ): string;
   /** What the site search finds. */
   findEntries(data: SiteData, words: string): Findings<FoundEntry>;
+  /** Every page type with its canonical addresses. */
+  listPages(data: SiteData): readonly { addresses: readonly string[] }[];
 }

@@ -109,6 +109,7 @@ test('the head of a page names the site, the page and its files', async () => {
   const page = await site.open('/about');
   const content = (selector: string) => page.one(selector).attribs['content'];
   assert.equal(content('meta[name="application-name"]'), 'Petroleum Intelligence Nigeria');
+  assert.equal(content('meta[property="og:type"]'), 'website');
   assert.equal(content('meta[property="og:title"]'), page.text('title'));
   assert.equal(content('meta[property="og:description"]'), content('meta[name="description"]'));
   assert.equal(page.one('link[type="application/atom+xml"]').attribs['href'], '/feed.xml');

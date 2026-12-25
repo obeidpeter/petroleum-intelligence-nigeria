@@ -127,6 +127,7 @@ test('HEAD answers like GET without the content', async () => {
     '/data/public.json',
     '/api/permissions',
     '/feed.xml',
+    '/sitemap.xml',
     '/term/nope',
     '/nope',
   ]) {
@@ -145,6 +146,7 @@ test('a known address refuses other methods and lists the ones it has', async ()
     '/api/permissions': 'GET, HEAD, OPTIONS',
     '/healthz': 'GET, HEAD, OPTIONS',
     '/feed.xml': 'GET, HEAD, OPTIONS',
+    '/sitemap.xml': 'GET, HEAD, OPTIONS',
     '/api/find': 'GET, HEAD, OPTIONS',
     '/api/series.csv': 'GET, HEAD, OPTIONS',
     '/term/a': 'GET, HEAD, OPTIONS',
@@ -432,6 +434,7 @@ test('every response has the security headers', async () => {
     file: await send('/image.png'),
     data: await send('/data/public.json'),
     feed: await send('/feed.xml'),
+    sitemap: await send('/sitemap.xml'),
     redirect: await send('/Term/A'),
     form: await send('/form', sentForm('q=1')),
     api: await send('/api/permissions'),

@@ -183,6 +183,7 @@ async function evaluate(c: Case) {
         renderNotFound: noPage,
         renderProblem: noPage,
         findEntries: noPage,
+        listPages: noPage,
       },
     });
     if (!response.ok) throw Error('HTTP ' + response.status);

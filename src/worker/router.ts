@@ -9,6 +9,7 @@ import { notFound } from './handlers/not-found.ts';
 import { page } from './handlers/page.ts';
 import { permissions } from './handlers/permissions.ts';
 import { restrictedCheck } from './handlers/restricted-check.ts';
+import { sitemap } from './handlers/sitemap.ts';
 import { staticFile } from './handlers/static-file.ts';
 import { cacheControl, securityHeaders } from './headers.ts';
 import { reportError } from './report-error.ts';
@@ -60,6 +61,7 @@ const routes = new Map<string, Methods>([
   ['/api/series.csv', { GET: exportSeries }],
   ['/api/find', { GET: find }],
   ['/feed.xml', { GET: feed }],
+  ['/sitemap.xml', { GET: sitemap }],
   ['/healthz', { GET: health }],
 ]);
 

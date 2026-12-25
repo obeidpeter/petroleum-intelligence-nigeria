@@ -51,13 +51,49 @@ const shortName = (authority: string) => /\(([^()]+)\)$/.exec(authority)?.[1] ??
 
 // ---------- One business ----------
 
+const routeStaticCache = oncePer((site: Site) => {
+  const onPlaces = ({ id }: Route['steps'][number]) => id === 'intelligence';
+  const cache = new WeakMap<
+    Route,
+    {
+      parameters: ReturnType<typeof parametersOf>;
+      opening: ReturnType<typeof openingOf>;
+      deciders: ReturnType<typeof grantorsOf>;
+      advice: Route['steps'];
+      documents: ReturnType<typeof documentsOf>;
+      terms: RouteProps['terms'];
+      map: RouteProps['map'];
+      guides: ReturnType<typeof guidesFor>;
+    }
+  >();
+  return (route: Route) => {
+    let found = cache.get(route);
+    if (!found) {
+      found = {
+        parameters: parametersOf(route),
+        opening: openingOf(route),
+        deciders: grantorsOf(route.permits.filter(({ main }) => main)),
+        advice: route.steps.filter((step) => !onPlaces(step)),
+        documents: documentsOf(site, route),
+        terms: termsOn(site, `business/${route.id}`).map(({ id, term }) => ({
+          to: `glossary/${id}`,
+          label: term,
+        })),
+        map: { ...placesOf(site, route), text: route.steps.find(onPlaces)?.text },
+        guides: guidesFor(site, route),
+      };
+      cache.set(route, found);
+    }
+    return found;
+  };
+});
+
 export function loadRoute({ site, query, today }: PageRequest, route: Route): RouteProps {
-  const parameters = parametersOf(route);
+  const own = routeStaticCache(site)(route);
+  const { parameters } = own;
   const { values: picked, notices } = readQuery(query, parameters);
   const plan = planOf(route, site.fees, picked);
   const show = (line: Line): CostLine => toCostLine(site, line);
-  // This one stands beside the map.
-  const onPlaces = ({ id }: Route['steps'][number]) => id === 'intelligence';
   const { later } = plan;
   /** What is paid once a permit has run out is told by how long it holds. */
   const holdsFor = (line: Line) =>
@@ -66,7 +102,7 @@ export function loadRoute({ site, query, today }: PageRequest, route: Route): Ro
   return {
     id: route.id,
     name: route.name,
-    opening: openingOf(route),
+    opening: own.opening,
     promise: route.promise,
     reviewedOn: route.reviewedOn,
     choices: route.choices ?? [],
@@ -76,7 +112,7 @@ export function loadRoute({ site, query, today }: PageRequest, route: Route): Ro
     notices,
     licences: plan.main.map(({ id, title, optional = false }) => ({ id, title, optional })),
     authorities: plan.authorities.map((name) => authorityOf(site, name)),
-    deciders: grantorsOf(route.permits.filter(({ main }) => main)),
+    deciders: own.deciders,
     totals: plan.lawTotals,
     unconfirmed: plan.unconfirmed.map(({ id, name, authority, yearly, note, link, cites }) => ({
       id,
@@ -116,16 +152,13 @@ export function loadRoute({ site, query, today }: PageRequest, route: Route): Ro
       : undefined,
     costNote: route.costNote,
     stopIf: route.stopIf ?? [],
-    advice: route.steps.filter((step) => !onPlaces(step)),
-    documents: documentsOf(site, route),
+    advice: own.advice,
+    documents: own.documents,
     dates: datesOf(site, route, plan, today),
     today,
-    terms: termsOn(site, `business/${route.id}`).map(({ id, term }) => ({
-      to: `glossary/${id}`,
-      label: term,
-    })),
-    map: { ...placesOf(site, route), text: route.steps.find(onPlaces)?.text },
-    guides: guidesFor(site, route),
+    terms: own.terms,
+    map: own.map,
+    guides: own.guides,
   };
 }
 
