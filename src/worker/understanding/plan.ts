@@ -36,6 +36,47 @@ export const isOffer = (found: Found): found is Offer => found !== undefined && 
 export const orOffer = (plan: Proposal, question: string, reply: AskResponse | undefined): Found =>
   reply && (plan.stands ? reply : { offer: question });
 
+function confident(text: string) {
+  const result = predict(text);
+  if (result && result.task !== 'reject' && result.probability >= 0.8 && result.margin >= 0.55)
+    return result.task;
+}
+
+/**
+ * A complete idiom with its names already bound, and a taught way to ask the same question.
+ * Unlike word synonyms these may only match the entire sentence. Never turn an unmatched
+ * qualifier into filler, splice two examples, or use a model label as evidence of a fact.
+ */
+export type Idiom = readonly [pattern: RegExp, task: Proposal['task'], wording: string];
+
+export function idiom(text: string, forms: readonly Idiom[], left: Left): Proposal | undefined {
+  if (namesOwner(text, left)) return;
+  const sentence = text.replace(
+    /^(?:please |kindly |could you |can you |would you |i would like )/,
+    '',
+  );
+  for (const [pattern, task, wording] of forms) {
+    const match = pattern.exec(sentence);
+    if (match?.[0] !== sentence) continue;
+    // Check the visitor's wording as well as the taught version. Reduce only a closed
+    // construction, e.g. a daily rate for one month is not a mean of multiple months.
+    const masked = sentence
+      .replace(
+        /^how much metric in period (?:on an average day|per day|a day)$/,
+        'what was the daily rate of metric in period',
+      )
+      .replace(
+        /^for (?:an? )?venture(?: business)? what would (?:the |my )?(initial investment|startup capital|startup budget) be$/,
+        'what was the $1 for venture',
+      );
+    if (confident(masked) !== task) return;
+    // Even the normal form needs confident model agreement and a complete taught example.
+    // No words of the new sentence get a free pass from the original parser.
+    const plan = propose(wording);
+    if (plan?.task === task && plan.stands) return plan;
+  }
+}
+
 // The label proposes a plan, never a value. Only allow extra vocabulary
 // whitelisted by the caller for the matched quantity or record. A word that
 // the exact path could not use must also be explained by the plan. Without
@@ -46,14 +87,13 @@ export function propose(
   extra = '',
   left: Left = () => ({ obstacle: 'unknown' }),
 ): Proposal | undefined {
-  const result = predict(text);
-  if (!result || result.task === 'reject' || result.probability < 0.8 || result.margin < 0.55)
-    return;
-  const words = new Set<string>([...config.allowed[result.task], ...extra.split(' ')]);
+  const task = confident(text);
+  if (!task) return;
+  const words = new Set<string>([...config.allowed[task], ...extra.split(' ')]);
   if (!text.split(' ').every((w) => neutral.has(w) || words.has(w))) return;
-  const stands = standsAsTaught(result.task, text, left);
+  const stands = standsAsTaught(task, text, left);
   // "Total's" is a company, and nothing here is by company. That is another question, and not one
   // whose words could only not be confirmed. So no reading of it is offered either.
   if (!stands && namesOwner(text, left)) return;
-  return { task: result.task, stands };
+  return { task, stands };
 }

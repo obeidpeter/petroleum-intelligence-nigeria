@@ -13,7 +13,7 @@ import { readAndTag } from '../../assistant/pipeline.ts';
 import { spansOf } from '../../assistant/taggers/span.ts';
 import { isPeriod } from '../../shared/periods.ts';
 import { examples, leadIns, tails } from './examples.gen.ts';
-import { wordsOf } from './slots.ts';
+import { sentence, wordsOf } from './slots.ts';
 
 /** Why the exact path could not use a word. */
 export interface Why {
@@ -71,7 +71,7 @@ const ends = (value: PeriodValue): readonly [string, string] | undefined =>
 export function leftOver(question: string, ctx: Context): LeftOver {
   const q = readAndTag(question, ctx);
   const typed = ({ surface }: Token) => wordsOf(surface);
-  const asked = new Set(wordsOf(question));
+  const asked = new Set(wordsOf(sentence(question)));
   const split = (uses: readonly Span[]) => {
     const { blocking } = account(q, { uses });
     const why = new Map<string, Why>();

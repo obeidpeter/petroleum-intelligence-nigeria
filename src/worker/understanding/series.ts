@@ -2,7 +2,7 @@ import type { AskResponse, Context, Operation } from '../../assistant/contract.t
 import { prose } from '../../assistant/respond/blocks.ts';
 import { fromTo, isOrAre, measureInText } from '../../assistant/respond/words.ts';
 import { formatPeriod, periodRange } from '../../shared/periods.ts';
-import { propose, type Found } from './plan.ts';
+import { idiom, propose, type Found, type Idiom } from './plan.ts';
 import { dates, index } from './slots.ts';
 import type { Task } from './model.ts';
 import type { LeftOver } from './usage.ts';
@@ -51,7 +51,94 @@ export const questions: Partial<Record<Task, Wording>> = {
   brief: (name, when) => `Can I have a short briefing on ${name} ${when}?`,
 };
 
+// Phrases with different meanings in isolation. "Where did exports end up" asks for
+// a destination. "Where did the figure for exports end up" asks for the published number.
+const readings: readonly Idiom[] = [
+  [
+    /(?:what|which) (?:figure|number|value) (?:was|is) (?:reported|published|recorded|listed|shown) for metric (?:in|for|during) period/,
+    'point',
+    'what did we record for metric in period',
+  ],
+  [
+    /(?:what (?:was|is) (?:the )?(?:change|difference) in metric|how (?:did|has) metric (?:move|change)|how much did metric (?:move|change)) (?:between period and|from period to) period/,
+    'change',
+    'how much did metric change from period to period',
+  ],
+  [
+    /(?:what (?:was|is) (?:the )?(?:percentage|percent) change in metric|how did metric change in (?:percentage|percent) terms) (?:between period and|from period to) period/,
+    'percent',
+    'percentage change in metric between period and period',
+  ],
+  [
+    /(?:what|which) month (?:in|of|during) period (?:saw|had|recorded) (?:the )?(?:highest|largest|biggest) (?:amount of |volume of |figure for )?metric/,
+    'high',
+    'when was metric highest in period',
+  ],
+  [
+    /(?:what|which) month (?:in|of|during) period (?:saw|had|recorded) (?:the )?(?:lowest|smallest) (?:amount of |volume of |figure for )?metric/,
+    'low',
+    'when was metric lowest in period',
+  ],
+  [
+    /where did (?:the )?(?:figure|number|value) for metric (?:end up|land|finish) (?:in|for) period/,
+    'point',
+    'what did we record for metric in period',
+  ],
+  [
+    /(?:how (?:much|many) (?:metric|metric were reported)|what (?:was|were) (?:the )?(?:figure for )?metric) (?:in|for|during) period according to (?:the )?public (?:records|data|report)/,
+    'point',
+    'what did we record for metric in period',
+  ],
+  [
+    /(?:what (?:was|is) (?:the )?(?:daily rate|daily figure|average daily rate) (?:of|for) metric (?:in|for|during) period|how much metric (?:in|for|during) period (?:on an average day|per day|a day))/,
+    'point',
+    'what did we record for metric in period',
+  ],
+  [
+    /(?:can|should) (?:i |we )?(?:take|read|treat|count) (?:the )?(?:figure for )?metric (?:in|for) period as (?:zero|nil)/,
+    'zero',
+    'was metric really zero in period',
+  ],
+  [
+    /(?:can|should) (?:zero|nil) be (?:taken|used|read) as (?:the )?(?:metric figure|figure for metric) (?:in|for) period/,
+    'zero',
+    'was metric really zero in period',
+  ],
+  [
+    /(?:was|is) (?:the )?period metric (?:actually |really |reported as )?(?:zero|nil)/,
+    'zero',
+    'was metric really zero in period',
+  ],
+  [
+    /(?:draw|show|plot|make|give)(?: me)? (?:a )?(?:line )?(?:chart|graph) (?:of|for|showing) (?:the )?metric (?:covering|from) period (?:to|through) period/,
+    'chart',
+    'plot metric from period to period',
+  ],
+  [
+    /(?:give|send|write|prepare|draft)(?: me)? (?:a )?(?:brief |short )?(?:summary|briefing|brief) (?:of how|on how) metric (?:moved|changed) from period (?:through|to) period/,
+    'brief',
+    'summarise how metric moved from period to period',
+  ],
+  [
+    /(?:i (?:would like|need|want) |give me |send me )?(?:an? )?(?:export|download|spreadsheet|csv)(?: file)? (?:of|for|with) metric from period (?:through|to) period(?: (?:as|in) (?:a )?(?:spreadsheet|csv)(?: file)?)?/,
+    'file',
+    'give me a spreadsheet of metric from period to period',
+  ],
+];
+
 const units = [
+  [
+    /\b(?:in )?thousand tonnes (?:a|per|each) day\b/,
+    'thousand tonnes per day',
+    /^thousand tonnes a day$/,
+    /\bthousand tonnes (a|per) day\b/i,
+  ],
+  [
+    /\b(?:in )?tonnes (?:a|per|each) day\b/,
+    'tonnes per day',
+    /^thousand tonnes a day$/,
+    /\d tonnes (a|per) day\b/i,
+  ],
   [
     /\b(?:barrels (?:per|a|each) day|bpd|b\/d)\b/,
     'barrels per day',
@@ -92,7 +179,13 @@ export function series(
     if (!unit[2].test(m.unit)) return;
     text = text.replace(unit[0], ' ').replace(/\s+/g, ' ').trim();
   }
-  if (found.labels[0]?.startsWith('including ') && !unit?.[1].startsWith('barrels')) return;
+  // Bare "including" or "excluding" is only a production qualifier beside
+  // an explicit daily barrel unit. Never let it supply a metric for trade or storage.
+  if (
+    /^(?:including|excluding|without) /.test(found.labels[0] ?? '') &&
+    (!unit?.[1].startsWith('barrels') || !/\b(?:produce|produced)\b/.test(text))
+  )
+    return;
   if (
     /\b(latest|current|today|why|before|after|yearly|next|annual|since|until|new|previous|or more|and then|every other)\b/.test(
       text,
@@ -100,11 +193,19 @@ export function series(
   )
     return;
   // An isolated year is not an invitation to invent a month or an aggregation.
-  const proposal = propose(
-    text,
-    'difference change compare decrease increase higher lower more than rise fall gap vary vs move moved movement grew fell shift drop biggest largest show put stood stand level amount available published produced produce reported record recorded report put rate count output number daily during listed single quoted readings read data cover out ended were showing see missing percentage percent terms relative zero nil any no',
-    left.figure(m.id),
-  );
+  // A single, explicit month can lead or end the clause. Never move an endpoint
+  // of a range or turn an open date into a single month.
+  const sentence =
+    !time.span && time.periods.length === 1
+      ? text.replace(/^(?:in|for|during) period (.+)$/, '$1 in period')
+      : text;
+  const proposal =
+    idiom(sentence, readings, left.figure(m.id)) ??
+    propose(
+      text,
+      'difference change compare decrease increase higher lower more than rise fall gap vary vs move moved movement grew fell shift drop biggest largest show put stood stand level amount available published produced produce reported record recorded report put rate count output number daily during listed single quoted readings read data cover out ended were showing see missing percentage percent terms relative zero nil any no',
+      left.figure(m.id),
+    );
   if (!proposal) return;
   const { task, stands } = proposal;
   if (/\b(trade|trading|fetch)\b/.test(text) && m.id !== 'price-crude') return;

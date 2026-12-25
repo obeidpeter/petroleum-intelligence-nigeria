@@ -16,15 +16,16 @@ const normal = (s: string) =>
 export const wordsOf = (text: string) =>
   normal(text.replace(/%/g, ' percent ')).split(' ').filter(Boolean);
 
+// Terminal punctuation is not part of the last word in either reader.
+// Preserve internal punctuation so that a second question is never silently joined.
+export const sentence = (text: string) => text.trim().replace(/[?.!]+$/, '');
+
 export function cleanQuestion(raw: string) {
   const q = normal(
-    raw
-      .trim()
-      .replace(/[?.!]+$/, '')
-      .replace(
-        /\b(19[5-9]\d|20\d\d)-(0[1-9]|1[0-2])\b/g,
-        (_, year: string, month: string) => monthNames[Number(month) - 1] + ' ' + year,
-      ),
+    sentence(raw).replace(
+      /\b(19[5-9]\d|20\d\d)-(0[1-9]|1[0-2])\b/g,
+      (_, year: string, month: string) => monthNames[Number(month) - 1] + ' ' + year,
+    ),
   )
     .replace(/%/g, ' percent ')
     .replace(/\s+/g, ' ')
@@ -48,6 +49,16 @@ const extra: Record<string, string[]> = {
     'including condensate',
     'including condensates',
     'oil with condensate',
+    'crude oil with condensate',
+    'crude with condensate',
+    'oil including condensates',
+    'crude oil including condensates',
+    'crude oil plus condensate',
+    'oil and condensates',
+    'oil inclusive of condensates',
+    'oil production including condensate',
+    'crude oil production including condensate',
+    'crude output including condensate',
     'oil plus condensate',
     'crude plus condensates',
     'oil inclusive of condensate',
@@ -57,15 +68,37 @@ const extra: Record<string, string[]> = {
   ],
   crude: [
     'oil excluding condensate',
+    'excluding condensate',
+    'excluding condensates',
+    'without condensate',
     'crude excluding condensate',
     'crude oil without condensate',
     'oil without condensate',
     'crude production excluding condensate',
     'crude output',
+    'oil excluding condensates',
+    'crude oil excluding condensates',
+    'crude without condensate',
+    'crude oil production excluding condensate',
+    'oil production excluding condensate',
     'crude oil',
   ],
-  'rigs-active': ['rigs were active', 'rigs in operation', 'rigs working', 'operating rigs'],
+  'crude-to-refineries': [
+    'crude did refineries receive',
+    'crude oil did refineries receive',
+    'crude did nigerian refineries receive',
+    'crude was delivered to refineries',
+    'crude was received by refineries',
+  ],
+  'rigs-active': [
+    'active rig count',
+    'rigs were active',
+    'rigs in operation',
+    'rigs working',
+    'operating rigs',
+  ],
   'rigs-standby': [
+    'standby rig count',
     'rigs were on standby',
     'rigs were standing by',
     'rigs on stand by',
@@ -73,8 +106,13 @@ const extra: Record<string, string[]> = {
     'rigs standing by',
     'standby rigs',
   ],
-  'rigs-stacked': ['rigs were stacked'],
-  'rigs-moving': ['rigs were moving'],
+  'rigs-stacked': ['rigs were stacked', 'stacked rig count'],
+  'rigs-moving': [
+    'rigs were moving',
+    'rigs were in transit',
+    'rigs were on the move',
+    'moving rig count',
+  ],
   'gas-flared': ['gas was flared', 'gas did nigeria flare', 'gas burnt off', 'gas burned off'],
   'gas-utilised': ['gas was utilised', 'gas was utilized', 'utilized gas', 'gas utilized'],
   'gas-field-use': ['gas used in the field', 'gas for field use'],

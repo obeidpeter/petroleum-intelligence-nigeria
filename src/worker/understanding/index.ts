@@ -7,8 +7,9 @@ import type { AskResponse } from '../../assistant/contract.ts';
 import { prose } from '../../assistant/respond/blocks.ts';
 import { askedInText } from '../../shared/asking.ts';
 import type { SiteData } from '../../shared/types.ts';
+import { clarify } from './clarify.ts';
 import { isOffer, type Found, type Offer } from './plan.ts';
-import { business, facility, glossary, regulator } from './records.ts';
+import { business, facility, glossary, interview, regulator } from './records.ts';
 import { series } from './series.ts';
 import { cleanQuestion } from './slots.ts';
 import { leftOver } from './usage.ts';
@@ -42,28 +43,58 @@ export function answer(data: SiteData, question: string, options: AnswerOptions)
     base.kind === 'help'
   )
     return base;
-  const issuer =
-    base.kind === 'answer' && base.query.entities.includes('guide/pia-service-permits');
-  const output =
-    base.kind === 'answer' &&
-    base.query.intent === 'series' &&
-    base.query.measures.length === 1 &&
-    /\b(graph|plot|chart|briefing|brief|csv|spreadsheet|download|export)\b/i.test(question) &&
-    !base.links.some((l) => l.href.startsWith('/api/series.csv?'));
-  if (!issuer && !output && base.kind !== 'not_covered') return base;
-  if (
-    !output &&
-    (base.coverage ||
-      base.query.periods.length ||
-      base.query.intent === 'series' ||
-      base.title === 'That question could not be answered')
-  )
-    return base;
-  const q = cleanQuestion(question);
-  if (!q) return base;
+  const ctx = contextFor(data, options.now, options.role);
+  const ask = (s: string) => exact(data, s, options);
   try {
-    const ctx = contextFor(data, options.now, options.role);
-    const ask = (s: string) => exact(data, s, options);
+    if (base.title === 'That question could not be answered') return base;
+    const questionBack = clarify(question, base, ctx, ask);
+    if (questionBack) return questionBack;
+    const q = cleanQuestion(question);
+    if (!q) return base;
+    if (!/[’']s\b/i.test(question) && !base.coverage && !base.query.periods.length) {
+      if ((base.kind === 'not_covered' || base.query.intent === 'route') && /\bbefore\b/.test(q)) {
+        const r = interview(q, ctx, ask, base);
+        if (r) return r;
+      }
+      if (
+        base.query.intent === 'glossary' &&
+        base.query.entities.length === 1 &&
+        /\b(?:apart|distinguishes)\b/.test(q)
+      ) {
+        const both = glossary(q, ctx, ask, leftOver(question, ctx));
+        if (
+          both &&
+          !isOffer(both) &&
+          both.query.operation === 'compare' &&
+          both.query.entities.includes(base.query.entities[0]!)
+        )
+          return both;
+      }
+    }
+    // A note on a blank sheet may answer "why". For "is it zero?" show the actual
+    // missing row with its own note, never a substituted value.
+    if (base.query.intent === 'meta' && /\b(?:zero|nil)\b/.test(q)) {
+      const missing = series(q, ctx, ask, leftOver(question, ctx));
+      if (
+        missing &&
+        !isOffer(missing) &&
+        missing.kind === 'not_covered' &&
+        missing.query.operation === 'point'
+      )
+        return missing;
+    }
+    const issuer =
+      base.kind === 'answer' && base.query.entities.includes('guide/pia-service-permits');
+    const output =
+      base.kind === 'answer' &&
+      base.query.intent === 'series' &&
+      base.query.measures.length === 1 &&
+      /\b(graph|plot|chart|briefing|brief|csv|spreadsheet|download|export)\b/i.test(question) &&
+      !base.links.some((l) => l.href.startsWith('/api/series.csv?'));
+    if (!issuer && !output && base.kind !== 'not_covered') return base;
+    if (!output && (base.coverage || base.query.periods.length || base.query.intent === 'series'))
+      return base;
+
     // The words that a proposed reading would leave out. Each route checks how they stand.
     const left = leftOver(question, ctx);
     // A request whose words could not be confirmed is a question back, and only after a refusal.
