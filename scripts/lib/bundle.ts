@@ -10,6 +10,7 @@ import { DataError, describeProblem } from '../../src/data/validate.ts';
 import { date } from '../../src/data/schema.ts';
 import type { ClientFiles } from '../../src/shared/rendering.ts';
 import { checkExtractors } from './extractors.ts';
+import { writeExamples } from './examples.ts';
 import { listIslands, makeIndexes, writeIndexes } from './indexes.ts';
 import { writeWords } from './words.ts';
 import { FileCollection } from './static-files.ts';
@@ -60,6 +61,7 @@ export async function build({
   if (unknown.length) throw new DataError(unknown.map(describeProblem));
   await writeIndexes(root);
   await writeWords(root);
+  await writeExamples(root);
   const lists = await testLists(extraPages);
 
   const client = await bundleClient(lists, extraPages);

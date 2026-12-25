@@ -289,7 +289,8 @@ test('a failure gives an id to the visitor and one log line without the question
 
   assert.equal(log.mock.callCount(), 1);
   const line = String(log.mock.calls[0]?.arguments[0]);
-  assert.doesNotMatch(line, /\n|secret|oil|ada|192\.0/);
+  // The id is made by chance, and now and then its letters spell "ada".
+  assert.doesNotMatch(line.replace(body.requestId, ''), /\n|secret|oil|ada|192\.0/);
   const { places, ...rest } = JSON.parse(line) as { places: string[] };
   assert.deepEqual(rest, {
     event: 'request-failed',

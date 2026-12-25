@@ -4,6 +4,7 @@ import { periodRange } from '../../shared/periods.ts';
 import { propose } from './plan.ts';
 import { dates, index } from './slots.ts';
 import type { Task } from './model.ts';
+import type { LeftOver } from './usage.ts';
 
 const commands: Partial<Record<Task, [RegExp, string, Operation?]>> = {
   point: [/\bmetric\b/, 'What was', 'point'],
@@ -42,13 +43,17 @@ const units = [
   [/\b(?:in )?mmscf\b/, '', /^MMSCF$/, /\bMMSCF\b/i],
 ] as const;
 
-export function series(q: string, ctx: Context, ask: (s: string) => AskResponse) {
+export function series(q: string, ctx: Context, ask: (s: string) => AskResponse, left: LeftOver) {
   const time = dates(q);
   if (!time) return;
   const found = index(ctx).metric.match(time.text, 'metric');
   if (!found || found.ids.length !== 1) return;
   const m = ctx.measures.get(found.ids[0]!)?.measure;
   if (!m) return;
+  // "How much was crude oil in March": the exact path reads this as a question about a price.
+  if (left.asksPrice && m.id !== 'price-crude') return;
+  // "When was crude oil highest": there the exact path reads the price as well, and for certain.
+  if (left.readsAnother(m.id, found.labels.join(' '))) return;
   let text = found.text;
   const unit = units.find(([pattern]) => pattern.test(text));
   if (unit) {
@@ -66,6 +71,7 @@ export function series(q: string, ctx: Context, ask: (s: string) => AskResponse)
   const task = propose(
     text,
     'difference change compare decrease increase higher lower more than rise fall gap vary vs move moved movement grew fell shift drop biggest largest show put stood stand level amount available published produced produce reported record recorded report put rate count output number daily during listed single quoted readings read data cover out ended were showing see missing percentage percent terms relative zero nil any no',
+    left.figure(m.id),
   );
   if (!task) return;
   if (/\b(trade|trading|fetch)\b/.test(text) && m.id !== 'price-crude') return;
@@ -112,6 +118,13 @@ export function series(q: string, ctx: Context, ask: (s: string) => AskResponse)
   const first = time.periods[0]!,
     last = time.periods.at(-1)!;
   const periods = pair ? time.periods : periodRange(first, last);
+  // Both readers must find the same months. To the exact path, "from March 2025" runs to the
+  // latest month, and here it would be March alone. And "in March and in June" is two months to
+  // it, not the four from March to June. Only a comparison takes the two ends of a range.
+  const named = new Set(
+    left.times?.flatMap(([from, to]) => (pair ? [from, to] : periodRange(from, to))),
+  );
+  if (named.size !== new Set(periods).size || !periods.every((period) => named.has(period))) return;
   if (periods.length > 120 || periods.some((p) => p > ctx.now.slice(0, 7))) return;
   const span =
     single || first === last
