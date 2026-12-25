@@ -211,10 +211,9 @@
   {
     "id": "meta-022",
     "question": "What changed since the last update?",
-    "status": "pending",
-    "pendingOn": "history",
+    "status": "active",
     "origin": "persona",
     "expect": { "kind": "answer", "intent": "meta" },
-    "note": "Needs release records and the changes page."
+    "note": "Answered from data/changes/ with the newest entries first."
   }
 ]

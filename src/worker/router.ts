@@ -1,6 +1,7 @@
 import type { ClientFiles, Pages } from '../shared/rendering.ts';
 import type { SiteData } from '../shared/types.ts';
 import { ask } from './handlers/ask.ts';
+import { exportSeries } from './handlers/series-export.ts';
 import { feed } from './handlers/feed.ts';
 import { find } from './handlers/find.ts';
 import { health } from './handlers/health.ts';
@@ -8,6 +9,7 @@ import { notFound } from './handlers/not-found.ts';
 import { page } from './handlers/page.ts';
 import { permissions } from './handlers/permissions.ts';
 import { restrictedCheck } from './handlers/restricted-check.ts';
+import { sitemap } from './handlers/sitemap.ts';
 import { staticFile } from './handlers/static-file.ts';
 import { cacheControl, securityHeaders } from './headers.ts';
 import { reportError } from './report-error.ts';
@@ -56,8 +58,10 @@ const routes = new Map<string, Methods>([
   ['/api/permissions', { GET: permissions }],
   ['/api/restricted-check', { GET: restrictedCheck }],
   ['/api/ask', { POST: ask }],
+  ['/api/series.csv', { GET: exportSeries }],
   ['/api/find', { GET: find }],
   ['/feed.xml', { GET: feed }],
+  ['/sitemap.xml', { GET: sitemap }],
   ['/healthz', { GET: health }],
 ]);
 

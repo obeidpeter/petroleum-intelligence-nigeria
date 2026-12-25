@@ -14,3 +14,9 @@ export const upstream =
   '(oil|gas|marginal)? ?fields?|upstream|oil production|(oil|gas) wells?|drilling';
 export const middle = 'pipelines?|depots?|refiner(y|ies)|midstream|terminals?';
 export const retail = `${station}|downstream|retail|fuel distribution`;
+export const licence = 'licen[cs]es?';
+export const company = 'compan(y|ies)';
+export const family =
+  'father|mother|brother|sister|uncle|friend|boss|company|firm|partner|team|town|village|street|area';
+export const months =
+  'january|february|march|april|may|june|july|august|september|october|november|december';

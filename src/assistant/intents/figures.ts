@@ -12,8 +12,8 @@ import type {
   SeriesView,
   Span,
 } from '../contract.ts';
-import { isPartOf, newest, monthsAskedFor, overall, point, viewIn } from '../engine/index.ts';
-import { calcOf, statOf, prose, viewsTable } from '../respond/blocks.ts';
+import { isPartOf, monthsAskedFor, overall, point, viewIn } from '../engine/index.ts';
+import { calcOf, latestValue, statOf, prose, viewsTable } from '../respond/blocks.ts';
 import { isOrAre, listOf, nameInText, textOf, capital } from '../respond/words.ts';
 import { unique } from '../../shared/unique.ts';
 
@@ -187,7 +187,7 @@ export function missingBlocks(parts: readonly Part[]): Block[] {
   const lines = parts.map((part) => {
     const { view, months } = part;
     const last = view.latest
-      ? ` The latest month is ${formatPeriods([view.latest])}: ${textOf(newest(view))}.`
+      ? ` The latest month is ${formatPeriods([view.latest])}: ${latestValue(view)}.`
       : '';
     return `There is no figure for ${nameOf(part)} in ${formatPeriods(months)}.${last}`;
   });
@@ -284,13 +284,19 @@ export function publishedBlocks(view: SeriesView, month: string, unit: string): 
   const isDaily = (text: string) => readUnit(text)?.per === 'day';
   const days = daysInMonth(month);
   const steps = [
-    `The source gives ${textOf(result)} for ${nameInText(measure)}, ${formatPeriods([month])}.`,
+    `${measure.formula ? 'The calculation gives' : 'The source gives'} ${textOf(result)} for ${nameInText(measure)}, ${formatPeriods([month])}.`,
     isDaily(measure.unit) === isDaily(unit)
       ? undefined
       : `It is ${isDaily(unit) ? 'divided' : 'multiplied'} by the ${days} days of the month.`,
     factorText(measure.unit, unit),
   ];
-  return [calcOf('As published', steps.filter(Boolean).join(' '), result)];
+  return [
+    calcOf(
+      measure.formula ? 'Calculated before conversion' : 'As published',
+      steps.filter(Boolean).join(' '),
+      result,
+    ),
+  ];
 }
 
 /** Whether all are in one unit. */

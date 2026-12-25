@@ -24,7 +24,18 @@ const mostOfKind = 14;
 const mostAtSea = 10;
 const mostRoutes = 6;
 
+const stateCache = oncePer<Site, WeakMap<State, StateProps>>(() => new WeakMap());
+
 export function loadState(site: Site, state: State): StateProps {
+  const cache = stateCache(site);
+  const cached = cache.get(state);
+  if (cached) return cached;
+  const props = buildState(site, state);
+  cache.set(state, props);
+  return props;
+}
+
+function buildState(site: Site, state: State): StateProps {
   const summary = summaryOf(site, state.id);
   const { count, running, kinds } = summary;
   const own = kinds.flatMap(({ records }) => records);

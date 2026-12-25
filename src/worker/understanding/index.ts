@@ -1,0 +1,196 @@
+// Interpret a bounded request after the exact path. Missing source rows,
+// access decisions and unresolved ambiguities cannot turn into facts.
+import { toAsk } from '../../assistant/account/refuse.ts';
+import { answer as exact, type AnswerOptions } from '../../assistant/index.ts';
+import { contextFor } from '../../assistant/pipeline.ts';
+import type { AskResponse } from '../../assistant/contract.ts';
+import { prose } from '../../assistant/respond/blocks.ts';
+import { askedInText } from '../../shared/asking.ts';
+import type { SiteData } from '../../shared/types.ts';
+import { clarify } from './clarify.ts';
+import { isOffer, type Found, type Offer } from './plan.ts';
+import { business, facility, glossary, interview, regulator } from './records.ts';
+import { series } from './series.ts';
+import { cleanQuestion } from './slots.ts';
+import { leftOver } from './usage.ts';
+
+/** The page finds a question in a text by these signs. One that it would cut short is not offered. */
+const whole = new RegExp(`^${askedInText.source}$`, 'u');
+
+/**
+ * The refusal of the exact path, with the request that the model read as a question to ask. It
+ * stands first, in the place of the example that the exact path ends a refusal with. Nothing else
+ * changes: the reply stays a refusal, says which words stood in the way, and has no figure. The
+ * page shows a question after a colon as a button, and pressing it asks the exact path.
+ */
+function withOffer(base: AskResponse, { offer }: Offer): AskResponse {
+  if (base.kind !== 'not_covered' || !whole.test(offer)) return base;
+  return {
+    ...base,
+    blocks: [
+      prose(toAsk, `Did you mean: ${offer}`),
+      ...base.blocks.filter(({ label }) => label !== toAsk),
+    ],
+  };
+}
+
+export function answer(data: SiteData, question: string, options: AnswerOptions): AskResponse {
+  const base = exact(data, question, options);
+  if (
+    base.kind === 'denied' ||
+    base.query.intent === 'restricted' ||
+    base.kind === 'clarify' ||
+    base.kind === 'help'
+  )
+    return base;
+  // The exact reader already caught and reported this failure. Reopening a broken
+  // dataset here would throw a second time and bypass its safe response.
+  if (base.title === 'That question could not be answered') return base;
+  try {
+    const ctx = contextFor(data, options.now, options.role);
+    const ask = (s: string) => exact(data, s, options);
+    const questionBack = clarify(question, base, ctx, ask);
+    if (questionBack) return questionBack;
+    const q = cleanQuestion(question);
+    if (!q) return base;
+    if (!/[’']s\b/i.test(question) && !base.coverage && !base.query.periods.length) {
+      if ((base.kind === 'not_covered' || base.query.intent === 'route') && /\bbefore\b/.test(q)) {
+        const r = interview(q, ctx, ask, base);
+        if (r) return r;
+      }
+      if (
+        base.query.intent === 'glossary' &&
+        base.query.entities.length === 1 &&
+        /\b(?:apart|distinguishes)\b/.test(q)
+      ) {
+        const both = glossary(q, ctx, ask, leftOver(question, ctx));
+        if (
+          both &&
+          !isOffer(both) &&
+          both.query.operation === 'compare' &&
+          both.query.entities.includes(base.query.entities[0]!)
+        )
+          return both;
+      }
+    }
+    if (
+      base.kind === 'answer' &&
+      base.query.intent === 'route' &&
+      /\b(?:working capital|operating cash|initial investment|startup capital)\b/.test(q) &&
+      !/[’']s\b/i.test(question)
+    ) {
+      const budget = business(q, ctx, ask, leftOver(question, ctx));
+      if (
+        budget &&
+        !isOffer(budget) &&
+        budget.query.operation === 'range' &&
+        budget.query.entities.length === 1 &&
+        base.query.entities.includes(budget.query.entities[0]!)
+      )
+        return budget;
+    }
+    if (
+      base.query.operation === 'list' &&
+      base.query.periods.length === 1 &&
+      /\b(?:number|figure|value) (?:was|is) (?:reported|published|listed|recorded|shown)\b/.test(q)
+    ) {
+      const point = series(q, ctx, ask, leftOver(question, ctx));
+      if (
+        point &&
+        !isOffer(point) &&
+        point.query.operation === 'point' &&
+        point.query.measures.join() === base.query.measures.join() &&
+        point.query.periods.join() === base.query.periods.join()
+      )
+        return point;
+    }
+    const retail = /\b(?:litre|liter) of (diesel|petrol|pms|ago) retail for\b/.exec(q);
+    if (base.kind === 'not_covered' && retail && !base.query.topic && !base.coverage) {
+      const missing = ask('What is the retail price of ' + retail[1] + '?');
+      if (missing.kind === 'not_covered' && missing.query.topic === 'fuel-prices') return missing;
+    }
+    // A note on a blank sheet may answer "why". For "is it zero?" show the actual
+    // missing row with its own note, never a substituted value.
+    if (base.query.intent === 'meta' && /\b(?:zero|nil)\b/.test(q)) {
+      const missing = series(q, ctx, ask, leftOver(question, ctx));
+      if (
+        missing &&
+        !isOffer(missing) &&
+        missing.kind === 'not_covered' &&
+        missing.query.operation === 'point'
+      )
+        return missing;
+    }
+    const issuer =
+      base.kind === 'answer' && base.query.entities.includes('guide/pia-service-permits');
+    const output =
+      base.kind === 'answer' &&
+      base.query.intent === 'series' &&
+      base.query.measures.length === 1 &&
+      /\b(graph|plot|chart|briefing|brief|csv|spreadsheet|download|export)\b/i.test(question) &&
+      !base.links.some((l) => l.href.startsWith('/api/series.csv?'));
+    if (!issuer && !output && base.kind !== 'not_covered') return base;
+    if (!output && (base.coverage || base.query.periods.length || base.query.intent === 'series'))
+      return base;
+
+    // The words that a proposed reading would leave out. Each route checks how they stand.
+    const left = leftOver(question, ctx);
+    // A request whose words could not be confirmed is a question back, and only after a refusal.
+    const settle = (found: Found): AskResponse =>
+      isOffer(found) ? withOffer(base, found) : (found ?? base);
+    if (base.query.topic) {
+      // A definition or a design rating is not a request for real-time activity
+      // or an estimate of reserves. Only accept a complete, sourced record answer.
+      if (
+        base.query.topic === 'reserves' &&
+        /\b(?:apart|distinguishes|difference|differ)\b/.test(q)
+      ) {
+        const pair = glossary(q, ctx, ask, left);
+        if (pair && !isOffer(pair) && pair.query.operation === 'compare') return pair;
+      }
+      if (
+        base.query.topic === 'asset-activity' &&
+        /\b(?:designed|meant|built) to (?:carry|process|handle|transport)\b/.test(q)
+      ) {
+        const record = facility(q, ctx, ask, left);
+        if (record && !isOffer(record) && record.kind === 'answer' && record.citations.length)
+          return record;
+      }
+      if (base.query.topic === 'demand')
+        return settle(business(q, ctx, ask, left, base.query.topic));
+      if (base.query.topic === 'undefined-term' && q.includes('fee'))
+        return settle(regulator(q, ctx, ask, left));
+      if (
+        base.query.topic === 'asset-activity' &&
+        /\b(products?|liquids?)\b/.test(q) &&
+        /\b(through|handle|handles)\b/.test(q)
+      )
+        return settle(facility(q, ctx, ask, left));
+      return base;
+    }
+    if (issuer) return settle(regulator(q, ctx, ask, left));
+    if (output) {
+      const r = series(q, ctx, ask, left);
+      return r &&
+        !isOffer(r) &&
+        r.kind === 'answer' &&
+        r.query.measures[0] === base.query.measures[0] &&
+        r.links.some((l) => l.href.startsWith('/api/series.csv?'))
+        ? r
+        : base;
+    }
+    // The reply of a later route goes before a question that an earlier one could only offer.
+    let offer: Found;
+    for (const route of [series, regulator, facility, business, glossary]) {
+      const found = route(q, ctx, ask, left);
+      if (!isOffer(found)) {
+        if (found) return found;
+      } else offer ??= found;
+    }
+    return settle(offer);
+  } catch (error) {
+    if (!options.onError) throw error;
+    options.onError(error);
+    return base;
+  }
+}

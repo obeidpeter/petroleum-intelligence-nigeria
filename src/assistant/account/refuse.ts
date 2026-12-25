@@ -177,6 +177,12 @@ const dayIn = ({ span }: LeftOver) =>
     ? span.value
     : undefined;
 
+/**
+ * The label of the block that ends a refusal with a question to ask. The worker puts a better
+ * question there when it has one, see src/worker/understanding/index.ts.
+ */
+export const toAsk = 'What you can ask';
+
 /** A question like this one that has an answer, with the month or the year that the question names. */
 function whatToAsk(
   ids: readonly string[],
@@ -188,7 +194,7 @@ function whatToAsk(
   if (!view || !month)
     return [
       prose(
-        'What you can ask',
+        toAsk,
         'Please try other words. The site has monthly figures, a map of facilities, permits and fees, the rules of the Petroleum Industry Act and the meaning of terms.',
       ),
     ];
@@ -196,7 +202,7 @@ function whatToAsk(
   const isYear = /^20\d\d$/.test(time) && [...view.points.keys()].some((it) => it.startsWith(time));
   return [
     prose(
-      'What you can ask',
+      toAsk,
       `The site has national figures by month. For example, ask "${isYear ? example.replace(formatPeriod(month), time) : example}"`,
     ),
   ];

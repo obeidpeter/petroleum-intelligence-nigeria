@@ -19,8 +19,9 @@
     "decidedOn": "2026-12-23"
   },
   "link": {
-    "status": "ok",
-    "checkedOn": "2026-12-23"
+    "status": "dead",
+    "checkedOn": "2026-12-25",
+    "note": "There is nothing at the address (HTTP 404)."
   },
   "publishedOn": "2020-01-22"
 }

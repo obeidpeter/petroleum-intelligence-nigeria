@@ -27,6 +27,9 @@ export const noQuery: ParsedQuery = {
   entities: [],
 };
 
+/** Empty reading notes when a reply introduces no spelling corrections or ignored words. */
+export const noReading = { corrections: [], notUsed: [] } as const;
+
 /** A sentence or block that may be left out: `isPlanned && 'It is planned.'`. */
 export type Maybe<Item> = Item | false | undefined | '';
 
@@ -83,13 +86,20 @@ export const prose = (label: string, text: string): Block => ({ type: 'text', la
 export const covers = ({ description }: { description: string }): Block =>
   prose('What it covers', description);
 
+/** The fallback is outside the requested period, so its own status belongs beside its value. */
+export function latestValue(view: SeriesView): string {
+  const result = newest(view);
+  const status = result.points[0]?.status;
+  return textOf(result) + (status && status !== 'reported' ? ` (${status})` : '');
+}
+
 /** For a refusal: the newest figure under its own name, never in the place of the one asked for. */
 export function latestMonth(view: SeriesView): Block {
   const { first, latest } = view;
   return first && latest
     ? prose(
         'Latest published month',
-        `${formatPeriod(latest)}: ${textOf(newest(view))}. The figures here begin in ${formatPeriod(first)}.`,
+        `${formatPeriod(latest)}: ${latestValue(view)}. The figures here begin in ${formatPeriod(first)}.`,
       )
     : prose('Why', 'No month of this measure is published yet.');
 }

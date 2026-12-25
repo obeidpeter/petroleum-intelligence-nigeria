@@ -4,6 +4,91 @@
 
 **The one rule.** Never show a figure for another question than the one asked. A refusal or a question back is always better. When the only words left over are ordinary ones that cannot change what is meant, the reply is given and says first which words were not understood, see [Word accounting](#word-accounting).
 
+## Interpreting requests in the private Site
+
+Both the form and the JSON endpoint call `src/worker/understanding/index.ts`. The normal calculator runs first, including its existing bigram request classifier. A local Transformer can then propose a more specific reading of an unresolved question. It can also recover an explicit chart, export or briefing when the first response supplied a figure for the same series, or add the issuing regulator to a service permit answer. No hosted model, API credentials, question logs, browser downloads or external inference calls are required.
+
+The encoder is a specialist English language model for understanding questions. It has two self-attention blocks, four heads, width 48 and 67,228 inference parameters. Training predicts masked tokens and classifies requests into 27 tasks including abstention. The worker ships only the quantised encoder and classification head. The output is a task label. The model cannot compose text, estimate amounts, change permissions, browse documents or make new queries.
+
+1. The exact answer path handles access control. Denials, restricted records, help, clarifications and existing explanations for missing observations stay with it.
+2. Named records, supported dates and units are resolved from the snapshot. The encoder sees words and placeholders. Repeated records, nonunique aliases and unknown qualifiers disqualify a proposed rephrasing. At most 31 words plus a start marker reach the encoder.
+3. The top label needs a score of at least 0.80 and a lead of 0.55 over the next label. These scores rank wording only. They cannot measure factual accuracy. The proposed operation must satisfy its own checks on vocabulary, dates, scope and units. It must also explain every word that the exact path could not use. The next section describes this check. A request that fails only this check is not answered. It is offered as a question to ask, see [The reading as a question to ask](#the-reading-as-a-question-to-ask).
+4. A canonical question goes to the existing engine with the same day and role. A numerical result needs the exact requested measure and months. The router checks the operation, requested units or output format and citations. Definitions, infrastructure descriptions, map precision and permit issuers use the corresponding public record and the existing response validator. Missing observations retain their source notes.
+5. An inference error in production leaves the original response available. Removing the worker wrapper and reverting the matching test subject restores the previous path. The calculator, data files, frontend and access settings are separate.
+
+### Words that the exact path could not use
+
+A question reaches the model because the exact path could not use some of its words. The model proposes a request that leaves those words out. A list of allowed words cannot tell whether that is right. After "what did we", "record" asks for a figure. After "a", it asks whether the figure was the highest ever. So `src/worker/understanding/usage.ts` asks the exact path which words it could not use, and the proposed request must explain each of them.
+
+- Without its names and dates, the question must read like one example of the proposed request, or like one reviewed wording. The start of one example and the end of another make no example. "How many days could the stock last" does not teach "how many rigs could there be".
+- A word may be added to the example when the exact path used it, or reads nothing in it. For a figure, the same holds for a word in which the exact path reads the proposed calculation, such as "average" for a mean. It holds for "no" in a question whether there was any, and for "recorded" and "listed".
+- A question about a figure needs no example when every word may be added in this way and one of them says what is proposed: the calculation, or "no". A briefing, a file, a comparison and every question about a record always need an example.
+- Words that `train.py` swaps count as one word, and so do "is", "was" and "are". "The" and "our" are ignored. "In", "for" and the like before a name may differ or be missing. An example may lose its opening "what is": "Purpose of the terminal?".
+- The starts and ends that `train.py` puts around the examples may stand around the question. "On the platform" is the exception. It may mean a platform at sea, and no figure is by platform.
+
+Some words have a second sense, and then they are no example.
+
+- "Average" may stand where an example has "mean". "Mean" as a verb may not stand for "average": "what does gas flared mean" asks what it is.
+- A word written as an owner, such as "Total's", is a name. No figure and no record is by company, so the question is refused.
+- In a question about a record, "data", "figures", "report" and the like count as words: the data on a refinery is not the refinery. So does a second question, as in "what does the terminal handle and how much".
+- Two examples of the training are left out, in `otherSense`. "Where did gas exports end up" asks for a destination. "What volume can the terminal hold" asks for storage, and the record has what passes through in a day.
+
+Four more rules apply to a figure.
+
+- Both readers must find the same months. To the exact path, "from March 2025" runs to the latest month, so March alone is no answer. "In March and in June" is two months to it, so the four months from March to June are no answer either. Only a comparison takes the two ends of a range. "On record" and "ever" are every month to the exact path. They name no date, and their words need an example like any others.
+- A word in which the exact path read another figure than the proposed one is left over.
+- Where the exact path is sure of another figure in the very words of the proposed name, there is no plan. In "when was crude oil highest", it reads the price.
+- "How much was crude oil" asks the exact path for a price, so only the price series may answer it.
+
+`scripts/generate.ts` writes the examples for the worker to `src/worker/understanding/examples.gen.ts`. It reads them from `corpus.txt` and from the lists `prefixes` and `suffixes` in `train.py`, so the worker and the training cannot drift apart. A fair wording that is refused can be added to `reviewed` in `usage.ts`, once someone has checked that it asks for the same as the examples of its request, whatever name is filled in. This needs no new weights. A test makes sure that the model proposes the request for every reviewed wording. `tests/unit/worker/usage.test.ts` also holds questions that must get no figure, and rewordings that must still be answered.
+
+The check errs towards refusal. A new wording that is fair gets no figure, like one that is not, until it is reviewed. Some training forms are refused as well once real names are filled in. "How much was crude oil in March 2025?" is one: the exact path reads a price in it.
+
+The check follows the exact path where it reads a question in its own way. "Was gas flared at its lowest in 2025?" gets the lowest month of 2025 from the exact path, and the same question with "as reported" at its end gets it through the model.
+
+### The reading as a question to ask
+
+A request that passes the scores and the list of allowed words, but leaves a word unexplained, is never answered. The words may still mean what the model reads in them, and a bare refusal would leave a fair question with nothing. So the reply is a question back with that reading:
+
+> Did you mean: What was the lowest month for crude received by refineries from March to November 2026?
+
+The reply is the refusal of the exact path. The kind stays `not_covered`, and the title, the reading, the words that stood in the way, the links and `query` are unchanged. One block is new. It stands first, it has the label "What you can ask", and it takes the place of the example that the exact path ends a refusal with. The page shows a question after a colon in a refusal as a button, see `questionsIn()` in `src/web/components/answer/read.ts`. Pressing it asks that question, and the exact path answers it on its own. The visitor decides whether the reading is right, and a wrong one costs a look and shows no figure. "June 2026 jet fuel stock, how many days?" is offered "What was aviation fuel stock in June 2026?", and that gives the days of stock.
+
+- **The question is in the words of the site.** `questions` in `series.ts` has one wording for each request about a figure. It is filled with the name that a sentence has for the figure (`measureInText()`), its months, and the unit if one was asked for. The routes in `records.ts` have a wording for each fact of a plant, a business and a term, for the regulator of the service permits and for the fee for a truck.
+- **It is asked before it is offered.** The worker asks the exact path this question and checks the reply as it checks the reply to a request that stands: the same figure, months and calculation with a source, or the same record with the fact that was asked for. Anything else, and nothing is offered. So there is no offer for a month without a figure, for the total of a count or for the average of a share. A test asks every wording for every figure.
+- **The offer has no figure and no fact.** It is made of the names and the months, and the reply to it is thrown away. The refusal cites what the exact path cited before, which is nothing for a figure.
+- **Another question is refused outright.** There is no offer when the two readers find different months, when the exact path reads a price ("how much was crude oil"), when it is sure of another figure in the words of the name ("when was crude oil highest"), or when a word that it could not use is written as an owner ("Total's"). There the visitor asked for something that the reading leaves out. An offer is for words that could not be confirmed.
+- **A reply goes before an offer.** The routes are tried in turn, and the reply of a later one goes before the question of an earlier one. Only a refusal gets an offer. An answer of the exact path that the model may extend, with a chart, a file, a briefing or the regulator of a permit, stays as it is.
+- **Without a plan there is no offer.** A word outside the list of allowed words, such as "roughly" or "quick", or a score below the bar still gets the refusal alone.
+
+The reply is not of the kind `clarify`. A question back of that kind needs at least two complete questions to choose from, and the model has one reading, so the second would have to be made up. A refusal already ends with a question to ask, and the page shows it as a button. The offer takes that place, and every test and count still sees the refusal that it is. `tests/unit/worker/offer.test.ts` holds rewordings that must get their question, and what pressing it gives.
+
+### Reproducing the language model
+
+The Node build uses the checked-in weights. Retraining is optional. Use an isolated Python environment with CPU PyTorch 2.8.0 and NumPy 2.3.5. From the repository root, run the following commands.
+
+```sh
+python3 scripts/understanding/train.py
+node --test tests/unit/worker/understanding.test.ts
+npm run typecheck
+npm run build
+npm run test:golden
+```
+
+`scripts/understanding/corpus.txt` has 481 delexicalised forms augmented into 7,215 training rows with seed 7421. Exclude evaluation prompts and real question logs. The generator writes `src/worker/understanding/weights.ts` with a corpus checksum and the learned vocabulary for each task. When retraining, compare the printed PyTorch label and score samples to the TypeScript checks and investigate drift before accepting any new weights. The test subject uses the same wrapper as the live worker. The calculator tests exercise the underlying engine separately.
+
+Measure generalisation by freezing the worker and training files, preparing new questions and source expectations before inspecting answers, and running identical inputs against both versions. Report unfamiliar questions separately from training examples and regression checks. Include colloquial requests, hard negatives, real missing rows, permission checks and requests for multiple entities. A cautious fallback on an answerable question counts as a miss. Exact wording can still defeat this model. Scores on development examples do not establish how it will perform on ministry traffic.
+
+## Existing calculation and interpretation path
+
+The public entry point runs the existing trace first. Denied requests are final. For the remaining requests a small local bigram language model in `language.ts` scores competing request types from curated phrase examples. This model uses only the remaining words after the parser identifies the measures and dates. It has no external service, user history, access to the source records or ability to generate figures. Its score margin is an abstention rule, not a probability of factual correctness.
+
+`analysis-request.ts` validates operation cues, measure count, period, allowed wording, geography and polarity. It asks for clarification on an unspecified price or gas figure. For an accepted request, `engine/` calculates the numbers, and `respond/` adds methods, source ids and coverage. A dated single-series chart, CSV or briefing includes the underlying monthly rows. The chart leaves missing values blank. The export uses published units and includes provenance, status and revisions. Its public endpoint accepts only one known measure and two ordered month keys, with a limit of 360 months. Incomplete periods remain visible.
+
+For other requests `facilities.ts`, `guidance.ts` and `quantities.ts` resolve supported record attributes and common paraphrases. Rephrasing is limited to one pass through the original parser under the same role. When scope cannot be resolved, the initial response stands. The visitor can still use the separate data pages.
+
+See [evaluation](assistant-evaluation.md) for a rotated set of direct lookups and how to run external questions. Report these scores separately from regression results. The grader checks forbidden claims in generated text separately from publisher titles. Changing an attribution title alone should not change whether the assistant made a forbidden claim.
+
 ## From a question to an answer
 
 | Step                 | Where                | What happens                                                                                                                                                                                                                                                            |
@@ -516,7 +601,7 @@ A reply about more than one figure ends with `replyOf()` from `intents/figures.t
 - **A percentage changes by percentage points.**
 - **A daily rate stays one.** "By how many barrels did it rise" gets barrels a day, because a longer month has more barrels at the same pace. Volumes of whole months get the change per day beside theirs.
 - **A trend is told in figures**: first, last, highest and lowest month, and how often it rose. It says nothing about the reasons, and only the notes on a month pass on what the source gives as a reason.
-- **There is no chart.** The reply has the figures and leads to the page of the measure.
+- **Charts.** For a supported monthly series and period the final response includes a chart, a table, a dated Explore link and a CSV. Other replies can link to the measure page.
 
 ### Figures of two publishers
 
@@ -692,6 +777,6 @@ The tests in `tests/limits/` stop at 50 ms for preparing the made-up set, at 100
 
 **The code is much larger than it was meant to be.** The aim was 300 KB. It has 675 KB in the form of the worker, and 274 KB when compressed. The 35 folders of the modules have 2 to 42 KB each, 420 KB together, and what they share has 255 KB. The whole worker may have 5 MiB, so this breaks nothing, and the times above include it.
 
-The worker shortens the names inside of functions (`minify` with `keepNames` in `scripts/lib/bundle.ts`). The names of the functions themselves stay in the error logs. Without this the assistant would have 831 KB.
+The production worker and assistant size check both minify function names. Keep the private source map for debugging minified stack traces. Removing the runtime wrappers for names makes room for interpretation and export features within the original byte limit.
 
 `size.test.ts` stops a little above what is reached: 680 KB for the whole, 21 KB for the folder of a module, and 43 KB for `intents/known/`, which has the tables of questions and grows by about 350 bytes with each row. So a new module needs a new limit, and that should be a decision. The test also stops at any import from outside `src/assistant/` and `src/shared/`. `lexicon/rewordings.ts` and `intents/known/table.ts` are the largest single files, with 26 and 23 KB. Two things cost space without being seen: the same step written out in several files, and an ordinary word in `common-words.txt` that comes close to no name in the data.

@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
 import { extname, join, sep } from 'node:path';
+import { deflateRawSync } from 'node:zlib';
 
 export const contentTypes: Readonly<Record<string, string>> = {
   '.css': 'text/css; charset=UTF-8',
@@ -26,6 +27,9 @@ interface AddOptions {
   /** True when the path contains a hash of the content. Browsers then keep the file for a year. */
   hashedPath?: boolean;
 }
+
+/** Files smaller than this are stored directly rather than deflated. */
+const minDeflateBytes = 512;
 
 /** The files the worker will serve, by URL path. */
 export class FileCollection {
@@ -57,17 +61,30 @@ export class FileCollection {
 
   /** A module whose default export is the worker's StaticFiles. */
   toModule(): string {
+    let usesBytes = false;
     const entries = [...this.#files].map(([path, { type, content, hashedPath }]) => {
       const hash = createHash('sha256').update(content).digest('hex');
-      // Text is stored as it is. Anything else is decoded once, when the worker starts.
-      const body = type.includes('charset=')
+      const isText = type.includes('charset=');
+      const raw = isText
         ? JSON.stringify(content.toString('utf8'))
         : `bytes("${content.toString('base64')}")`;
+      let body = raw;
+      let deflated = '';
+      if (content.length >= minDeflateBytes) {
+        const compressed = JSON.stringify(deflateRawSync(content, { level: 9 }).toString('base64'));
+        if (compressed.length + ', deflated: true'.length < raw.length) {
+          body = compressed;
+          deflated = ', deflated: true';
+        }
+      }
+      if (!deflated && !isText) usesBytes = true;
       const flag = hashedPath ? ', hashedPath: true' : '';
-      return `${JSON.stringify(path)}: { type: ${JSON.stringify(type)}, hash: "${hash}", size: ${content.length}, body: ${body}${flag} }`;
+      return `${JSON.stringify(path)}: { type: ${JSON.stringify(type)}, hash: "${hash}", size: ${content.length}, body: ${body}${deflated}${flag} }`;
     });
     return [
-      'const bytes = (base64) => Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));',
+      ...(usesBytes
+        ? ['const bytes = (base64) => Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));']
+        : []),
       `export default {\n${entries.join(',\n')}\n};`,
     ].join('\n');
   }

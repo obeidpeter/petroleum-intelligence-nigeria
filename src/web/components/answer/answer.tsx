@@ -7,6 +7,7 @@ import { SiteLink } from '../link/site-link.tsx';
 import { arrange, longestTitle, type Arranged } from './arrange.ts';
 import { AnswerBlock, LongText, Part, Questions, Rest, Standing, type OnAsk } from './blocks.tsx';
 import { citeAnswer, tellAnswer } from './citation.ts';
+import { MonthlyChart } from './monthly-chart.tsx';
 import { questionsIn, type ReadAnswer, type ReadBlock } from './read.ts';
 import { AnswerSources } from './sources.tsx';
 
@@ -76,7 +77,7 @@ export function Answer({ id, question, answer, note, change, state, skip, onAsk,
     const index = blocks.indexOf(block);
     const isExplained =
       block.type === 'stat' && figures.find(({ unit }) => unit === block.unit) !== block;
-    return (
+    const body = (
       <AnswerBlock
         id={`${id}-${index}`}
         block={block}
@@ -85,6 +86,14 @@ export function Answer({ id, question, answer, note, change, state, skip, onAsk,
         isNear={isNear}
         key={index}
       />
+    );
+    return kind === 'answer' && block.type === 'table' && block.label === 'Monthly values' ? (
+      <div key={index}>
+        <MonthlyChart table={block} series={answer.query?.measures[0] ?? ''} />
+        {body}
+      </div>
+    ) : (
+      body
     );
   };
   const offers = [

@@ -10,6 +10,7 @@ import { DataError, describeProblem } from '../../src/data/validate.ts';
 import { date } from '../../src/data/schema.ts';
 import type { ClientFiles } from '../../src/shared/rendering.ts';
 import { checkExtractors } from './extractors.ts';
+import { writeExamples } from './examples.ts';
 import { listIslands, makeIndexes, writeIndexes } from './indexes.ts';
 import { writeWords } from './words.ts';
 import { FileCollection } from './static-files.ts';
@@ -60,6 +61,7 @@ export async function build({
   if (unknown.length) throw new DataError(unknown.map(describeProblem));
   await writeIndexes(root);
   await writeWords(root);
+  await writeExamples(root);
   const lists = await testLists(extraPages);
 
   const client = await bundleClient(lists, extraPages);
@@ -336,9 +338,9 @@ async function bundleWorker(modules: Modules) {
     entryPoints: { index: 'src/worker/index.ts' },
     outdir: 'server',
     platform: 'neutral',
-    // The code has short names. Each function keeps its own one for the host's error logs.
+    // Keep the worker small. Resolve minified function names with the private source map.
     minify: true,
-    keepNames: true,
+    keepNames: false,
     // Most of the file is text for browsers. Reading it at the start is faster as plain strings of
     // one byte for each character than as templates, which are read twice.
     charset: 'ascii',

@@ -3,6 +3,11 @@ import type { AskResponse, Role } from './contract.ts';
 import { contextFor, trace } from './pipeline.ts';
 import { noQuery } from './respond/blocks.ts';
 
+import { analyse } from './analysis-request.ts';
+import { refineFacilities } from './facilities.ts';
+import { refineGuidance } from './guidance.ts';
+import { refineQuantities } from './quantities.ts';
+
 export interface AnswerOptions {
   /** Today, as YYYY-MM-DD. */
   now: string;
@@ -21,9 +26,24 @@ export function answer(
   question: string,
   { now, role, onError }: AnswerOptions,
 ): AskResponse {
-  if (!onError) return trace(question, contextFor(data, now, role)).response;
+  const resolve = () => {
+    const ctx = contextFor(data, now, role);
+    const { response, question: tagged } = trace(question, ctx);
+    // Never reinterpret a denial. Rephrases get one fresh pass through the same
+    // validator under the original permissions and can never recursively retry.
+    if (response.kind === 'denied' || response.query.intent === 'restricted') return response;
+    const ask = (text: string) => trace(text, ctx).response;
+    return (
+      analyse(tagged, ctx, response) ??
+      refineFacilities(question, ctx, response, ask) ??
+      refineGuidance(question, ctx, response, ask) ??
+      refineQuantities(question, ctx, response, ask) ??
+      response
+    );
+  };
+  if (!onError) return resolve();
   try {
-    return trace(question, contextFor(data, now, role)).response;
+    return resolve();
   } catch (error) {
     onError(error);
     return {

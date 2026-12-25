@@ -18,7 +18,7 @@ async function bundle() {
     charset: 'utf8',
     platform: 'neutral',
     minify: true,
-    keepNames: true,
+    keepNames: false,
   });
   return {
     bytes: outputFiles[0]?.contents.length ?? 0,

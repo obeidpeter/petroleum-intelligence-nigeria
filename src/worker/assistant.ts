@@ -1,6 +1,6 @@
 // The one place where the worker asks the assistant.
 import type { AskResponse } from '../assistant/contract.ts';
-import { answer } from '../assistant/index.ts';
+import { answer } from './understanding/index.ts';
 import { dateInLagos } from '../shared/today.ts';
 import type { SiteData } from '../shared/types.ts';
 import { labelInText } from '../shared/words.ts';

@@ -127,6 +127,7 @@ test('HEAD answers like GET without the content', async () => {
     '/data/public.json',
     '/api/permissions',
     '/feed.xml',
+    '/sitemap.xml',
     '/term/nope',
     '/nope',
   ]) {
@@ -145,7 +146,9 @@ test('a known address refuses other methods and lists the ones it has', async ()
     '/api/permissions': 'GET, HEAD, OPTIONS',
     '/healthz': 'GET, HEAD, OPTIONS',
     '/feed.xml': 'GET, HEAD, OPTIONS',
+    '/sitemap.xml': 'GET, HEAD, OPTIONS',
     '/api/find': 'GET, HEAD, OPTIONS',
+    '/api/series.csv': 'GET, HEAD, OPTIONS',
     '/term/a': 'GET, HEAD, OPTIONS',
     '/form': 'GET, HEAD, POST, OPTIONS',
     '/api/ask': 'POST, OPTIONS',
@@ -166,6 +169,28 @@ test('a known address refuses other methods and lists the ones it has', async ()
     }
   }
   assert.equal((await send('/api/ask', { method: 'HEAD' })).status, 405);
+});
+
+test('series export validates parameters and serves uncached CSV with security headers', async () => {
+  const ok = await send('/api/series.csv?s=combined&from=2026-01&to=2026-02');
+  assert.equal(ok.status, 200);
+  assert.equal(ok.headers.get('cache-control'), 'no-store');
+  assert.match(ok.headers.get('content-type') ?? '', /^text\/csv/i);
+  assert.equal(
+    ok.headers.get('content-disposition'),
+    'attachment; filename="combined-2026-01-2026-02.csv"',
+  );
+  assert.ok(ok.headers.get('content-security-policy'));
+  assert.match(await ok.text(), /"combined","[^"]+","2026-01"/);
+
+  for (const bad of [
+    '/api/series.csv',
+    '/api/series.csv?s=combined&from=2026-03&to=2026-01',
+    '/api/series.csv?s=combined&from=1990-01&to=2026-01',
+    '/api/series.csv?s=combined&from=2026-01&to=2026-02&role=reviewer',
+  ])
+    assert.equal((await send(bad)).status, 400, bad);
+  assert.equal((await send('/api/series.csv?s=unknown&from=2026-01&to=2026-02')).status, 404);
 });
 
 test('OPTIONS lists the methods and allows no other site', async () => {
@@ -289,7 +314,8 @@ test('a failure gives an id to the visitor and one log line without the question
 
   assert.equal(log.mock.callCount(), 1);
   const line = String(log.mock.calls[0]?.arguments[0]);
-  assert.doesNotMatch(line, /\n|secret|oil|ada|192\.0/);
+  // The id is made by chance, and now and then its letters spell "ada".
+  assert.doesNotMatch(line.replace(body.requestId, ''), /\n|secret|oil|ada|192\.0/);
   const { places, ...rest } = JSON.parse(line) as { places: string[] };
   assert.deepEqual(rest, {
     event: 'request-failed',
@@ -408,6 +434,7 @@ test('every response has the security headers', async () => {
     file: await send('/image.png'),
     data: await send('/data/public.json'),
     feed: await send('/feed.xml'),
+    sitemap: await send('/sitemap.xml'),
     redirect: await send('/Term/A'),
     form: await send('/form', sentForm('q=1')),
     api: await send('/api/permissions'),

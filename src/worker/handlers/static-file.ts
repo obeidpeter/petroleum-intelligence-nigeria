@@ -1,4 +1,5 @@
 import { cacheControl } from '../headers.ts';
+import { inflateBase64 } from '../inflate.ts';
 import type { Context } from '../router.ts';
 import type { StaticFile } from '../static-files.ts';
 import { hasCurrentCopy } from '../tags.ts';
@@ -10,5 +11,11 @@ export function staticFile(file: StaticFile, { request }: Context): Response {
     'Cache-Control': file.hashedPath ? cacheControl.forever : cacheControl.revalidate,
   };
   if (hasCurrentCopy(request, file.hash)) return new Response(null, { status: 304, headers });
-  return new Response(file.body, { headers: { ...headers, 'Content-Type': file.type } });
+  const contentHeaders = { ...headers, 'Content-Type': file.type };
+  if (request.method === 'HEAD') return new Response(null, { headers: contentHeaders });
+  const body =
+    file.deflated && typeof file.body === 'string'
+      ? inflateBase64(file.body, file.size)
+      : file.body;
+  return new Response(body, { headers: contentHeaders });
 }
