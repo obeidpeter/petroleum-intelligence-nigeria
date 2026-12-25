@@ -102,6 +102,34 @@ export function reportReading(
   )
     return;
   let text = sentence
+    .replace(/^looking back to period (.+?) that month$/, '$1 in period')
+    .replace(/ (?:in|from) (?:the )?monthly (?:report|table|data|figures)( please)?$/, '')
+    .replace(
+      /^(?:for (?:an? |the |my |our )?(?:investor update|presentation|slide|dashboard|table|research|statistical annex|newsletter|column|report|memo|spreadsheet) )(?=i need|what |give |show |how )/,
+      '',
+    )
+    .replace(/ for (?:a |my |the )?(?:slide|report|newsletter|table|memo|presentation)$/, '')
+    .replace(
+      /^(?:for|in|during) period (what (?:does|did) (?:nuprc|nmdpra|cbn) .+)$/,
+      '$1 in period',
+    )
+    .replace(/^(?:do we have|can i get) (?:a |the )?(?:figure|value|number) for /, 'show ')
+    .replace(/^(?:can|could|will) you (?:quickly )?(?:check|look up|pull|find) /, 'show ')
+    .replace(/^(?:need|looking for|pull|find|check) /, 'show ')
+    .replace(
+      /^what (?:figure |number )?should i (?:use|put|enter) (?:for|in) (?:the )?period metric(?: column| cell)?$/,
+      'metric in period',
+    )
+    .replace(
+      /^what (?:did|does) (?:the )?fact sheet put (.+?) at (?:for|in) period$/,
+      'what does the fact sheet report for $1 in period',
+    )
+    .replace(/\bwhole period (?:volume|amount) of metric$/, 'volume of metric in period')
+    .replace(/ (?:according to|as reported by) the regulator$/, (suffix) =>
+      m.sources[0]?.match(/^(nuprc|nmdpra)-/) ? '' : suffix,
+    )
+    .replace(/(?: by month| month by month| for each month| separately by month)$/, '')
+    .replace(/\bby month (?:in|for) period$/, 'for period')
     .replace(/^(?:please |kindly )?(?:(?:could|would|can) you (?:please )?)?/, '')
     .replace(/ please$/, '')
     .replace(
@@ -119,6 +147,11 @@ export function reportReading(
     .replace(/\bper cent\b/g, 'percent')
     .replace(/\bfor the month$/, '')
     .trim();
+  if (m.id === 'gas-shrinkage')
+    text = text.replace(
+      /^how much metric did nuprc (?:report|record) (?:on|for) gas in period$/,
+      'what did nuprc report for metric in period',
+    );
   // Fact sheets and status reports do not have the same publisher.
   if (/\bfact sheets?\b/.test(text)) {
     if (!m.sources[0]?.startsWith('nmdpra-')) return;
@@ -141,7 +174,9 @@ export function reportReading(
         /\b(?:the )?average (?:amount|volume) of metric (?:each|per|a) day\b/,
         'the daily rate of metric',
       )
+      .replace(/\baverage daily (?:rate|figure) (?:of|for) metric\b/, 'rate of metric')
       .replace(/\bdaily (?:figure |rate )?for metric\b/, 'rate of metric')
+
       .replace(/\bdaily metric\b/, 'rate of metric');
     if (!single && m.quantity === 'rate')
       text = text
@@ -220,7 +255,7 @@ export function reportReading(
     if (type === 'rate' || unit?.includes('per day')) {
       clause = clause
         .replace(daily, 'rate')
-        .replace(/^how much metric rate$/, 'how much metric')
+        .replace(/^how much (?:of )?metric rate$/, 'how much metric')
         .replace(/\brate metric\b/, 'rate of metric');
     }
     if (!point.test(clause)) return;

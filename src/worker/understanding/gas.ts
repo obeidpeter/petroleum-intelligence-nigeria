@@ -19,9 +19,9 @@ const sold = '(?:was |is |were )?sold|did (?:we|nigeria|producers) sell';
 const flows: Record<string, string> = {
   gas: '(?:gross )?(?:natural )?gas (?:was produced|did (?:we|nigeria) produce|produced|production|output)|gross production of natural gas|gas came (?:out of|from) (?:nigerian|the country s) fields',
   'gas-associated':
-    '(?:associated (?:natural )?gas|ag) (?:was produced|did (?:we|nigeria) produce|production|output|produced)|gas (?:produced|came up|came out) (?:along )?with (?:the )?crude oil',
+    '(?:associated (?:natural )?gas|ag) (?:was produced|did (?:we|nigeria) (?:produce|get)|production|output|produced)|gas (?:produced|came up|came out) (?:(?:along )?with|alongside) (?:the )?crude oil',
   'gas-nonassociated':
-    '(?:(?:non ?associated (?:natural )?gas|nag) (?:was produced|did (?:we|nigeria) produce|production|output|produced))',
+    '(?:(?:non ?associated (?:natural )?gas|nag) (?:was produced|did (?:we|nigeria) (?:produce|get)|production|output|produced))',
   'gas-flared':
     gas +
     ' (?:(?:was |is |were )?(?:flared|burn(?:ed|t) off)|did (?:we|nigeria) (?:flare|burn off)|flaring(?: volume)?)|(?:volume of )?flared natural gas',
@@ -30,7 +30,7 @@ const flows: Record<string, string> = {
     ' (?:(?:was |is |were )?utili[sz]ed|did (?:we|nigeria) utili[sz]e|utili[sz]ation|was put to use)',
   'gas-field-use':
     gas +
-    ' (?:(?:was |is )?used (?:in the field|(?:in|for) (?:their |its )?(?:own )?field operations|on site by producers)|(?:for |recorded as )?field use|did producers use (?:in the field|for their own operations)|went into (?:the )?producers own operations)|field use of natural gas',
+    ' (?:(?:was |is )?used (?:in the field|(?:in|for) (?:their |its )?(?:own )?field operations|on site by producers)|(?:for |recorded as )?field use|did producers use (?:in the field|(?:for|in) their own operations)|went into (?:the )?producers own operations)|field use of natural gas',
   'gas-shrinkage':
     gas +
     ' (?:(?:(?:was )?(?:lost to|recorded as|reported as|classified as)|did (?:we|nigeria) lose to) shrinkage|shrinkage)|shrinkage of natural gas',
@@ -58,13 +58,15 @@ for (const [id, recipient] of Object.entries(destinations)) {
   const group = '(?:' + recipient + ')';
   flows[id] = [
     gas +
-      ' (?:(?:(?:was |is )?(?:sent|delivered|supplied)|went|going|flowed|did (?:we|nigeria) (?:send|supply|deliver)|deliveries|supply) )?(?:to|for) ' +
+      ' (?:(?:(?:was |is )?(?:sent|delivered|supplied)|went|going|flowed|did (?:we|nigeria) (?:send|supply|deliver)|deliveries|delivery|supply) )?(?:to|for) ' +
       group,
     gas + ' (?:supply )?(?:did|do) ' + group + ' (?:get|receive|take)',
     gas + ' volume (?:delivered|supplied|sent) to ' + group,
     'did ' + group + ' (?:get|receive) in gas',
     gas + ' received by ' + group,
-    '(?:supply|deliveries) of ' + gas + ' to ' + group,
+    gas + ' (?:figure|rate|numbers) for ' + group,
+    gas + ' (?:a|per|each) day (?:went|was supplied|was delivered) to ' + group,
+    '(?:supply|deliveries|delivery) of ' + gas + ' to ' + group,
   ].join('|');
 }
 
@@ -150,6 +152,21 @@ const explanations: readonly [RegExp, string][] = [
   ],
 ];
 export function gasExplanation(q: string, ask: (s: string) => AskResponse) {
+  const kind =
+    /^(?:when (?:a|the) (?:report|table) (?:says|lists) (nag|ag) what (?:kind|type) of gas is that|what (?:kind|type) of gas is (ag|nag)|what does (ag|nag) (?:mean|stand for) in (?:a |the )?gas (?:table|report))$/.exec(
+      q,
+    );
+  if (kind) {
+    const term =
+      (kind[1] ?? kind[2] ?? kind[3]) === 'nag' ? 'non-associated gas' : 'associated gas';
+    const r = ask('What is ' + term + '?');
+    if (
+      r.kind === 'answer' &&
+      r.query.entities.includes('term/' + term.replace(' ', '-')) &&
+      r.citations.length
+    )
+      return r;
+  }
   for (const [frame, name] of explanations) {
     if (!frame.test(q)) continue;
     const r = ask('What is ' + name + '?');

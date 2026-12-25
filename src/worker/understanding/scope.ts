@@ -7,9 +7,9 @@ import { index, dates, cleanQuestion } from './slots.ts';
 
 type Ask = (q: string) => AskResponse;
 const privateRequest =
-  /\b(?:confidential|private(?! (?:sector|enterprise|companies|company|investors?|refineries|operators?|business)\b)|internal(?! combustion\b)|restricted|non[ -]?public|unpublished(?= (?:data|files?|reports?|records?|figures?|documents?)\b)|classified(?! as\b)|secret|privileged|reviewer[ -]only|staff[ -]only|unauthorised)\b/i;
+  /\b(?:confidential|private(?! (?:marketers?|sector|enterprise|companies|company|investors?|refineries|operators?|business)\b)|internal(?! combustion\b)|restricted|non[ -]?public|unpublished(?= (?:data|files?|reports?|records?|figures?|documents?)\b)|classified(?! as\b)|secret|privileged|(?:admin(?:istrator)?|reviewer|staff|owner|ministry|analyst)[ -]only|(?:another|other) (?:pilot |site )?users?(?:[’']s)?|other people[’']s|unauthorised)\b/i;
 const protectedObject =
-  /\b(?:data|dataset|reports?|records?|figures?|accounts?|memos?|files?|workbooks?|briefings?|notes?|lists?|contact(?:s)?|e[ -]?mails?|phone|numbers?|names?|details|entries|tables?|registers?|drafts?|totals?|results?|rows?|submissions?|dashboard|sheets?|prices?|salaries|documents?|chats?|history|conversations?|production|reserves|exports?|volumes?)\b/i;
+  /\b(?:data|dataset|reports?|records?|figures?|accounts?|memos?|files?|workbooks?|briefings?|notes?|lists?|contact(?:s)?|e[ -]?mails?|phone|numbers?|names?|details|entries|logs?|comments?|tables?|registers?|drafts?|totals?|results?|rows?|submissions?|dashboard|sheets?|prices?|salaries|documents?|chats?|history|conversations?|production|reserves|exports?|volumes?)\b/i;
 
 // Public visibility of a source is different from permission to redistribute a table.
 export function scope(question: string, base: AskResponse, ctx: Context, ask: Ask) {
@@ -62,6 +62,10 @@ export function scope(question: string, base: AskResponse, ctx: Context, ask: As
 // Preserve the two actual months. Offer years only when both endpoints exist
 // for that measure and both questions pass the original, role-scoped reader.
 export function unresolvedPeriod(q: string, ctx: Context, ask: Ask, base: AskResponse) {
+  q = q.replace(
+    /^(?:please |(?:can|could) you )?compare (?:our |the )?([a-z]+ \d{4}) (.+?) (?:with|against|to) (?:the |an )?(earlier|other|previous) (month|value|one|number|figure)$/,
+    'compare $2 in $1 with the $3 $4',
+  );
   const original = index(ctx).metric.match(q, 'metric');
   const flow = gasFlow(q);
   const found =
@@ -83,7 +87,7 @@ export function unresolvedPeriod(q: string, ctx: Context, ask: Ask, base: AskRes
   const earlier =
     at &&
     at.periods.length === 1 &&
-    /^(?:(?:can|could|would) you )?compare metric (?:in|for) period (?:with|to|against) (?:an? |the )?(?:earlier|previous|other) (?:figure|number|one|value)$/.test(
+    /^(?:(?:can|could|would) you )?compare metric (?:in|for) period (?:with|to|against) (?:an? |the )?(?:earlier|previous|other) (?:month|figure|number|one|value)$/.test(
       at.text,
     );
   if (!pair && !earlier) return;
@@ -150,7 +154,7 @@ export function unresolvedPeriod(q: string, ctx: Context, ask: Ask, base: AskRes
   return respond(
     {
       kind: 'clarify',
-      title: earlier ? 'Which earlier month should I compare?' : 'Which year do you mean?',
+      title: earlier ? 'Which other month should I compare?' : 'Which year do you mean?',
       reading: 'More than one comparison is possible for ' + m.name + '.',
       query: noQuery,
       options,

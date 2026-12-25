@@ -190,6 +190,8 @@ export function series(
   const time = dates(
     q
       .replace(/\bper cent\b/g, 'percent')
+      .replace(/\b(?:the )?three months of (q[1-4] \d{4})$/, '$1')
+      .replace(/\b(in|for|during|over) the (?=(?:first|second|last) (?:half|six months))/, '$1 ')
       .replace(/\b(in|for|during|over) the (?=(?:first|second|third|fourth) quarter\b)/, '$1 '),
   );
   if (!time) return;
@@ -212,7 +214,11 @@ export function series(
   // A new predicate must not absorb an owner's name into the slot.
   const unused = left.figure(m.id);
   if (found.labels.some((label) => label.split(' ').some((w) => unused(w)?.owns))) return;
-  let text = found.text;
+  let text = found.text.replace(
+    /^metric in period came to how many standard cubic feet in millions$/,
+    'how many million standard cubic feet metric in period',
+  );
+
   const oneMonth = !time.span && time.periods.length === 1;
   if (
     /\b(?:vented|reinjec\w*|demand|proven|reserves|planned|contracted|allocated|consumed|ownership|hypothetical)\b/.test(

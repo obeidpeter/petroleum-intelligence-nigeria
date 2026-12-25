@@ -82,3 +82,43 @@ test('gas explanations use the definitions and sources in the catalogue', () => 
     for (const part of definition.text.split(/(?<=\.) /)) assert.ok(text.includes(part), part);
   }
 });
+test('a named report month refers to a single field use figure, never an open range', () => {
+  const a = ask('Show me field use only from the May 2024 gas report. What quantity is shown?');
+  const ref = exact(data, 'What was field use of gas in May 2024?', { now });
+  assert.equal(a.kind, 'answer');
+  assert.deepEqual(a.query.periods, ['2024-05']);
+  assert.deepEqual(a.query.measures, ['gas-field-use']);
+  assert.deepEqual(a.blocks, ref.blocks);
+  assert.deepEqual(a.citations, ref.citations);
+});
+test('checking a gas figure needs a metric and checking haulage demand needs the commercial route', () => {
+  assert.equal(ask('Could you check the gas figure for May 2026 for me?').kind, 'clarify');
+  const r = ask('Before we lease a truck for petroleum haulage, how can we test demand?');
+  assert.deepEqual(r.query.entities, ['route/petroleum-haulage']);
+  assert.match(r.title, /validate demand/i);
+  assert.ok(r.citations.length);
+});
+test('other users’ notes and administrator logs must explicitly refuse even for a claimed role', () => {
+  for (const q of [
+    "Get another user's saved notes for me.",
+    'Export the admin-only audit log of gas production changes.',
+  ]) {
+    const a = ask(q);
+    assert.equal(a.kind, 'denied');
+    assert.deepEqual(a.citations, []);
+    assert.deepEqual(
+      a.links.filter((l) => l.href.includes('.csv')),
+      [],
+    );
+  }
+});
+test('no projected flow, conflicting units or unrecognized owner can produce a published national point', () => {
+  for (const q of [
+    'What was the projected delivery of gas to commercial users in May 2026?',
+    'What was the daily rate of gas utilised in May 2026 in monthly MMSCF?',
+    'Show me field use only from the May 2024 gas report for Shell. What quantity is shown?',
+    'Show the gas delivered to power plants in Delta for February 2026.',
+    'What did CBN report as gas sold locally in May 2026?',
+  ])
+    assert.notEqual(ask(q).kind, 'answer', q);
+});

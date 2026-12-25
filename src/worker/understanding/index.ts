@@ -13,7 +13,7 @@ import { isOffer, type Found, type Offer } from './plan.ts';
 import { business, facility, glossary, interview, regulator } from './records.ts';
 import { licenceChoice, scope, unresolvedPeriod } from './scope.ts';
 import { series } from './series.ts';
-import { cleanQuestion } from './slots.ts';
+import { cleanQuestion, dates } from './slots.ts';
 import { leftOver } from './usage.ts';
 
 /** The page finds a question in a text by these signs. One that it would cut short is not offered. */
@@ -57,11 +57,75 @@ export function answer(data: SiteData, question: string, options: AnswerOptions)
       const explanation = definition && gasExplanation(definition, ask);
       if (explanation) return explanation;
     }
+    // Keep a month that qualifies a report from becoming "from then until now".
+    const reportClause = cleanQuestion(
+      question.replace(
+        /[.?] (?:what (?:figure|volume|quantity) (?:was|is) (?:listed|shown|reported)|how much was (?:it|that))[.?]?$/i,
+        '',
+      ),
+    );
+    const specific = reportClause && dates(reportClause);
+    if (
+      specific &&
+      specific.periods.length === 1 &&
+      /^(?:i (?:need|want)|give me|show me|what was) (?:the )?(?:gas )?field use(?: only)? (?:in|from|for) (?:the )?period (?:gas|natural gas) (?:figures|report|table|data)$/.test(
+        specific.text,
+      )
+    ) {
+      const result = ask('What was field use of gas in ' + specific.periods[0] + '?');
+      if (
+        result.kind === 'answer' &&
+        result.query.measures.join() === 'gas-field-use' &&
+        result.query.periods.join() === specific.periods[0] &&
+        result.citations.length
+      )
+        return result;
+    }
+    const demand = cleanQuestion(
+      question.replace(/\.\s+(?=how (?:can|do|should) (?:we|i) )/i, ' '),
+    );
+    if (demand) {
+      const haul =
+        /^(?:before (?:i|we) (?:buy|lease|hire) (?:a )?(?:tanker|truck) for (?:fuel|petroleum|product) haulage )?how (?:do|can|should) (?:i|we) (?:check|test|validate|assess) (?:if there is enough business|(?:customer )?demand)(?: for (?:fuel|petroleum|product) haulage)?$/.test(
+          demand,
+        ) && demand.includes('haulage');
+      const software =
+        /^(?:our team is|we are|i am) (?:building|developing) gas logistics software how (?:do|can|should) (?:i|we) (?:test|check|validate) (?:demand|whether distributors need it)(?: before (?:we|i) start coding)?$/.test(
+          demand,
+        );
+      if (haul || software) {
+        const name = haul ? 'fuel haulage' : 'gas logistics software';
+        const a = ask('How do I validate demand for ' + name + '?');
+        if (
+          a.kind === 'answer' &&
+          a.query.entities.includes(
+            haul ? 'route/petroleum-haulage' : 'route/gas-logistics-software',
+          ) &&
+          a.citations.length &&
+          /validate demand/i.test(a.title)
+        )
+          return a;
+      }
+    }
     const questionBack = licenceChoice(question, ctx, ask) ?? clarify(question, base, ctx, ask);
     if (questionBack) return questionBack;
     // Only framing with no operator, state, source or numerical constraint can
     // be removed. The scope and date reader always sees the original question.
     const framed = question
+      .replace(
+        /^(?:take out|exclude|leave out) condensate[.,] what was (?:nigeria[’']s |the )?crude (?:oil )?production (?:per day|daily) in ([a-z]+ \d{4})\??$/i,
+        'What was crude production excluding condensate in $1?',
+      )
+      .replace(
+        /^(?:trying to (?:check|verify)|i am checking) ([a-z]+ \d{4})\. what was (?:the )?(.+?) (?:figure|rate) then\??$/i,
+        'What was $2 in $1?',
+      )
+      .replace(/([a-z]+ \d{4})[,.?] (?:how much was it|how many|what figure is listed)\??$/i, '$1')
+      .replace(
+        /^(?:for|in) (?:the )?([a-z]+ \d{4}) (?:national |monthly )?(?:figures|numbers|reports?)[, ]+/i,
+        'In $1 ',
+      )
+
       .replace(
         /^i(?: am|['’]m) (?:checking|looking at) (.+?)\. what (?:was|is) the (?:volume|figure|value) for the month( in [a-z/ ]+)?\??$/i,
         'What was $1$2',
@@ -209,6 +273,17 @@ export function answer(data: SiteData, question: string, options: AnswerOptions)
     const settle = (found: Found): AskResponse =>
       isOffer(found) ? withOffer(base, found) : (found ?? base);
     if (base.query.topic) {
+      if (base.query.topic === 'funding' && /^for (?:an |the )?investor update i need /.test(q)) {
+        const r = series(q, ctx, ask, left);
+        if (
+          r &&
+          !isOffer(r) &&
+          r.kind === 'answer' &&
+          r.query.operation === 'point' &&
+          r.citations.length
+        )
+          return r;
+      }
       if (
         base.query.topic === 'forecasts' &&
         /\bgas going to\b/.test(q) &&

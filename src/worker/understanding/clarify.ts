@@ -35,6 +35,11 @@ export function clarify(
   // A second sentence may ask which figure to use. Accept only that explicit continuation.
   const q = cleanQuestion(
     sentence(question)
+      .replace(
+        /^(?:(?:can|could|would) you |please )?(?:look up|check|pull|confirm|find|show) (?:me )?(?:the )?(?=(?:natural )?gas\b)/i,
+        'i need ',
+      )
+      .replace(/ for me$/i, '')
       .replace(/^i(?: am|['’]m) looking at gas\b/i, 'i need gas')
       .replace(/\.\s+(?=(?:what|which|how) )/i, ' '),
   );
@@ -73,6 +78,62 @@ export function clarify(
       { corrections: [], notUsed: [] },
       ctx,
     );
+  }
+  const mon = dates(q);
+  if (
+    mon &&
+    mon.periods.length === 1 &&
+    /^(?:what (?:did we have in stock|was in stock|were (?:our |the )?stocks)|how much (?:was in stock|did we have in stock)|(?:our )?stock(?: cover)?) (?:for|in|during) period$/.test(
+      mon.text,
+    )
+  ) {
+    const when = formatPeriod(mon.periods[0]!);
+    const options = ['petrol', 'diesel', 'jet fuel'].flatMap((label) => {
+      const question = 'What was the ' + label + ' stock cover in ' + when + '?';
+      const r = ask(question);
+      return r.kind === 'answer' &&
+        r.query.measures[0]?.endsWith('stock-days') &&
+        r.query.periods.join() === mon.periods[0] &&
+        r.citations.length
+        ? [{ label, question }]
+        : [];
+    });
+    return choose(
+      'Which fuel did you mean?',
+      'For ' + when + ' you can check days of stock cover by product.',
+      options,
+      ctx,
+    );
+  }
+  const omitted =
+    /^(.+?) (?:for|in|during) ([a-z]+)(?: please)? (?:i forgot (?:to put )?the year(?: in my notes)?|i am missing the year|year unknown|which year)$/i.exec(
+      q,
+    );
+  if (omitted) {
+    const term = omitted[1]!,
+      month = omitted[2]!;
+    if (monthNames.some((m) => m.toLowerCase() === month)) {
+      const options = Array.from({ length: 5 }, (_, i) =>
+        String(Number(ctx.now.slice(0, 4)) - i),
+      ).flatMap((label) => {
+        const question = 'What was ' + term + ' in ' + month + ' ' + label + '?';
+        const r = ask(question);
+        return r.kind === 'answer' &&
+          r.query.intent === 'series' &&
+          r.query.operation === 'point' &&
+          r.query.periods.length === 1 &&
+          r.query.periods[0]?.startsWith(label) &&
+          r.citations.length
+          ? [{ label, question }]
+          : [];
+      });
+      return choose(
+        'Which year should I use?',
+        'The month occurs in several years of published data.',
+        options,
+        ctx,
+      );
+    }
   }
   if (/\bgas\b/.test(q)) {
     const time = dates(q);

@@ -43,6 +43,8 @@ export function cleanQuestion(raw: string) {
 type Kind = 'entry' | 'metric' | 'venture' | 'facility';
 const extra: Record<string, string[]> = {
   combined: [
+    'oil and condensate together',
+    'crude and condensate together',
     'oil including condensate',
     'crude including condensate',
     'crude oil including condensate',
@@ -120,6 +122,11 @@ const extra: Record<string, string[]> = {
     'rigs were on the move',
     'moving rig count',
   ],
+  'petrol-consumption': ['pms was trucked out', 'petrol was trucked out', 'pms truck out'],
+  'petrol-supply-domestic': [
+    'our petrol came from nigerian refineries',
+    'petrol came from nigerian refineries',
+  ],
   'gas-flared': ['gas was flared', 'gas did nigeria flare', 'gas burnt off', 'gas burned off'],
   'gas-utilised': ['gas was utilised', 'gas was utilized', 'utilized gas', 'gas utilized'],
   'gas-field-use': ['gas used in the field', 'gas for field use'],
@@ -167,13 +174,22 @@ const extra: Record<string, string[]> = {
     'price of bonny light crude oil',
   ],
   'petrol-stock-days': [
+    'petrol sufficiency',
+    'pms sufficiency',
     'petrol stock cover',
     'petrol in stock',
     'pms in stock',
     'pms stock cover',
     'petrol cover',
   ],
-  'diesel-stock-days': ['diesel stock cover', 'diesel in stock', 'ago stock cover', 'diesel cover'],
+  'diesel-stock-days': [
+    'diesel sufficiency',
+    'ago sufficiency',
+    'diesel stock cover',
+    'diesel in stock',
+    'ago stock cover',
+    'diesel cover',
+  ],
   'lpg-stock-days': ['lpg stock cover', 'cooking gas stock cover'],
   'aviation-fuel-stock-days': [
     'jet fuel stock cover',
@@ -260,6 +276,16 @@ export function dates(q: string) {
   if (!seen.length) {
     const year = /\b(?:19[5-9]\d|20\d\d)\b/.exec(q)?.[0];
     if (!year) return;
+    const half = new RegExp('\\b(first|second|last) (?:half|six months) ' + year + '\\b').exec(q);
+    if (half)
+      return {
+        text: q.replace(half[0], 'period'),
+        periods: periodRange(
+          year + (half[1] === 'first' ? '-01' : '-07'),
+          year + (half[1] === 'first' ? '-06' : '-12'),
+        ),
+        span: true,
+      };
     const quarter = new RegExp(
       '\\b(?:q([1-4])|(first|second|third|fourth) quarter(?: of)?) ' + year + '\\b',
     ).exec(q);

@@ -26,7 +26,7 @@ The worker leaves unsupported requests for field-use components or vented volume
 
 When the exact reader defaults two unspecified months to a year, the answer states the assumption and asks which year the reader meant. An unspecified earlier comparison can prompt a choice of supported dates. Unspecified licence fees require a specific business activity. A request for non-public records is checked against the caller’s role. A request to redistribute a table can instead point to the source register and its terms. None of these paths accepts a role from the wording of a question.
 
-The generated example file uses a word dictionary to keep the same phrases in the worker size budget. The generation test compares the decoded examples with the training data. The confidence and margin thresholds are unchanged. For evaluation, record the first reply and the reply after a user confirms a proposed reading separately. Use a fresh set after changing the implementation in response to any of its results.
+The generated example file uses a word dictionary to keep the same phrases in the worker size budget. The generation test compares the decoded examples with the training data. The generated model also stores each intent’s permitted words as pairs of base-36 digits pointing into its vocabulary. Rebuilding the word lists preserves their order. The weights, confidence threshold and margin threshold are unchanged. For evaluation, record the first reply and the reply after a user confirms a proposed reading separately. Use a fresh set after changing the implementation in response to any of its results.
 
 ### Words that the exact path could not use
 
