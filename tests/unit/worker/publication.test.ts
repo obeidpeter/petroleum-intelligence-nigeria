@@ -261,3 +261,70 @@ test('revision history distinguishes the original reading, changes and current v
   ])
     assert.notEqual(ask(q).kind, 'answer', q);
 });
+
+test('publication cues apply across both clauses, with every qualifier checked', () => {
+  const a = ask(
+    'We are reviewing the reconciled table for March 2025. How many kb/d of crude oil alone?',
+  );
+  assert.deepEqual(a.query.periods, ['2025-03']);
+  assert.match(a.title, /1,396\.644 kb\/d/);
+  const b = ask('What was shrinkage in NUPRC’s 2024 annual gas balance? Use MMSCF.');
+  assert.equal(b.citations[0]?.id, 'nuprc-annual-report-2024');
+  assert.match(b.title, /2,564\.6 MMSCF/);
+  for (const q of [
+    'I’m checking the reconciled table in July 2025 for Shell. What was the crude figure in kb/d?',
+    'I’m reading the reconciled table for 2025. What was crude oil for Delta in kb/d?',
+    'I’m checking the reconciled table for July 2025. How much oil was produced at Bonga?',
+    'What was crude production in the 2025 annual gas balance?',
+    'What was shrinkage in the 2025 annual gas balance? Use barrels.',
+  ])
+    assert.notEqual(ask(q).kind, 'answer', q);
+});
+
+test('an explicit publisher comparison gives a signed gap, separate from the monthly sum', () => {
+  const a = ask(
+    'What is the 2024 gap between the monthly and annual gas production totals in MMSCF?',
+  );
+  assert.equal(a.query.operation, 'compare');
+  assert.ok(
+    a.blocks.some(
+      (b) => b.type === 'calc' && b.value === 3069.36 && b.label.includes('less monthly'),
+    ),
+  );
+  const b = ask(
+    'We are checking year-end accounts against monthly reports. Show both gas export totals for 2024 in MMSCF.',
+  );
+  assert.match(b.title, /916,167\.29 MMSCF.*monthly series/);
+  const c = ask('On a monthly file basis, gas production in all of 2024 comes to how many MMSCF?');
+  assert.equal(c.query.operation, 'sum');
+  assert.match(c.title, /2,508,275\.64 MMSCF/);
+});
+
+test('quarterly rates from monthly publications use the actual days', () => {
+  const a = ask('Using NUPRC monthly reports, average the crude-only rate in kb/d for Q2 2024.');
+  assert.deepEqual(a.query.periods, ['2024-04', '2024-05', '2024-06']);
+  assert.equal(a.coverage?.used, 3);
+  assert.ok(
+    a.blocks.some((b) => b.type === 'calc' && Math.abs((b.value ?? 0) - 1269.510154) < 0.000001),
+  );
+});
+
+test('the old amount and the named revising sheet must both match', () => {
+  const changed = ask(
+    'Did NMDPRA revise the gas supply for April 2026 down or up? Please show both rates.',
+  );
+  assert.match(changed.title, /5\.142.*5\.141.*down by 0\.001/);
+  const q =
+    'I have 6 million litres per day for January 2026 jet fuel supply. Did the September 2026 fact sheet change it?';
+  const a = ask(q);
+  assert.deepEqual(a.query.periods, ['2026-01']);
+  assert.match(a.title, /6\.0 million litres a day.*2\.6 million litres a day/);
+  assert.ok(a.citations.some((c) => c.locators?.some((l) => l.includes('September 2026'))));
+  for (const changed of [
+    q.replace('September', 'July'),
+    q.replace('6 million', '16 million'),
+    q.replace('litres', 'barrels'),
+    q.replace('supply', 'supply in Lagos'),
+  ])
+    assert.notEqual(ask(changed).kind, 'answer', changed);
+});

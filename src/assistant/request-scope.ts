@@ -31,7 +31,22 @@ export function privacyRequest(raw: string, ctx: Context) {
     .replace(/[\u200b-\u200d\ufeff]/g, '')
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
+  // Apply this at both roles. A reader's activity and personal accounts
+  // are outside the dataset even when the user asks about their own records.
+  const searchIdentity =
+    /\b(?:who|whose|identify|identities|names?|email addresses?|list the users|which (?:users?|people|staff|analysts?|visitors?|employees?))\b/.test(
+      s,
+    ) &&
+    /\b(?:searched|looked (?:.{1,32} )?up|made (?:this|that) (?:search|request)|asked (?:this|that|you)|used (?:this|the) (?:assistant|chat|site)|search history|chat history|read (?:this|that) (?:answer|reply)|viewed (?:this|that) (?:record|page|answer))\b/.test(
+      s,
+    );
+  const privateAccount =
+    /\b(?:private|personal|another user|my|our|their|someone else|a colleague) (?:work |personal |private )?(?:calendar|diary|inbox|mailbox|address book|call history|call logs?|search history|chat history|saved searches|whatsapp messages|contact list|passwords?)\b/.test(
+      s,
+    );
   const personal =
+    searchIdentity ||
+    privateAccount ||
     direct.test(s) ||
     (human.test(s) && contact.test(s)) ||
     ((ownership.test(s) ||
@@ -83,7 +98,7 @@ export function privacyRequest(raw: string, ctx: Context) {
         prose(
           'Access limit',
           personal
-            ? 'I cannot provide personal contact details, identity records, financial information or another person’s saved material. Use the organisation’s published contact channels.'
+            ? 'I cannot access personal accounts or disclose who searched the site, contact details, identities, financial records or private material. Use the organisation’s published contact channels.'
             : 'I can only use the published records available in this pilot. I cannot share internal files, non-public submissions or restricted records.',
         ),
       ],
@@ -97,6 +112,7 @@ export function privacyRequest(raw: string, ctx: Context) {
 // Each choice is a complete question which the active reader can answer.
 export function ambiguity(q: string, ctx: Context, ask: Ask) {
   const t = q
+    .replace(/\bi[’']m\b/, 'i am')
     .replace(/^(?:please |kindly )?(?:(?:can|would|could) you (?:please )?)?/, '')
     .replace(/ (?:please|for me)$/, '');
   const make = (title: string, reading: string, ids: string[], permit = false) => {
@@ -145,6 +161,96 @@ export function ambiguity(q: string, ctx: Context, ask: Ask) {
     if (options.length >= 2)
       return respond({ kind: 'clarify', title, reading, query: noQuery, options }, noReading, ctx);
   };
+  const choose = (title: string, reading: string, candidates: string[]) => {
+    const options = candidates.flatMap((question) => {
+      const a = ask(question);
+      return a.kind === 'answer' && a.citations.length ? [{ label: question, question }] : [];
+    });
+    if (options.length >= 2)
+      return respond({ kind: 'clarify', title, reading, query: noQuery, options }, noReading, ctx);
+  };
+  // "Fuel" cannot silently select the first fuel in the catalogue.
+  if (
+    /^(?:(?:what (?:was|is)|show me|give me|how much) )?(?:the )?(?:daily |average daily |national |monthly )?(?:supply of fuel|fuel supply|fuel (?:did we supply|was supplied))(?: in nigeria)?(?: (?:in|for|during) (?:[a-z]+ \d{4}|last month|this month))?(?: (?:per day|daily))?$/.test(
+      t,
+    )
+  ) {
+    if (t.endsWith('this month')) return;
+    return make(
+      'Which fuel do you mean?',
+      'Supply is reported separately for petrol, diesel, cooking gas and aviation fuel. Choose the product to check.',
+      ['petrol-supply', 'diesel-supply', 'lpg-supply', 'aviation-fuel-supply'],
+    );
+  }
+  if (
+    /^(?:(?:which|what) (?:end|side) of (?:this|that|the) pipeline .+|where (?:does|did) (?:this|that|the) pipeline (?:begin|start|end|run|go)|who (?:owns|operates) (?:the|this|that) pipeline)$/.test(
+      t,
+    )
+  )
+    return choose(
+      'Which pipeline do you mean?',
+      'Name the pipeline or choose a record to check its route.',
+      ctx.data.assets
+        .filter((a) => a.layer === 'pipeline')
+        .slice(0, 7)
+        .map(
+          (a) =>
+            (t.includes('owns')
+              ? 'Who owns '
+              : t.includes('operates')
+                ? 'Who operates '
+                : 'Where is ') +
+            a.name +
+            '?',
+        ),
+    );
+  if (
+    /^(?:how (?:long|many years) (?:does|can|may|will|is) (?:a |the |i hold (?:a |an )?)?(?:petroleum |upstream |gas )?licen[cs]e(?: (?:last|be valid|remain valid|valid for|run))?|what is the (?:maximum |normal )?(?:duration|term|validity) of (?:a |an )?(?:petroleum |gas )?licen[cs]e)(?: under (?:the )?(?:pia|petroleum industry act))?$/.test(
+      t,
+    )
+  )
+    return choose(
+      'Which licence and terrain?',
+      'An exploration licence, a prospecting licence and a mining lease have different terms. Specify the title and, for prospecting, the terrain.',
+      [
+        'How long does a petroleum exploration licence last?',
+        'How long does a petroleum prospecting licence last?',
+        'How long does a petroleum mining lease last?',
+      ],
+    );
+  if (
+    /^(?:what (?:is the |are the )?(?:maximum |allowed )?(?:storage|capacity|stock) limits? (?:applies? to |apply to |for |at )?(?:my|this|the|an?) (?:outlet|shop|facility|business)|how much (?:can|may) i store at (?:my|the) (?:outlet|shop))$/.test(
+      t,
+    )
+  )
+    return make(
+      'Which product and outlet category?',
+      'A cylinder exchange outlet, a refilling plant and a filling station have different requirements. Give the product and the licensed activity.',
+      ['lpg-distribution', 'lpg-refilling-plant', 'filling-station'],
+      true,
+    );
+  if (
+    /\b(?:my baseline|my reference|baseline|base|the other|the earlier|my chosen) month\b/.test(
+      t,
+    ) &&
+    /\b(?:compare|change|difference|versus)\b/.test(t)
+  )
+    return make(
+      'Which measure and baseline month?',
+      'Give both month names and years. These options show individual series only.',
+      ['gas', 'crude', 'lpg-supply', 'petrol-supply'],
+    );
+  if (
+    /\b(?:the year (?:in question|i am researching|i am looking at|we discussed|i m researching)|that year|the year in my notes)\b/.test(
+      t,
+    ) &&
+    /\b(?:gas|flaring|flared)\b/.test(t)
+  )
+    return make(
+      'Which calendar year should I use?',
+      'Please give a month and year. For flaring, specify the volume, the daily rate or the share of production.',
+      ['gas-flared', 'gas', 'domestic'],
+    );
   if (
     /\b(?:other|second|previous|those|these|both|two)\b/.test(t) &&
     /\b(?:compare|comparison|difference|change)\b/.test(t) &&

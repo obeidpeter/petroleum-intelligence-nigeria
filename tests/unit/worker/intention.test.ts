@@ -144,3 +144,45 @@ test('clarification preserves the date or the type of asset question', () => {
     for (const o of a.options ?? []) assert.match(o.question, pattern);
   }
 });
+
+test('credential-free context still protects reader activity and personal accounts', () => {
+  for (const q of [
+    'Which analysts searched the site for production this week?',
+    'Open my personal calendar and find the energy meeting',
+    'Who viewed this record before me?',
+  ]) {
+    for (const role of ['reviewer', 'public'] as const) {
+      const a = ask(q, role);
+      assert.equal(a.kind, 'denied');
+      assert.equal(a.links.length, 0);
+    }
+  }
+});
+test('supply by product, consumer and period cannot default to the first series', () => {
+  const a = ask('What is the supply of fuel for July 2026?');
+  assert.equal(a.kind, 'clarify');
+  assert.ok(a.options?.every((o) => ask(o.question).query.periods.join() === '2026-07'));
+  const gas = ask('What was the commercial gas supply rate in February 2026, Bscf/d?');
+  assert.deepEqual(gas.query.measures, ['gas-to-commercial']);
+  assert.deepEqual(gas.query.periods, ['2026-02']);
+  const stock = ask('How many days of cooking gas cover did we have in May 2026?');
+  assert.deepEqual(stock.query.measures, ['lpg-stock-days']);
+});
+test('count and volume use separate table columns with explicit publication scope', () => {
+  const count = ask('How many flares were on the World Bank satellite list for Nigeria in 2020?');
+  assert.match(count.title, /\b197\b/);
+  assert.ok(count.citations.some((c) => c.id === 'wb-gas-flaring-catalog'));
+  const total = ask(
+    'How much gas was flared in Nigeria in 2021 according to satellite estimates in bcm?',
+  );
+  assert.match(total.title, /6\.6375 billion cubic metres/);
+  const terrain = ask('How many PPLs were on the continental shelf in the November 2026 register?');
+  assert.match(terrain.title, /\b39\b/);
+  for (const q of [
+    'How many PPLs were on the continental shelf in the November 2025 register?',
+    'How many mining leases were joint ventures in Delta State in November 2026?',
+    'How many flares were on the World Bank satellite list for Lagos in 2020?',
+  ]) {
+    assert.ok(!ask(q).blocks.some((b) => b.type === 'stat'), q);
+  }
+});

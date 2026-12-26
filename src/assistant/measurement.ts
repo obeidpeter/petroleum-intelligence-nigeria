@@ -44,12 +44,83 @@ export function measurement(
     return;
   const latest = /\b(?:latest|newest|most recent|last available|last reported|last published)\b/;
   const newest = latest.test(q);
+  const ratio =
+    /^what (?:percentage|share|percent|fraction) of (?:all )?(?:the )?(?:rigs|rigs listed|listed rigs) (?:in|for) ([a-z]+ \d{4}) (?:were|are) (active|on standby|stacked|moving)$/.exec(
+      q,
+    );
+  if (ratio) {
+    const period = grammar.dates(q)?.periods[0];
+    const id = ratio[2] === 'on standby' ? 'standby' : ratio[2];
+    const a = ask('What share of total rigs were ' + ratio[2] + ' in ' + ratio[1] + '?');
+    if (
+      a.kind === 'answer' &&
+      a.query.operation === 'share' &&
+      a.citations.length &&
+      a.query.measures.join() === 'rigs-' + id + ',rigs-total' &&
+      a.query.periods.join() === period
+    )
+      return a;
+    return;
+  }
   const when = grammar.dates(
     q.replace(/\bh([12]) (?=\d{4}\b)/, (_, n) => (n === '1' ? 'first half ' : 'second half ')),
   );
   if ((!when && !newest) || (when && newest)) return;
   const phrase = (when?.text ?? q)
-    .replace(/\b(?:power sector|electricity sector) gas deliveries\b/, 'gas to power plants')
+    .replace(
+      /\b(?:commercial|commercial sector) gas (?:supply|deliveries|delivery)\b/,
+      'gas to commercial users',
+    )
+    .replace(/\b(?:power|power sector) gas (?:supply|deliveries|delivery)\b/, 'gas to power plants')
+
+    .replace(
+      /\b(?:ago|diesel) (?:supplied locally|from domestic sources)\b/,
+      'domestic diesel supply',
+    )
+    .replace(
+      /\b(?:pms|petrol) (?:supplied locally|from domestic sources)\b/,
+      'domestic petrol supply',
+    )
+    .replace(
+      /\bhow many days (?:of )?(.+?) (?:stock cover|cover|stocks?) (?:did (?:we|nigeria) have|were there)\b/,
+      '$1 stock cover',
+    )
+    .replace(/\bhow many days would (.+?) stocks? (?:have )?last(?:ed)?\b/, '$1 stock cover')
+    .replace(
+      /\bhow much (?:stock )?cover did (?:we|nigeria) have for (.+?) (?=(?:in|for|during) period)/,
+      '$1 stock cover ',
+    )
+    .replace(/\b(?:cooking gas|lpg) (?:stock cover|cover)\b/, 'lpg stock cover')
+    .replace(/\b(?:jet fuel|atk) stock cover\b/, 'aviation fuel stock cover')
+    .replace(/\b(?:total gas produced|total gas production|total natural gas output)\b/, (match) =>
+      /\b(?:month for|month of)\b/.test(q) ? 'gross gas production' : match,
+    )
+    .replace(/\bwhat (?:was|is) the (?:monthly )?loss in (?=mmscf\b)/, (match) =>
+      /\bgas shrinkage\b/.test(q) ? 'in ' : match,
+    )
+    .replace(/\b(?:standby rig count|number of standby rigs)\b/, 'rigs on standby')
+    .replace(/\b(?:what was |what is )?(?:a |the )?barrel worth in (?:us )?dollars\b/, (match) =>
+      /\bbonny light\b/.test(q) ? 'in us dollars per barrel' : match,
+    )
+    .replace(/\bbonny light (?=period in us dollars per barrel)/, 'bonny light crude oil price ')
+    .replace(
+      /\b(?:did (?:we|nigeria) import any|was any) (lpg|petrol|diesel|cooking gas) (?:imported )?(?=in period)/,
+      '$1 imports ',
+    )
+    .replace(/\bwhat rate does (?:the )?(?:record|data|table) show$/, ' rate')
+    .replace(/\b(?:each|every) month of period\b/, 'in period')
+    .replace(
+      /\b(?:give|show|express|use) (?:the (?:figure|result|answer) in )?(?=mmscf|bscf\/d|kb\/d)/,
+      'in ',
+    )
+    .replace(
+      /\b(?:what (?:was|is) )?the daily figure in million litres\b/,
+      'in million litres per day',
+    )
+    .replace(/\b(?:the )?(?:weakest|lowest|worst) month (?:for|of) /, 'lowest month for ')
+    .replace(/\b(?:the )?(?:strongest|highest|best) month (?:for|of) /, 'highest month for ')
+
+    .replace(/\belectricity sector gas deliveries\b/, 'gas to power plants')
     .replace(
       /\b(?:natural )?gas (?:did (?:we|nigeria) put to use|was put to use)\b/,
       'gas utilised',
@@ -110,6 +181,14 @@ export function measurement(
     if (y % 4 !== 0 || (y % 100 === 0 && y % 400 !== 0)) return;
     text = text.replace('leap year ', '');
   }
+  if (/\b(?:bottom out|hit a low|peak|hit a high)\b/.test(text)) {
+    const peak = /\b(?:peak|hit a high)\b/.test(text);
+    if (/\bdaily rate\b/.test(text) && m.quantity !== 'rate') return;
+    text = text.replace(
+      /^when did (?:the )?metric (?:bottom out|hit a low|peak|hit a high) (?:in|during|for) period(?: and at what (?:daily rate|level|value))?$/,
+      (peak ? 'highest' : 'lowest') + ' month for metric in period',
+    );
+  }
   const output = /\b(?:csv|spreadsheet|chart|plot|graph)\b/.test(text);
   const compare =
     /\b(?:move|moved|change|changed|difference|compare|versus|vs|higher|lower|increase|decrease)\b/.test(
@@ -143,6 +222,7 @@ export function measurement(
     .replace(/\bin the monthly table\b/, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+
   const unit = units.find(([re]) => re.test(text));
   if (unit)
     text = text
@@ -177,6 +257,7 @@ export function measurement(
     .replace(/\s+/g, ' ')
     .trim()
     .replace(lead, '')
+    .replace(/^our (?=(?:lowest|highest) month)/, '')
     .replace(/^(?:was|were|is|did) /, '')
     .replace(
       /^(?:a |the )?(?:monthly )?(?:daily pace of|average daily|daily average of|daily) /,

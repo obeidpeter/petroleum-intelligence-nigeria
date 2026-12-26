@@ -105,6 +105,27 @@ function roadmap(text: string, ctx: Context, ask: Ask) {
 // describes a process without naming the formal term.
 const concepts: readonly [RegExp, string][] = [
   [
+    /^(?:(?:when|if) (?:the |an? )?(?:engineers?|operators?|producers?|they) (?:say|report) (?:they )?(?:vented|vent) (?:the )?gas (?:did|do) they burn it|(?:does|did) (?:venting|gas venting) (?:involve|mean) burning (?:it|gas)|is (?:vented gas|gas vented) (?:burnt|burned|flared))$/,
+    'gas-venting',
+  ],
+  [
+    /^(?:what (?:are|is)|explain|define) (?:the )?(?:ngls?|natural gas liquids)(?: (?:and )?(?:give |include |with |name |list )(?:me )?(?:two |some |a few )?examples)?$/,
+    'natural-gas-liquids',
+  ],
+  [
+    /^(?:what is|explain|define) (?:small scale lng|ss lng)(?: and how (?:does|can) it (?:supply|reach|serve) (?:a |the )?(?:factory|plant|customer|buyer) (?:off the gas grid|without a pipeline|off grid))?$/,
+    'small-scale-lng',
+  ],
+  [
+    /^(?:(?:can|may) (?:a |an |the )?(?:upstream |gas |oil )?(?:producer|operator|company) (?:claim|deduct|write off) (?:a |its |the )?(?:pia )?(?:section 104 )?(?:flaring|gas flaring|flare) (?:penalty|fine)(?: against tax| for tax purposes| as a cost)?|(?:are|is) (?:section 104 )?(?:flaring|flare) (?:penalties|fines?) (?:tax deductible|deductible))$/,
+    'flare-penalty',
+  ],
+  [
+    /^(?:what is|give me) (?:the )?(?:normal )?(?:maximum )?(?:duration|term|length) of (?:an? )?(?:deep offshore |shallow water |onshore |frontier )?(?:petroleum prospecting licen[cs]e|ppl)(?: including (?:the |an )?(?:optional period|second period|extension))?$/,
+    'petroleum-prospecting-licence',
+  ],
+
+  [
     /^(?:(?:a |the )?(?:haulier|carrier|operator|distributor|supplier) (?:offered to |will |can |wants to )?(?:move|deliver|transport|ship) (?:cng|lng|gas|fuel) (?:by|via|using) (?:a )?virtual pipeline (?:what does (?:that|this|it) mean|what is that)|how do virtual pipelines work)$/,
     'virtual-pipeline',
   ],
@@ -158,7 +179,7 @@ export function interpretation(raw: string, base: AskResponse, ctx: Context, ask
       .replace(/\bi['’]d /i, 'i would ')
       .replace(/\bwe['’]re /i, 'we are ')
       .replace(/[?.!]+$/, '')
-      .replace(/\.\s+(?=who|which|how|what|can|is)/i, ' '),
+      .replace(/[.?]\s+(?=who|which|how|what|can|is|give|list|name)/i, ' '),
   ).replace(/^(?:please |kindly )?(?:(?:can|could|would) you (?:please )?)?/, '');
   if (
     !q ||
@@ -203,6 +224,26 @@ export function interpretation(raw: string, base: AskResponse, ctx: Context, ask
       noReading,
       ctx,
     );
+  }
+  const capacity =
+    /^(?:what is|give me) (?:the )?(?:design size|design capacity|nameplate capacity|planned capacity) of (?:the )?(.+?) in barrels (?:a|per) day$/.exec(
+      q,
+    );
+  if (capacity) {
+    const matches = ctx.data.assets.filter((a) =>
+      [a.name, ...a.aliases].some((n) => simplify(n) === capacity[1]),
+    );
+    if (matches.length === 1) {
+      const a = ask('What is the capacity of ' + matches[0]!.name + '?');
+      if (
+        a.kind === 'answer' &&
+        a.citations.length &&
+        a.query.entities.join() === 'asset/' + matches[0]!.id &&
+        /\bbarrels (a|per) day\b/i.test(a.title) &&
+        (!q.includes('planned') || a.title.includes('planned'))
+      )
+        return a;
+    }
   }
   const asset =
     /^(?:(?:after leaving nigeria )?(?:what|which) (?:states(?: and (?:the )?(?:fct|territory))?|countries|places) (?:does|do) (?:the )?(.+?) (?:pass through|connect|serve|cross|run through)|where (?:does|did) (?:the )?(.+?) (?:start and end|run|go))$/.exec(

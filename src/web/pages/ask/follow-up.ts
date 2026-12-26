@@ -29,7 +29,7 @@ export function subjectOf(turn: Turn | undefined, choices: readonly Choice[]): S
     return;
   if (
     query?.intent !== 'series' ||
-    (query.operation !== 'point' && query.operation !== 'latest') ||
+    !['point', 'latest', 'mean'].includes(query.operation) ||
     query.measures.length !== 1 ||
     query.periods.length !== 1
   )
@@ -37,10 +37,17 @@ export function subjectOf(turn: Turn | undefined, choices: readonly Choice[]): S
   const [month] = query.periods;
   const choice = choices.find(({ id }) => id === query.measures[0]);
   if (!month || !isPeriod(month) || !choice || month < choice.from || month > choice.to) return;
-  const stat = blocks.find((block) => block.type === 'stat' && block.period === month);
-  if (stat?.type !== 'stat') return;
+  // A one-month average of a daily rate has the same time and measure as a point.
+  const figure =
+    query.operation === 'mean'
+      ? blocks.find(
+          (block) => block.type === 'calc' && Number.isFinite(block.value) && choice.hasTotal,
+        )
+      : blocks.find((block) => block.type === 'stat' && block.period === month);
+  if (!figure || !('unit' in figure) || !figure.unit) return;
   // Retain a recognised conversion, never arbitrary words from the answer.
-  const unit = unitOf(stat.unit.toLowerCase(), choice);
+  const unit = unitOf(figure.unit.toLowerCase(), choice);
+  if (query.operation === 'mean' && (!unit || !/(?:\/d|a day)$/.test(unit))) return;
   return { choice, month, ...(unit && unit !== normalUnit(choice.id) ? { unit } : {}) };
 }
 
@@ -53,10 +60,21 @@ const fuel =
 function normalUnit(id: string) {
   if (gas.test(id)) return /^gas-(?:supply|to-)/.test(id) ? 'Bscf/d' : 'MMSCF';
   if (oil.test(id)) return id.startsWith('crude-') ? 'mb/d' : 'kb/d';
+  if (fuel.test(id) && !id.endsWith('stock-days'))
+    return id.startsWith('lpg-') ? 'thousand tonnes a day' : 'million litres a day';
 }
 
 function unitOf(text: string, choice: Choice): string | undefined {
-  const name = text.replace(/ (?:a|per) day$/, '/d');
+  const name = text.replace(/ (?:a day|per day|daily)$/, '/d');
+  if (fuel.test(choice.id) && !choice.id.endsWith('stock-days')) {
+    if (choice.id.startsWith('lpg-')) {
+      if (name === 'thousand tonnes/d') return 'thousand tonnes a day';
+      if (name === 'tonnes/d') return 'tonnes a day';
+    } else {
+      if (/^million lit(?:re|er)s\/d$/.test(name)) return 'million litres a day';
+      if (/^lit(?:re|er)s\/d$/.test(name)) return 'litres a day';
+    }
+  }
   if (gas.test(choice.id)) {
     const match = /^(bscf|mmscf|(?:million|billion) (?:standard )?cubic feet)(\/d)?$/.exec(name);
     if (match) return (name.startsWith('b') ? 'Bscf' : 'MMSCF') + (match[2] ?? '');
@@ -89,7 +107,22 @@ const before = /^(?:previous|preceding|earlier|before|back|backwards?|ago|prior|
 
 /** A bare month inherits the year. A relative date counts from the published month, never today. */
 function monthOf(text: string, anchor: string): string | undefined {
-  const value = text.replace(/^(?:in |for |during )?(?:the )?(?:very )?/, '');
+  const value = text
+    .replace(/^(?:in |for |during )?(?:the )?(?:very )?/, '')
+    .replace(/^(previous|next|following|preceding) one$/, '$1 month')
+    .replace(/^([a-z]+) after (?:that|this|it)$/, 'next $1')
+    .replace(/^([a-z]+) before (?:that|this|it)$/, 'previous $1')
+    .replace(
+      /^([a-z]+) (?:a|one) year (earlier|later)$/,
+      (_, name: string, side: string) =>
+        name + ' ' + (parsePeriod(anchor).year + (side === 'earlier' ? -1 : 1)),
+    );
+  if (
+    /^(?:(?:what was it )?when the new year (?:began|started)|start of the (?:next|new) year)$/.test(
+      value,
+    )
+  )
+    return shift(anchor, 13 - parsePeriod(anchor).month);
   if (isPeriod(value)) return value;
   const same = /^same month (?:in |of )?(\d{4})$/.exec(value);
   if (same) {
@@ -100,9 +133,11 @@ function monthOf(text: string, anchor: string): string | undefined {
   if (/^(?:next|previous|preceding|following|last) .+ months$/.test(value)) return;
   const relative = value
     .replace(/^same month (?:in )?(?:the )?/, '')
+    .replace(/^back up /, 'back ')
+    .replace(/^(go|move|jump|step|skip|roll|look|take) (?:it|that|this|me) /, '$1 ')
     .replace(/ (?:it|that|this)$/, '');
   const move =
-    /^(?:(?:go|move|jump|step|skip|roll|look) )?(back(?:wards?)?|ahead|forwards?|previous|preceding|prior|following|next|last) (?:by )?(?:exactly )?(.+)$/.exec(
+    /^(?:(?:go|move|jump|step|skip|roll|look|take) )?(back(?:wards?)?|ahead|forwards?|previous|preceding|prior|following|next|last) (?:by )?(?:exactly )?(.+)$/.exec(
       relative,
     );
   const after = /^(.+?) (before|after|earlier|later|back|ahead|ago|on)$/.exec(relative);
@@ -128,16 +163,37 @@ type SpanReading = Extract<Reading, { show: string }>;
 
 /** Totals, averages and monthly lists for a calendar span or an anchored run of months. */
 function spanOf(text: string, { choice, month }: Subject): SpanReading | undefined {
+  // Read the position of the period separately from the ranking operation.
+  const which =
+    /^(?:which|what) month (?:of|in|during) (.+?) (?:had|saw|was|recorded) (?:the )?(.+)$/.exec(
+      text,
+    );
+  const rankText = which ? which[2] + ' in ' + which[1] : text;
+  const rank =
+    /^(?:the )?(highest|lowest|peak|maximum|minimum)(?: monthly)?(?: (figure|value|price|level|rate|volume|count|month))?(?: and (?:what was it|the month|when))? (?:in|of|for|over|during) (.+)$/.exec(
+      rankText,
+    );
+  if (rank?.[3]) {
+    if (rank[2] === 'price' && choice.id !== 'price-crude') return;
+    if (rank[2] === 'count' && !choice.id.startsWith('rigs-')) return;
+    if ((rank[2] === 'rate' || rank[2] === 'volume') && !choice.hasTotal) return;
+    text = rank[3];
+  }
   const verb =
     /^(?:the )?(add up|sum|total|average|mean|list|monthly figures|month-by-month (?:figures|prices|values))(?: (?:it|that))? (?:over |for |across |of |in |during )?/.exec(
       text,
     );
   const action = verb?.[1] ?? '';
-  const show = /^(?:add up|sum|total)$/.test(action)
-    ? 'sum'
-    : /^(?:average|mean)$/.test(action)
-      ? 'mean'
-      : 'each';
+  if (rank && action) return;
+  const show = rank
+    ? /^(?:highest|peak|maximum)$/.test(rank[1] ?? '')
+      ? 'max'
+      : 'min'
+    : /^(?:add up|sum|total)$/.test(action)
+      ? 'sum'
+      : /^(?:average|mean)$/.test(action)
+        ? 'mean'
+        : 'each';
   if (show === 'sum' && !choice.hasTotal) return;
   const range = text.slice(verb?.[0].length ?? 0);
   if (range.startsWith('all three months of ') && !range.endsWith('quarter')) return;
@@ -183,16 +239,22 @@ function comparisonOf(text: string, month: string) {
     /^(?:(?:compare(?:d| (?:it|that|this)(?: figure)?)?|how (?:does|did) (?:it|that|this) compare) (?:with|to|against)|vs\.?|versus) (.+)$/.exec(
       value,
     );
-  const change = value.replace(
-    /^(?:what (?:was|is) |what |by how much |how much |how )?(?:(?:the|its) )?/,
-    '',
-  );
+  const change = value
+    .replace(/^(?:what (?:was|is) |what |by how much |how much |how )?(?:(?:the|its) )?/, '')
+    .replace(
+      /\b(?:increase or decrease|decrease or increase|rise or fall|gain or loss)\b/,
+      'change',
+    )
+    .replace(
+      /^(?:did (?:it|that|we) (?:gain or lose|rise or fall|change) |change )((?:year|month)[- ](?:over|on)[- ](?:year|month))$/,
+      '$1 change',
+    );
   const rate =
     /^(?:(?:percentage|percent|%) )?(year[- ](?:on|over)[- ]year|month[- ](?:on|over)[- ]month|yoy|mom)(?: (?:percentage|percent|%))? (?:change|difference)$/.exec(
       change,
     );
   const delta =
-    /^(?:(?:absolute|percentage|percent|%) )?(?:change|difference|did (?:it|that) change)(?: was (?:it|that|this))? (from|since|to|going into|compared (?:with|to)|against) (.+)$/.exec(
+    /^(?:(?:absolute|percentage|percent|%) )?(?:change|difference|did (?:it|that) change)(?: was (?:it|that|this))? (from|since|to|going into|compared (?:with|to)|against|versus|vs\.?) (.+)$/.exec(
       change,
     );
   const higher =
@@ -223,9 +285,19 @@ const products = new Map([
 const metrics = new Map([
   ['supply', 'supply'],
   ['imports', 'imports'],
+  ['imported', 'imports'],
+  ['from abroad', 'imports'],
+  ['local', 'supply-domestic'],
+  ['locally refined', 'supply-domestic'],
+  ['supplied locally', 'supply-domestic'],
+  ['domestic', 'supply-domestic'],
+  ['locally supplied', 'supply-domestic'],
+  ['total supply', 'supply'],
   ['consumption', 'consumption'],
   ['stock', 'stock-days'],
   ['stock days', 'stock-days'],
+  ['stock cover', 'stock-days'],
+  ['days of cover', 'stock-days'],
   ['days of stock', 'stock-days'],
   ['domestic supply', 'supply-domestic'],
 ]);
@@ -237,12 +309,27 @@ const gasNames = new Map([
   ['nonassociated', 'gas-nonassociated'],
   ['non associated', 'gas-nonassociated'],
   ['exports', 'gas-exports'],
+  ['exported', 'gas-exports'],
+  ['used in the field', 'gas-field-use'],
+  ['gas used in the field', 'gas-field-use'],
+  ['produced', 'gas'],
+  ['went up in flames', 'gas-flared'],
+  ['burned off', 'gas-flared'],
+  ['burnt off', 'gas-flared'],
   ['export sales', 'gas-exports'],
   ['sold abroad', 'gas-exports'],
   ['sold domestically', 'domestic'],
   ['sold locally', 'domestic'],
   ['domestic', 'domestic'],
   ['flared', 'gas-flared'],
+  ['flare', 'gas-flared'],
+  ['export', 'gas-exports'],
+  ['sell abroad', 'gas-exports'],
+  ['sell locally', 'domestic'],
+  ['sell domestically', 'domestic'],
+  ['utilise', 'gas-utilised'],
+  ['utilize', 'gas-utilised'],
+  ['use in the field', 'gas-field-use'],
   ['utilised', 'gas-utilised'],
   ['utilized', 'gas-utilised'],
   ['gross', 'gas'],
@@ -257,16 +344,28 @@ function relativeMeasure(id: string, name: string): string | undefined {
   const [, product, metric] = fuel.exec(id) ?? [];
   if (product && metric) {
     if (products.has(name)) return products.get(name) + '-' + metric;
-    if (metrics.has(name)) return product + '-' + metrics.get(name);
+    const part = name
+      .replace(/ (?:per day|a day|daily)$/, '')
+      .replace(/ (?:volumes?|component|portion|part|amount)$/, '');
+    if (metrics.has(part)) return product + '-' + metrics.get(part);
   }
   if (gas.test(id))
     return gasNames.get(
       name
-        .replace(/^amount /, '')
+        .replace(/^(?:amount |supplied to |went to |sent to |delivered to )/, '')
         .replace(/ (?:portion|part|users|customers|plants|sector|output)$/, ''),
     );
-  if (id.startsWith('rigs-') && /^(?:moving|stacked|active|standby|total)$/.test(name))
-    return 'rigs-' + name;
+  if (id.startsWith('rigs-')) {
+    const status = name.replace(/^(?:were |are )?(?:on )?/, '').replace(/ (?:ones|rigs)$/, '');
+    if (/^(?:moving|stacked|active|standby|total)$/.test(status)) return 'rigs-' + status;
+    if (
+      /^(?:(?:altogether|in all|in total) )?(?:(?:across|including) )?all (?:categories|types|statuses|rigs)$/.test(
+        name,
+      ) ||
+      /^(?:altogether|in total|in all|(?:overall |total )?(?:fleet size|rigs combined))$/.test(name)
+    )
+      return 'rigs-total';
+  }
   if (id === 'combined') {
     if (/^(?:strip out|exclude|remove|without|take out|minus) condensate$/.test(name))
       return 'crude';
@@ -275,6 +374,36 @@ function relativeMeasure(id: string, name: string): string | undefined {
   }
   if (id === 'crude' && /^(?:include|including|add|with|plus) condensate$/.test(name))
     return 'combined';
+}
+
+function isMonthlyTotal(text: string, choice: Choice): boolean {
+  if (!choice.hasTotal) return false;
+  const total = text
+    .replace(
+      /^(?:what (?:was|is) |how much (?:was|is) (?:that|it) |what (?:does|did) (?:that|it) (?:work out|add up) to |(?:convert|turn) (?:the daily rate|that|it) (?:into|to) )/,
+      '',
+    )
+    .replace(/^(?:the )?(?:monthly total|total (?:amount|volume)|total)(?: |$)/, '')
+    .replace(
+      /^(?:for |over |across |in |of )?(?:the |that |this )?(?:whole |full |entire )?month(?: |$)/,
+      '',
+    )
+    .replace(/ (?:that|this) month$/, '')
+    .replace(/^in /, '')
+    .replace(/^(million|thousand)s of /, '$1 ');
+  if (
+    !/(?:whole|full|entire) month|monthly total|total .*month|total for (?:the|that|this) month/.test(
+      text,
+    )
+  )
+    return false;
+  if (!total) return true;
+  if (oil.test(choice.id)) return total === 'million barrels';
+  if (gas.test(choice.id)) return total === (normalUnit(choice.id) === 'Bscf/d' ? 'bscf' : 'mmscf');
+  return (
+    fuel.test(choice.id) &&
+    total === (choice.id.startsWith('lpg-') ? 'thousand tonnes' : 'million litres')
+  );
 }
 
 /** Match the whole phrase. An extra place, condition or instruction must reach the worker intact. */
@@ -286,29 +415,57 @@ export function followUp(
   if (!subject || problemWith(question)) return;
   const { choice, month } = subject;
   const text = question.toLowerCase().replace(/[?.]$/, '').replace(/, /g, ' ').trim();
-  const rest = text
-    .replace(/^(?:and |now )?(?:please )?(?:(?:can|could|would) you )?/, '')
-    .replace(/ (?:please|for me)$/, '')
+  let rest = text
     .replace(
-      /^(?:(?:what|how) about |(?:do |show |give me )?(?:the )?same (?:month |thing |figure |number |question )?(?:but )?for |(?:what was|what is|how much was|show me) (?:it|that|the figure) (?:in|for) |(?:switch|change) (?:that|this|it) to |(?:give me|show me|show) )/,
+      /^(?:and |now )?(?:please )?(?:(?:can|could|would|may) (?:you |i (?:get|have|see) ))?/,
+      '',
+    )
+    .replace(/ (?:please|for me|as well|too)$/, '')
+    .replace(
+      /^(?:(?:what|how) about |(?:do |show |give me )?(?:the )?same (?:month |thing |figure |number |question )?(?:but )?for |(?:what was|what is|how much was|show me) (?:it|that|the figure) (?:in|for) |switch to |(?:switch|change) (?:that|this|it) to |(?:give me|give|show me|show|calculate|work out) )/,
       '',
     );
   const convert =
-    /^(?:(?:(?:convert|give|express|show|put)(?: me)? )?(?:it|that|this|the figure) )?(?:in|as|to) (.+)$/.exec(
+    /^(?:(?:(?:convert|turn|give|express|show|put)(?: me)? )?(?:it|that|this|the (?:same )?(?:figure|amount|rate|volume)) )?(?:in|as|to|into) (.+)$/.exec(
       rest,
     );
   const unit = unitOf(convert?.[1] ?? rest, choice);
+  if (unit && unit === normalUnit(choice.id))
+    return checked(questionOf({ measure: choice.id, month, against: '' }, [choice]));
   if (unit)
     return checked(
       'What was ' + choice.inText + ' in ' + formatPeriod(month) + ' in ' + unit + '?',
     );
+
+  // A daily rate and a monthly volume are different requests. The worker knows how many days
+  // to use, which units belong to each measure and which totals it can actually calculate.
+  if (isMonthlyTotal(rest, choice))
+    return checked('What was the total of ' + choice.inText + ' in ' + formatPeriod(month) + '?');
+
+  // Only a unit from this measure's family can be detached from the question. Leave a place
+  // such as “in Rivers” in place so it cannot turn into a national figure.
+  const sameUnit = / in (?:the )?same units?$/.test(rest);
+  if (sameUnit) rest = rest.replace(/ in (?:the )?same units?$/, '');
+  const at = rest.lastIndexOf(' in ');
+  const howMany = /^how many (.+?) did (?:it|we|that) (.+)$/.exec(rest);
+  const requested = unitOf(howMany?.[1] ?? (at > 0 ? rest.slice(at + 4) : ''), choice);
+  if (requested) rest = howMany ? 'did it ' + howMany[2] : rest.slice(0, at);
 
   const comparison = comparisonOf(rest, month);
   const span = comparison ? undefined : spanOf(rest.replace(/^what (?:was|is) /, ''), subject);
   let period = comparison?.target ?? (span ? undefined : monthOf(rest, month));
   let measure = choice;
   if (!period && !span) {
+    // Bind elliptical quantities to the prior record. Any unconsumed condition prevents a match.
     let name = rest
+      .replace(/^how much (?:of (?:that|it|this)|gas|natural gas) did (?:we|nigeria) /, '')
+      .replace(/^how much (?:gas|natural gas|of (?:it|that|this)) (?:was |is )?/, '')
+      .replace(
+        /^(?:how much|how many|what amount|what volume) (?:(?:of (?:it|that|this) )?(?:was|is|were|are) )?/,
+        '',
+      )
+      .replace(/^(?:what was|what is) the (?=(?:imported|local|domestic|overall|total|other) )/, '')
+      .replace(sameUnit ? /^what (?:portion|part) / : /^$/, '')
       .replace(/ (?:instead|too|as well)$/, '')
       .replace(/ (?:in |for )?(?:(?:the |that )?same|that) (?:month|period)$/, '')
       .replace(/^(?:for |but for )?(?:the |just |only )?/, '')
@@ -371,7 +528,14 @@ export function followUp(
       formatPeriod(end) +
       '?';
   }
-  const carry = subject.unit && unitOf(subject.unit.toLowerCase(), measure);
+  if (span?.show === 'sum' && requested && !/^(?:Bscf|MMSCF)$/.test(requested)) return;
+  const previous = subject.unit ?? normalUnit(choice.id);
+  const wanted = requested ?? (sameUnit ? previous : subject.unit);
+  const converted = wanted && unitOf(wanted.toLowerCase(), measure);
+  if ((requested || sameUnit) && wanted && !converted) return;
+  // Native units already appear at source precision. An explicit conversion to the native
+  // unit can round a change needlessly, e.g. from two decimals to whole kb/d.
+  const carry = converted === normalUnit(measure.id) ? undefined : converted;
   if (carry && span?.show === 'sum' && (carry === 'MMSCF' || carry === 'Bscf'))
     next = next.slice(0, -1) + ' in ' + carry + '?';
   if (carry && span?.show !== 'sum') next = next.slice(0, -1) + ' in ' + carry + '?';

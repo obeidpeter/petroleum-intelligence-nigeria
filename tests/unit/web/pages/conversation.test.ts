@@ -314,3 +314,130 @@ test('a change of product keeps the metric and a change of metric keeps the prod
   ])
     assert.equal(ask('diesel-imports', words), undefined, words);
 });
+
+test('gas quantities keep the year through a change of measure and distinguish a unit from a place', () => {
+  const source = { ...gas, id: 'gas', name: 'Gross gas', inText: 'gross gas', aliases: [] };
+  const exports = {
+    ...gas,
+    id: 'gas-exports',
+    name: 'Gas exports',
+    inText: 'gas exports',
+    aliases: [],
+  };
+  const anchor = { choice: source, month: '2023-07' };
+  const pick = (text: string) => followUp(text, anchor, [source, gas, exports]);
+  for (const text of [
+    'And how much of it was flared?',
+    'How much gas did Nigeria flare?',
+    'How much was flared in MMSCF?',
+  ])
+    assert.equal(pick(text), 'What is the figure for gas flared in July 2023?', text);
+  assert.equal(
+    pick('How much was sold abroad in Bscf/d?'),
+    'What is the figure for gas exports in July 2023 in Bscf/d?',
+  );
+  assert.equal(
+    pick('How much was exported in October?'),
+    'What is the figure for gas exports in October 2023?',
+  );
+  for (const text of [
+    'How much was exported in Kano?',
+    'Was any of it flared by Shell?',
+    'How much of it was not flared?',
+    'And how much was flared in litres?',
+    'How much gas did we export by sea?',
+  ])
+    assert.equal(pick(text), undefined, text);
+});
+
+test('a verified monthly daily rate can supply a calendar total, while arbitrary calculations cannot', () => {
+  const product = { ...oil, id: 'diesel-supply', inText: 'diesel supply' };
+  const average: ReadAnswer = {
+    ...answer,
+    query: { ...query, operation: 'mean', measures: [product.id] },
+    blocks: [
+      {
+        type: 'calc',
+        label: 'Average',
+        text: 'Monthly average',
+        value: 7,
+        unit: 'million litres a day',
+      },
+    ],
+  };
+  const anchor = subjectOf({ ...turn, answer: average }, [product]);
+  assert.ok(anchor);
+  assert.equal(
+    followUp('What was the monthly total in million litres?', anchor, [product]),
+    'What was the total of diesel supply in January 2025?',
+  );
+  for (const words of [
+    'For the full month in million barrels?',
+    'What was the total for the entire month in Lagos?',
+  ])
+    assert.equal(followUp(words, anchor, [product]), undefined);
+  assert.equal(
+    subjectOf(
+      {
+        ...turn,
+        answer: {
+          ...average,
+          blocks: [
+            {
+              type: 'calc',
+              label: 'Example',
+              text: 'Unsupported unit',
+              value: 1,
+              unit: 'nonsense',
+            },
+          ],
+        },
+      },
+      [product],
+    ),
+    undefined,
+  );
+});
+
+test('named months after a year boundary, extrema and percentage changes keep their own directions', () => {
+  const december = { choice: oil, month: '2025-12' };
+  assert.equal(
+    followUp('Could I see March after this?', december, choices),
+    'What is the figure for crude oil in March 2026?',
+  );
+  assert.equal(
+    followUp('Move it back by three months.', december, choices),
+    'What is the figure for crude oil in September 2025?',
+  );
+  assert.equal(
+    followUp('Which month in that year had the lowest figure?', december, choices),
+    'In which month was crude oil lowest from January 2025 to December 2025?',
+  );
+  assert.equal(followUp('Highest price for that quarter?', december, choices), undefined);
+  assert.equal(
+    followUp('What was the percent rise or fall vs February a year earlier?', december, choices),
+    'What was the percentage change in crude oil from February 2024 to December 2025?',
+  );
+  assert.equal(
+    followUp('Change since July in kb/d?', december, choices),
+    'How did crude oil change from July 2025 to December 2025?',
+  );
+});
+
+test('a rig status can switch to the whole fleet, and a local fuel figure to imports', () => {
+  const status = { ...oil, id: 'rigs-active', hasTotal: false };
+  const total = { ...status, id: 'rigs-total', inText: 'total rigs' };
+  const local = { ...oil, id: 'petrol-supply-domestic' };
+  const imports = { ...oil, id: 'petrol-imports', inText: 'petrol imports' };
+  assert.equal(
+    followUp('How many in total?', { choice: status, month }, [status, total]),
+    'What is the figure for total rigs in January 2025?',
+  );
+  assert.equal(
+    followUp('What about the imported portion per day?', { choice: local, month }, [
+      local,
+      imports,
+    ]),
+    'What is the figure for petrol imports in January 2025?',
+  );
+});

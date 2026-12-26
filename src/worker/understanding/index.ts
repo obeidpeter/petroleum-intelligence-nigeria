@@ -1,5 +1,6 @@
 // Interpret a bounded request after the exact path. Missing source rows,
 // access decisions and unresolved ambiguities cannot turn into facts.
+import { tableLookup } from '../../assistant/table-lookup.ts';
 import { measurement } from '../../assistant/measurement.ts';
 import { reportingGap } from '../../assistant/reported.ts';
 import { interpretation } from '../../assistant/meaning.ts';
@@ -54,7 +55,13 @@ export function answer(data: SiteData, question: string, options: AnswerOptions)
     if (scoped) return scoped;
     const edition = publication(question, base, ctx, ask);
     if (edition) return edition;
-    const wording = cleanQuestion(question.replace(/^(what|who|how|where)[’']s /i, '$1 is '));
+    const wording = cleanQuestion(
+      question.replace(/\bi[’']m\b/gi, 'i am').replace(/^(what|who|how|where)[’']s /i, '$1 is '),
+    );
+    if (wording && !/\b(?!(?:nigeria|nuprc|bank|what)[’']s\b)[a-z]+[’']s\b/i.test(question)) {
+      const cell = tableLookup(wording, ctx);
+      if (cell) return cell;
+    }
     const ambiguousText =
       wording ??
       cleanQuestion(
@@ -72,11 +79,23 @@ export function answer(data: SiteData, question: string, options: AnswerOptions)
     if (
       (base.kind === 'not_covered' && !base.coverage && !base.query.topic) ||
       (base.query.intent === 'series' &&
+        base.query.measures.length === 2 &&
+        base.query.measures.includes('gas-supply') &&
+        /\b(?:commercial|industrial|power) gas (?:supply|deliveries)\b/i.test(question)) ||
+      (base.query.intent === 'series' &&
         /\b(?:chart|plot|graph|csv|spreadsheet)\b/i.test(question) &&
         !base.links.some((l) => l.href.startsWith('/api/series.csv?')))
     ) {
       const input =
         wording ??
+        cleanQuestion(
+          question
+            .replace(
+              /[.?!]\s+(?=(?:(?:what|how)[’']s|what |how |in |give |use |show |express |can )\b)/i,
+              ' ',
+            )
+            .replace(/\bwhat[’']s\b/gi, 'what is'),
+        ) ??
         cleanQuestion(
           question.replace(/ and (?:the |its )?(?:reporting )?period[.?!]?$/i, ' and its month'),
         ) ??
