@@ -13,5 +13,7 @@ export const choicesOf = (data: Parameters<typeof shownMeasures>[0]): Choice[] =
     // Barrels a day and the volume of a month add up to barrels and to a volume.
     const hasTotal = quantity === 'rate' || quantity === 'volume';
     const span = { from: first.period, to: last.period };
-    return [{ id, name, inText: nameInText(measure), group, ...span, hasTotal }];
+    return [
+      { id, name, aliases: measure.aliases, inText: nameInText(measure), group, ...span, hasTotal },
+    ];
   });

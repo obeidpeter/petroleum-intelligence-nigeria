@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { askAddress, cleanQuestion, problemWith, questionIn } from '../../../shared/asking.ts';
 import { formatDate } from '../../../shared/format.ts';
 import { linkAddress } from '../../../shared/links.ts';
+import { formatPeriod } from '../../../shared/periods.ts';
 import { Answer, Turn as Frame } from '../../components/answer/answer.tsx';
 import { Questions } from '../../components/answer/blocks.tsx';
 import { ChangeForm } from '../../components/answer/change.tsx';
@@ -16,6 +17,7 @@ import { Failed, Waiting } from '../../components/message/message.tsx';
 import { PageTop } from '../../components/page-top/page-top.tsx';
 import { showAddress } from '../../lib/shown-address.ts';
 import type { Example } from './examples.ts';
+import { followUp, subjectOf } from './follow-up.ts';
 import { keep, kept } from './keep.ts';
 import { problems } from './problems.ts';
 import {
@@ -172,8 +174,8 @@ export default function Conversation({ today, examples, choices, asked }: Conver
   }
 
   /** Asks a question that the reader has chosen or typed. */
-  function begin(question: string) {
-    const turn = talk.current?.ask(question);
+  function begin(question: string, short?: string) {
+    const turn = talk.current?.ask(question, { followUp: short });
     if (!turn) return;
     setProblem(undefined);
     say(waiting);
@@ -193,7 +195,6 @@ export default function Conversation({ today, examples, choices, asked }: Conver
 
   function submit(event: TargetedSubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    const question = cleanQuestion(typed);
     const refused = problemWith(question);
     setProblem(refused);
     if (refused) {
@@ -202,7 +203,8 @@ export default function Conversation({ today, examples, choices, asked }: Conver
       return field()?.focus();
     }
     setTyped('');
-    begin(question);
+    if (expanded) begin(expanded, question);
+    else begin(question);
   }
 
   function change(turn: Turn, reading: Reading) {
@@ -219,6 +221,9 @@ export default function Conversation({ today, examples, choices, asked }: Conver
   }
 
   const hasTurns = turns.length > 0;
+  const subject = subjectOf(turns.at(-1), choices);
+  const question = cleanQuestion(typed);
+  const expanded = followUp(question, subject, choices);
   const examplesList = (
     <Questions
       questions={examples.map(({ question, kind }) => ({ question, note: kind }))}
@@ -272,7 +277,16 @@ export default function Conversation({ today, examples, choices, asked }: Conver
           name="q"
           label={hasTurns ? 'Your next question' : 'Your question'}
           hideLabel
-          placeholder={hasTurns ? 'Ask a full question' : 'Figure, place, permit or term'}
+          placeholder={hasTurns ? 'Ask another question' : 'Figure, place, permit or term'}
+          hint={
+            subject && (
+              <span data-needs-script>
+                {expanded
+                  ? `I’ll ask “${expanded}”`
+                  : `Follow up on ${subject.choice.inText} in ${formatPeriod(subject.month)}, or ask a new question.`}
+              </span>
+            )
+          }
           value={typed}
           problem={problem}
           onType={(value) => {
@@ -292,9 +306,9 @@ export default function Conversation({ today, examples, choices, asked }: Conver
       {hasTurns ? (
         <div class="ask-more">
           <Fold summary="Other questions you can ask">{examplesList}</Fold>
-          <p class="note quiet">
-            The assistant does not remember the question before, so name the figure or the place
-            again.
+          <p class="note quiet" data-needs-script>
+            After one monthly figure, try “Previous month?”, “Compare with March 2025” or “How about
+            gas flaring?” A month without a year uses the year of that figure.
           </p>
           <p class="note quiet" data-needs-script>
             This tab keeps your questions until you close it. The history of your browser lists them
@@ -325,8 +339,10 @@ function OneTurn({ turn, today, choices, onAsk, onChange, onRetry, onEdit }: One
   const { question, answer, day, next, isWaiting, isSlow, isKept, failure, cameWithLink } = turn;
   const id = turnId(turn);
   const state = isSlow ? waitingLong : waiting;
-  const origin = cameWithLink && (
-    <p class="note quiet">This question came with the link you opened.</p>
+  const origin = turn.followUp ? (
+    <p class="note quiet">You asked “{turn.followUp}”</p>
+  ) : (
+    cameWithLink && <p class="note quiet">This question came with the link you opened.</p>
   );
   const failed = failure && (
     <FailureNote failure={failure} hasAnswer={!!answer} isKept={!!isKept} onRetry={onRetry} />

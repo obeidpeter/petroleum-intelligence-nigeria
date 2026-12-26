@@ -28,6 +28,8 @@ export interface Asked {
 
 export interface Turn extends Asked {
   id: number;
+  /** The short words typed for this full question. They stay on this page only. */
+  followUp?: string | undefined;
   /** The day in Lagos on which it was answered. */
   day: string;
   answer?: ReadAnswer | undefined;
@@ -96,7 +98,7 @@ export class Talk {
   }
 
   /** Asks a question below the others. Pressing twice asks once. */
-  ask(question: string, more: Pick<Turn, 'cameWithLink'> = {}): Turn | undefined {
+  ask(question: string, more: Pick<Turn, 'cameWithLink' | 'followUp'> = {}): Turn | undefined {
     const last = this.turns.at(-1);
     if (last?.question === question && !last.answer) {
       if (!last.isWaiting) this.#start(last.id, { question });
@@ -177,16 +179,18 @@ export class Talk {
         if (!isCurrent()) return;
         this.#requests.delete(id);
         const done = { isWaiting: false, isSlow: false };
-        if ('answer' in outcome)
+        if ('answer' in outcome) {
+          const previous = this.#find(id);
           this.#update(id, {
             ...done,
             ...asked,
+            followUp: previous?.question === asked.question ? previous.followUp : undefined,
             reading: asked.reading,
             answer: outcome.answer,
             day: this.#options.today,
             next: undefined,
           });
-        else this.#update(id, { ...done, failure: outcome });
+        } else this.#update(id, { ...done, failure: outcome });
         const turn = this.#find(id);
         if (turn) this.#options.onOutcome(turn);
       });

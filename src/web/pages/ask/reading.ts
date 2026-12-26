@@ -15,6 +15,8 @@ import type { ChangeField } from '../../components/answer/change.tsx';
 export interface Choice {
   id: string;
   name: string;
+  /** Other names on record for a change of subject in the composer. */
+  aliases?: readonly string[];
   /** The name inside a sentence. The assistant knows it. */
   inText: string;
   group: string;

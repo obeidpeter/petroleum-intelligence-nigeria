@@ -102,6 +102,22 @@ export function reportReading(
   )
     return;
   let text = sentence
+    .replace(
+      /^(?:(?:can|could|would) you )?(?:find|show|pull|look up|fetch|give)(?: me)? (?:the )?metric (?:figure|number|value) from period$/,
+      'metric in period',
+    )
+    .replace(
+      /^(?:can|could) (?:i|we) (?:see|have|get) (?:the )?(?:monthly )?metric (?:figure|value) (?:for|in) period$/,
+      'metric in period',
+    )
+    .replace(
+      /^what (?:amount|quantity|volume) (?:of )?metric (?:did (?:we|nigeria) (?:record|report)|was recorded) in period$/,
+      'what quantity of metric in period',
+    )
+    .replace(
+      /^what (?:did|does) (?:the )?(?:record|report|table) (?:list|show|give|record) (?:for|as) metric (?:for|in) period$/,
+      'what did the report show for metric in period',
+    )
     .replace(/^looking back to period (.+?) that month$/, '$1 in period')
     .replace(/ (?:in|from) (?:the )?monthly (?:report|table|data|figures)( please)?$/, '')
     .replace(

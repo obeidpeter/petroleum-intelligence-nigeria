@@ -17,11 +17,11 @@ const destinations: Record<string, string> = {
 const gas = '(?:natural )?gas';
 const sold = '(?:was |is |were )?sold|did (?:we|nigeria|producers) sell';
 const flows: Record<string, string> = {
-  gas: '(?:gross )?(?:natural )?gas (?:was produced|did (?:we|nigeria) produce|produced|production|output)|gross production of natural gas|gas came (?:out of|from) (?:nigerian|the country s) fields',
+  gas: '(?:gross )?(?:natural )?gas (?:was produced|did (?:we|nigeria) produce|produced|production|output)|gross production of natural gas|did (?:we|nigeria) produce in (?:natural )?gas|gas came (?:out of|from) (?:nigerian|the country s) (?:fields|wells)',
   'gas-associated':
-    '(?:associated (?:natural )?gas|ag) (?:was produced|did (?:we|nigeria) (?:produce|get)|production|output|produced)|gas (?:produced|came up|came out) (?:(?:along )?with|alongside) (?:the )?crude oil',
+    '(?:associated (?:natural )?gas|ag) (?:was produced|did (?:we|nigeria) (?:produce|get)|production|output|produced|came (?:out of|from) (?:nigerian |the )?(?:wells|fields))|gas (?:produced|came up|came out) (?:(?:along )?with|alongside) (?:the )?crude oil',
   'gas-nonassociated':
-    '(?:(?:non ?associated (?:natural )?gas|nag) (?:was produced|did (?:we|nigeria) (?:produce|get)|production|output|produced))',
+    '(?:(?:non ?associated (?:natural )?gas|nag) (?:was produced|did (?:we|nigeria) (?:produce|get)|production|output|produced|came (?:out of|from) (?:nigerian |the )?(?:wells|fields)))',
   'gas-flared':
     gas +
     ' (?:(?:was |is |were )?(?:flared|burn(?:ed|t) off)|did (?:we|nigeria) (?:flare|burn off)|flaring(?: volume)?)|(?:volume of )?flared natural gas',
@@ -47,11 +47,11 @@ const flows: Record<string, string> = {
   'gas-supply':
     'wholesale (?:natural )?gas supply|wholesale supply of (?:natural )?gas|(?:total )?natural gas (?:was supplied|supply)|natural gas supplied nationwide',
   'gas-flared-share':
-    '(?:share|percentage|percent|proportion) of (?:the )?(?:gross |total )?(?:gas production|gas (?:we )?produced(?: in nigeria)?|gas output|gas) (?:that )?(?:was |is )?flared',
+    '(?:fraction|share|percentage|percent|proportion) of (?:the )?(?:gross |total )?(?:gas production|gas (?:we )?produced(?: in nigeria)?|gas output|gas) (?:that )?(?:(?:was |is )?flared|did (?:we|nigeria) flare)',
   'gas-utilised-share':
-    '(?:share|percentage|percent|proportion) of (?:the )?(?:gross |total )?(?:gas production|gas (?:we )?produced(?: in nigeria)?|gas output|gas) (?:that )?(?:was |is )?utili[sz]ed',
+    '(?:fraction|share|percentage|percent|proportion) of (?:the )?(?:gross |total )?(?:gas production|gas (?:we )?produced(?: in nigeria)?|gas output|gas) (?:that )?(?:(?:was |is )?utili[sz]ed|did (?:we|nigeria) utili[sz]e)',
   'domestic-share':
-    '(?:share|percentage|percent|proportion) of (?:the )?(?:gross |total )?(?:gas production|gas (?:we )?produced(?: in nigeria)?|gas output|gas) (?:that )?(?:was |is )?sold (?:locally|domestically|in nigeria)',
+    '(?:fraction|share|percentage|percent|proportion) of (?:the )?(?:gross |total )?(?:gas production|gas (?:we )?produced(?: in nigeria)?|gas output|gas) (?:that )?(?:was |is )?sold (?:locally|domestically|in nigeria)',
 };
 
 for (const [id, recipient] of Object.entries(destinations)) {

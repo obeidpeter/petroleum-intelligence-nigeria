@@ -1,5 +1,9 @@
 // Interpret a bounded request after the exact path. Missing source rows,
 // access decisions and unresolved ambiguities cannot turn into facts.
+import { reportingGap } from '../../assistant/reported.ts';
+import { interpretation } from '../../assistant/meaning.ts';
+import { publication } from '../../assistant/publication.ts';
+import { privacyRequest, ambiguity } from '../../assistant/request-scope.ts';
 import { toAsk } from '../../assistant/account/refuse.ts';
 import { answer as exact, type AnswerOptions } from '../../assistant/index.ts';
 import { contextFor } from '../../assistant/pipeline.ts';
@@ -12,7 +16,7 @@ import { clarify } from './clarify.ts';
 import { isOffer, type Found, type Offer } from './plan.ts';
 import { business, facility, glossary, interview, regulator } from './records.ts';
 import { licenceChoice, scope, unresolvedPeriod } from './scope.ts';
-import { series } from './series.ts';
+import { series, latestReading, domesticComparison } from './series.ts';
 import { cleanQuestion, dates } from './slots.ts';
 import { leftOver } from './usage.ts';
 
@@ -45,9 +49,33 @@ export function answer(data: SiteData, question: string, options: AnswerOptions)
   try {
     const ctx = contextFor(data, options.now, options.role);
     const ask = (s: string) => exact(data, s, options);
-    const scoped = scope(question, base, ctx, ask);
+    const scoped = privacyRequest(question, ctx) ?? scope(question, base, ctx, ask);
     if (scoped) return scoped;
+    const edition = publication(question, base, ctx, ask);
+    if (edition) return edition;
+    const wording = cleanQuestion(question.replace(/^(what|who|how|where)[’']s /i, '$1 is '));
+    const choice = wording && ambiguity(wording, ctx, ask);
+    if (choice) return choice;
     if (base.kind === 'clarify' || base.kind === 'help') return base;
+    if (wording) {
+      if (base.kind === 'not_covered') {
+        const gap = reportingGap(wording, ctx);
+        if (gap) return gap;
+        const pair = domesticComparison(wording, ctx, ask);
+        if (pair) return pair;
+      }
+      if (
+        (base.kind === 'not_covered' ||
+          base.query.intent === 'content' ||
+          base.query.intent === 'glossary') &&
+        /\b(?:latest|newest|most recent|last available|last published)\b/.test(wording)
+      ) {
+        const recent = latestReading(wording, ctx, ask);
+        if (recent) return recent;
+      }
+    }
+    const semantic = interpretation(question, base, ctx, ask);
+    if (semantic) return semantic;
     if (
       (base.kind === 'not_covered' || base.query.intent === 'glossary') &&
       !base.coverage &&

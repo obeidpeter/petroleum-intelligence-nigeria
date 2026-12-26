@@ -122,6 +122,8 @@ const extra: Record<string, string[]> = {
     'rigs were on the move',
     'moving rig count',
   ],
+  'petrol-supply': ['petrol was supplied', 'pms was supplied', 'petrol supplied', 'pms supplied'],
+  'diesel-supply': ['diesel was supplied', 'ago was supplied', 'diesel supplied', 'ago supplied'],
   'petrol-consumption': ['pms was trucked out', 'petrol was trucked out', 'pms truck out'],
   'petrol-supply-domestic': [
     'our petrol came from nigerian refineries',

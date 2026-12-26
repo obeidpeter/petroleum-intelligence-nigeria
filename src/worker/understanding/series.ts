@@ -1,3 +1,4 @@
+import { lastReport } from '../../assistant/reported.ts';
 import type { AskResponse, Context, Operation } from '../../assistant/contract.ts';
 import { prose } from '../../assistant/respond/blocks.ts';
 import { fromTo, isOrAre, measureInText } from '../../assistant/respond/words.ts';
@@ -181,6 +182,43 @@ const units = [
   [/\b(?:in )?(?:bscf|billion standard cubic feet)\b/, 'Bscf', /^MMSCF$/, /\bBscf\b(?!\/)/i],
 ] as const;
 
+function bindMeasure(text: string, ctx: Context) {
+  const original = index(ctx).metric.match(text, 'metric');
+  const flow = gasFlow(text);
+  // Do not reduce a more specific measure (a share or a type of gas)
+  // to a shorter substring such as "gas produced".
+  const expanded =
+    flow &&
+    (!original ||
+      (original.ids.length === 1 && flow.labels[0]!.length > original.labels[0]!.length));
+  return { found: expanded ? flow : original, expanded };
+}
+export function latestReading(q: string, ctx: Context, ask: (s: string) => AskResponse) {
+  const { found } = bindMeasure(q, ctx);
+  if (found) return lastReport(q, found, ctx, ask);
+}
+
+export function domesticComparison(q: string, ctx: Context, ask: (s: string) => AskResponse) {
+  const t = dates(q);
+  if (!t || t.span || t.periods.length !== 1 || t.periods[0]! > ctx.now.slice(0, 7)) return;
+  const clause = t.text.replace(/^(?:during|for|in) period (.+)$/, '$1 in period');
+  if (
+    !/^(?:did (?:we|nigeria|producers) sell more (?:natural )?gas (?:locally|domestically|in nigeria) or (?:for export|overseas|abroad)|was more (?:natural )?gas sold (?:locally|domestically) or (?:for export|abroad)|(?:which was (?:higher|larger)|compare) domestic gas sales (?:and|or|with|vs) (?:gas exports|gas export sales|export sales)) (?:in|for|during) period$/.test(
+      clause,
+    )
+  )
+    return;
+  const a = ask('Compare domestic gas sales and gas export sales in ' + t.periods[0] + '?');
+  if (
+    a.kind === 'answer' &&
+    a.query.operation === 'compare' &&
+    a.query.periods.join() === t.periods[0] &&
+    a.query.measures.join() === 'domestic,gas-exports' &&
+    a.citations.length &&
+    a.blocks.filter((b) => b.type === 'stat' && b.unit === 'MMSCF').length === 2
+  )
+    return a;
+}
 export function series(
   q: string,
   ctx: Context,
@@ -190,20 +228,17 @@ export function series(
   const time = dates(
     q
       .replace(/\bper cent\b/g, 'percent')
+      .replace(/\bon a typical day\b/g, 'on an average day')
+      .replace(
+        /^what did (.+) (?:receive|get) in ([a-z]+ \d{4}) in terms of (?:natural )?gas supply$/,
+        'how much gas did $1 receive in $2',
+      )
       .replace(/\b(?:the )?three months of (q[1-4] \d{4})$/, '$1')
       .replace(/\b(in|for|during|over) the (?=(?:first|second|last) (?:half|six months))/, '$1 ')
       .replace(/\b(in|for|during|over) the (?=(?:first|second|third|fourth) quarter\b)/, '$1 '),
   );
   if (!time) return;
-  const original = index(ctx).metric.match(time.text, 'metric');
-  const flow = gasFlow(time.text);
-  // Do not reduce a more specific measure (a share or a type of gas)
-  // to a shorter substring such as "gas produced".
-  const expanded =
-    flow &&
-    (!original ||
-      (original.ids.length === 1 && flow.labels[0]!.length > original.labels[0]!.length));
-  const found = expanded ? flow : original;
+  const { found, expanded } = bindMeasure(time.text, ctx);
   if (!found || found.ids.length !== 1) return;
   const m = ctx.measures.get(found.ids[0]!)?.measure;
   if (!m) return;
@@ -248,6 +283,12 @@ export function series(
   ) {
     text = 'what did we record for metric in period';
   }
+  if (m.quantity === 'share') text = text.replace(/ as (?:a )?(?:percentage|percent)$/, '');
+  if (m.id === 'gas')
+    text = text.replace(
+      /^what metric (?:per day|a day|each day) in period/,
+      'how much metric per day in period',
+    );
   const requested = units.find(([pattern]) => pattern.test(text));
   if (dailyGas && requested && !requested[1].includes('per day')) return;
   // For a gas delivery rate the whole-month amount is a separate

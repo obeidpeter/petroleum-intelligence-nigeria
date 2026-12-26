@@ -14,7 +14,15 @@ The encoder is a specialist English language model for understanding questions. 
 2. Named records, supported dates and units are resolved from the snapshot. The encoder sees words and placeholders. Repeated records, nonunique aliases and unknown qualifiers disqualify a proposed rephrasing. At most 31 words plus a start marker reach the encoder.
 3. The top label needs a score of at least 0.80 and a lead of 0.55 over the next label. These scores rank wording only. They cannot measure factual accuracy. The proposed operation must satisfy its own checks on vocabulary, dates, scope and units. It must also explain every word that the exact path could not use. The next section describes this check. A request that fails only this check is not answered. It is offered as a question to ask, see [The reading as a question to ask](#the-reading-as-a-question-to-ask).
 4. A canonical question goes to the existing engine with the same day and role. A numerical result needs the exact requested measure and months. The router checks the operation, requested units or output format and citations. Definitions, infrastructure descriptions, map precision and permit issuers use the corresponding public record and the existing response validator. Missing observations retain their source notes.
-5. An inference error in production leaves the original response available. Removing the worker wrapper and reverting the matching test subject restores the previous path. The calculator, data files, frontend and access settings are separate.
+5. An inference error in production leaves the original response available. Removing the worker wrapper and reverting the matching test subject restores the previous path. The calculator, data files, composer and access settings are separate.
+
+### Source choice and conversational requests
+
+A named annual report binds both the publication and the observation year. The reader in src/assistant/publication.ts checks the annual observation or a documented monthly reconciliation against the cited edition. It identifies converted units and separately labels any monthly calculation. A named but unavailable edition cannot be filled from a different publication.
+
+The assistant distinguishes personal contact requests from public regulatory questions, asks for missing comparison inputs and offers business activities before selecting a permit. A full description of a process can identify a glossary entry. Who buys a service, how to test demand and how to win a first sale resolve to different sections of the named roadmap. The returned text must match the section in the current data. Most-recent figures must match the latest available observation for the selected measure, publisher and role.
+
+The browser shows a complete question for a supported follow-up. Only the last cited, single-month, single-measure answer in the current page can provide context. An unqualified month uses that year. Relative months can cross years. A comparison, missing answer, restored history or ambiguous reply ends the reference. The worker receives the complete question for a fresh calculation. No history or access decision is sent in the request.
 
 ### Reading monthly reports
 
@@ -272,7 +280,7 @@ The operations tagger says what is to be worked out. It answers nothing, and the
 - **"Per day"** has a span only in a sentence about a figure. A figure in kb/d already is per day. A monthly volume has to be divided by the days, so there the reply has to use the span.
 - **Millions.** "Mb/d" is a million barrels a day, as in Nigeria. "Mscf", "Mbbl" and "Mboe" are thousands.
 - **"Minus" and "less" before a date** are a difference, as in "July minus June". Only a month after a year is left out: "2026 less January". "Not in June and July" leaves both out, and "why does it not match" leaves out no month.
-- **Small talk** counts only as a complete part of the message: "how far" greets, "how far below the average" does not. "Why?" and "and in July?" lean on a message before, and the assistant keeps none. They get a request for the whole question.
+- **Small talk** counts only as a complete part of the message: "how far" greets, "how far below the average" does not. The worker processes each question independently. The browser can resolve “and in July?” from the last eligible answer before submitting the complete question. An unqualified “Why?” still needs the subject.
 
 ## What the taggers hand over
 
