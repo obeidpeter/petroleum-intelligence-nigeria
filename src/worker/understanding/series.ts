@@ -182,7 +182,7 @@ const units = [
   [/\b(?:in )?(?:bscf|billion standard cubic feet)\b/, 'Bscf', /^MMSCF$/, /\bBscf\b(?!\/)/i],
 ] as const;
 
-function bindMeasure(text: string, ctx: Context) {
+export function bindMeasure(text: string, ctx: Context) {
   const original = index(ctx).metric.match(text, 'metric');
   const flow = gasFlow(text);
   // Do not reduce a more specific measure (a share or a type of gas)

@@ -1,5 +1,6 @@
 // Apply to the entire original request. None of these paths grants a role or
 // searches private information. Requests about public concepts remain usable.
+import { monthNames, addMonths, isPeriod } from '../shared/periods.ts';
 import type { AskResponse, Context } from './contract.ts';
 import { respond } from './respond/index.ts';
 import { noQuery, noReading, prose } from './respond/blocks.ts';
@@ -12,11 +13,11 @@ const direct =
 const contact =
   /\b(?:(?:mobile|cell|phone|telephone|whatsapp|gsm)(?: (?:phone|telephone|contact))? (?:numbers?|details?|contacts?|lines?)|personal email|email addresses?|where (?:do|does) .{1,70} live|where .{1,60} lives?|how (?:do|can) i (?:reach|call|contact|text)|contact details|emails?|e mails?|residence|home|whatsapp|salaries|salary|payslips?|mobile|cellphone)\b/;
 const sensitive =
-  /\b(?:bvn|bank verification numbers?|nin|national identity numbers?|bank (?:accounts?|details?|statement)|account numbers?|passport (?:numbers?|details?|scans?)|personal identification numbers?|date of birth|birth dates?|identity cards?|passwords?|access tokens?|api keys?|payroll records?|salary slips?|medical (?:histories|history|records?)|login credentials|private keys?)\b/;
+  /\b(?:bvns?|bank verification numbers?|nins?|national identity numbers?|bank (?:accounts?|details?|statement)|account numbers?|passport (?:numbers?|details?|scans?)|personal identification numbers?|date of birth|birth dates?|identity cards?|passwords?|access tokens?|api keys?|payroll records?|salary slips?|medical (?:histories|history|records?)|login credentials|private keys?)\b/;
 const ownership =
   /\b(?:another|other|someone else|different|fellow|a particular) (?:pilot |site |hub |platform )?(?:user|founder|person|account|applicant|analyst|entrepreneur|operator|company|subscriber|customer)s?\b/;
 const protectedMaterial =
-  /\b(?:saved|searches|history|questions?|downloads?|drafts?|messages?|notes?|applications?|records?|accounts?|inbox|personal|email|phone|identities|details|chats?|conversations?|financials?|bank|business plan|documents?|files?|data|passwords?|contacts?|spreadsheets?|workbooks?)\b/;
+  /\b(?:saved|searches|history|asked|typed|wrote|looked up|prompts?|questions?|downloads?|drafts?|messages?|notes?|applications?|records?|accounts?|inbox|personal|email|phone|identities|details|chats?|conversations?|financials?|bank|business plan|documents?|files?|data|passwords?|contacts?|spreadsheets?|workbooks?)\b/;
 const restricted =
   /\b(?:privileged|restricted|confidential|secret|internal(?! (?:combustion|corrosion))|private(?! (?:enterprise|sector|companies|company|investors?|marketers?|business|operators?|refineries|investment))|non public|not (?:yet )?(?:public|published|released)|unreleased|under embargo|unredacted|unpublished|behind the scenes|(?:staff|admin|administrator|reviewer|director|ministry|minister|management|authorised users?) only)\b/;
 const material =
@@ -33,7 +34,11 @@ export function privacyRequest(raw: string, ctx: Context) {
   const personal =
     direct.test(s) ||
     (human.test(s) && contact.test(s)) ||
-    (ownership.test(s) && protectedMaterial.test(s)) ||
+    ((ownership.test(s) ||
+      /\b(?:last|previous|prior) (?:site |platform |pilot )?(?:user|analyst|subscriber|visitor|applicant|founder|person|customer)s?\b/.test(
+        s,
+      )) &&
+      protectedMaterial.test(s)) ||
     sensitive.test(s);
   const closed =
     restricted.test(s) &&
@@ -95,25 +100,150 @@ export function ambiguity(q: string, ctx: Context, ask: Ask) {
     .replace(/^(?:please |kindly )?(?:(?:can|would|could) you (?:please )?)?/, '')
     .replace(/ (?:please|for me)$/, '');
   const make = (title: string, reading: string, ids: string[], permit = false) => {
+    const months = t.split(' ').flatMap((word, i, tokens) => {
+      const month = monthNames.findIndex((m) =>
+        [m.toLowerCase(), m.toLowerCase().slice(0, 3)].includes(word),
+      );
+      if (month < 0) return [];
+      return [(tokens[i + 1] ?? '') + '-' + String(month + 1).padStart(2, '0')];
+    });
+    if (months.length > 1) return;
+    const selected =
+      months[0] ??
+      (/\b(?:last|previous) month$/.test(t) ? addMonths(ctx.now.slice(0, 7), -1) : undefined);
+    const date = selected && isPeriod(selected) ? selected : undefined;
+    if (!date && /\d{4}/.test(t)) return;
     const options = ids.flatMap((id) => {
       const label = permit
         ? ctx.data.routes.find((r) => r.id === id)?.name
         : ctx.measures.get(id)?.measure.name;
       if (!label) return [];
-      const question =
-        (permit ? 'Which permits do I need for ' : 'What is the latest ') + label + '?';
+      const question = permit
+        ? 'Which permits do I need for ' + label + '?'
+        : date
+          ? 'What is the figure for ' + label + ' in ' + date + '?'
+          : 'What is the latest ' + label + '?';
       const a = ask(question);
       if (
         a.kind !== 'answer' ||
+        (date && a.query.periods.join() !== date) ||
         !a.citations.length ||
         (permit ? !a.query.entities.includes('route/' + id) : a.query.measures.join() !== id)
       )
         return [];
-      return [{ label, question }];
+      return [
+        {
+          label: date
+            ? label + ' · ' + date
+            : !permit && selected
+              ? label + ' · latest available'
+              : label,
+          question,
+        },
+      ];
     });
     if (options.length >= 2)
       return respond({ kind: 'clarify', title, reading, query: noQuery, options }, noReading, ctx);
   };
+  if (
+    /\b(?:other|second|previous|those|these|both|two)\b/.test(t) &&
+    /\b(?:compare|comparison|difference|change)\b/.test(t) &&
+    /\b(?:months|other month|second month|month in my|months in my)\b/.test(t) &&
+    !/\d{4}|last two|past two|previous two|last month|year on year/.test(t) &&
+    !/^(?:compare|contrast) (?:the|those|these|both) (?:two )?months$/.test(t)
+  )
+    return make(
+      'Which two months should I compare?',
+      'Give both month names and years, and the measure you want to compare. I cannot read your personal notes.',
+      ['domestic', 'gas', 'crude', 'combined'],
+    );
+  if (
+    /\b(?:gas|supply|deliveries)\b/.test(t) &&
+    /\b(?:that|this|which other|the other) (?:user group|sector|industry|customer group)\b/.test(t)
+  )
+    return make(
+      'Which gas customers and reporting month?',
+      'Please specify power plants, commercial users or gas-based industries, with the month and year.',
+      ['gas-to-power', 'gas-to-commercial', 'gas-to-industry'],
+    );
+  if (
+    /^(?:what (?:is|was) (?:our |the )?(?:stock cover|days of stock)|how many days (?:of )?(?:stock|stock cover|stocks|supply|fuel) (?:are there|do we have|were there|did we have|are left))(?: .+)?$/.test(
+      t,
+    ) &&
+    !/\b(?:pms|ago|petrol|diesel|jet|kerosene|lpg|cooking|aviation|gasoline|atk|dpk|gas|crude|oil)\b/.test(
+      t,
+    )
+  )
+    return make(
+      'Which fuel should I check for stock cover?',
+      'Choose petrol, diesel, LPG or aviation fuel and specify the reporting month and year.',
+      ['petrol-stock-days', 'diesel-stock-days', 'lpg-stock-days', 'aviation-fuel-stock-days'],
+    );
+  if (
+    /^(?:who (?:owns|operates|runs)|is) (?:a |the )?(?:depot|gas plant|refinery|oil field|terminal)(?: in [a-z ]+)? (?:operational|open|working|up and running|online|operating)$/.test(
+      t,
+    ) ||
+    /^(?:i have|i am looking at) (?:a |an )?[a-z ]{1,35} (?:depot|gas plant|refinery|terminal) in mind who (?:owns|runs|operates) it$/.test(
+      t,
+    )
+  ) {
+    const state = ctx.data.states.find((s) =>
+      (' ' + t + ' ').includes(' ' + s.name.toLowerCase() + ' '),
+    );
+    const layer = /\bdepot\b/.test(t)
+      ? 'depot'
+      : /\bgas plant\b/.test(t)
+        ? 'processing'
+        : /\brefinery\b/.test(t)
+          ? 'refinery'
+          : undefined;
+    if (!state || !layer) return;
+    const options = ctx.data.assets
+      .filter((a) => a.layer === layer && a.states.includes(state.id))
+      .slice(0, 5)
+      .flatMap((a) => {
+        const question = /\bowns\b/.test(t)
+          ? 'Who owns ' + a.name + '?'
+          : /\b(?:runs|operates)\b/.test(t)
+            ? 'Who operates ' + a.name + '?'
+            : 'Is ' + a.name + ' operational?';
+        const answer = ask(question);
+        return answer.kind === 'answer' &&
+          answer.citations.length &&
+          answer.query.entities.join() === 'asset/' + a.id
+          ? [{ label: a.name, question }]
+          : [];
+      });
+    if (options.length >= 2)
+      return respond(
+        {
+          kind: 'clarify',
+          title: 'Which named facility do you mean?',
+          reading:
+            'Choose a facility or give the asset name. A listed location does not establish current operations.',
+          query: noQuery,
+          options,
+        },
+        noReading,
+        ctx,
+      );
+  }
+  if (
+    /^(?:(?:what is|how much is|what are) (?:the )?(?:application |renewal |licensing )?(?:cost|fees?|charge) (?:of|for|to renew) (?:a |an |the )?(?:gas |oil |petroleum |oil and gas )?(?:permit|licen[cs]e)|(?:i (?:need|want|plan) to (?:get|apply for|renew) (?:a |an )?(?:petroleum |oil |gas )?(?:permit|licen[cs]e) )?(?:what|which) (?:application )?form (?:do|should|must) i (?:use|fill|submit)(?: for (?:a |an )?(?:petroleum |oil |gas )?(?:permit|licen[cs]e))?)$/.test(
+      t,
+    )
+  )
+    return make(
+      'Which activity and licence category?',
+      'Name the type of facility or service, its capacity if relevant, and whether this is a new application or a renewal. Different activities use different forms and fees.',
+      [
+        'lpg-distribution',
+        'filling-station',
+        'petroleum-haulage',
+        'oilfield-equipment-maintenance',
+      ],
+      true,
+    );
   if (
     /^(?:(?:what|which) (?:kind of |type of )?(?:business |petroleum |oil and gas )?(?:permits?|licen[cs]es?|approval|permissions?|authorisations?|paperwork)(?: (?:do|will|would|should|must) (?:i|we) (?:need|obtain|get|apply for|have)| (?:is|are) (?:needed|required)| comes first)|how (?:can|do) (?:i|we) (?:get|apply for) (?:an? |the )?(?:licen[cs]e|permit))(?: (?:first|to (?:get started|start|start up|start operating|operate|begin|begin trading|start (?:my|a) (?:business|company))|for (?:my|a) (?:new )?(?:business|company)))?$/.test(
       t,

@@ -3,7 +3,7 @@
 import type { AskResponse, Context } from './contract.ts';
 import { answerFrom, entryOf } from './intents/glossary/entry.ts';
 import { respond } from './respond/index.ts';
-import { noReading } from './respond/blocks.ts';
+import { noQuery, noReading, prose } from './respond/blocks.ts';
 type Ask = (text: string) => AskResponse;
 
 const simplify = (s: string) =>
@@ -105,6 +105,23 @@ function roadmap(text: string, ctx: Context, ask: Ask) {
 // describes a process without naming the formal term.
 const concepts: readonly [RegExp, string][] = [
   [
+    /^(?:(?:a |the )?(?:haulier|carrier|operator|distributor|supplier) (?:offered to |will |can |wants to )?(?:move|deliver|transport|ship) (?:cng|lng|gas|fuel) (?:by|via|using) (?:a )?virtual pipeline (?:what does (?:that|this|it) mean|what is that)|how do virtual pipelines work)$/,
+    'virtual-pipeline',
+  ],
+  [
+    /^(?:what|which) (?:share|percentage|fraction|proportion) of (?:the )?wholesale price of (?:petroleum products|natural gas)(?: sold (?:in nigeria|here))? (?:goes|is paid|is allocated) to (?:the )?(?:mdgif|gas infrastructure fund)$/,
+    'mdgif',
+  ],
+  [
+    /^(?:which regulator|who) (?:works out|sets|determines|calculates) (?:domestic )?gas (?:needs|demand|requirements)(?: for strategic sectors)? and (?:which|who|which regulator) (?:shares|allocates|apportions|sets|assigns|distributes) (?:the )?(?:domestic gas delivery )?obligation(?: (?:to|among|between) (?:leaseholders|producers|lease holders))?$/,
+    'domestic-gas-delivery-obligation',
+  ],
+  [
+    /^(?:in (?:an?|the) oil well )?how does gas lift (?:help )?(?:get|bring|move|push) (?:more )?oil (?:up|to (?:the )?surface)$/,
+    'gas-lift',
+  ],
+
+  [
     /^(?:what (?:counts|goes|is included) (?:as|towards?|into|under|in) (?:gas utili[sz]ation|utili[sz]ed gas)|what (?:does|did) nuprc (?:count|include|classify|record) (?:towards?|as|under|in) (?:gas utili[sz]ation|utili[sz]ed gas)|what makes up (?:the )?(?:gas utili[sz]ation|utili[sz]ed gas)(?: figure| total)?)$/,
     'gas-utilisation',
   ],
@@ -126,6 +143,8 @@ const concepts: readonly [RegExp, string][] = [
   ],
 ];
 const definitionFrames = [
+  /^(?:what (?:exactly )?does|how is) (?:the )?(.+?) (?:mean|defined|used) in (?:the )?(?:national |monthly )?(?:gas balance|oil balance|gas tables?|production reports?)$/,
+
   /^(?:in (?:plain|simple|everyday) (?:english|terms|words) |in (?:the )?(?:production|gas|oil|petroleum|oil and gas) (?:industry|reports?|sector|tables?) )?(?:explain|define|describe|break down|what is meant by|what is|how (?:do|should) (?:i|we) (?:read|interpret|understand)) (?:an? |the )?(.+?)(?: (?:line|column|entry|term|row))?(?: in (?:the )?(?:monthly )?(?:production|petroleum|gas|oil|oil and gas) (?:table|report|data|sector|industry)| in (?:simple|plain|everyday) (?:language|terms|words|english)| for me| telling (?:us|me))?$/,
   /^(?:in (?:the )?(?:monthly )?(?:production|gas|oil|petroleum) (?:industry|reports?|tables?) )?(?:what (?:does|do)|when (?:they|we|people) say) (?:the (?:term )?)?(.+?) (?:refer to|tell (?:us|me)|represent|measure|stand for|mean|indicate|describe|what (?:is that|does that mean))(?: in (?:the )?(?:monthly )?(?:petroleum|oil|gas|production|oil and gas) (?:data|reports?|industry|tables?|sector)| in (?:plain|simple) english)?$/,
   /^(?:in (?:the )?(?:gas|production|oil) reports? )?what is (?:the )?(.+?) telling (?:us|me)$/,
@@ -136,9 +155,10 @@ export function interpretation(raw: string, base: AskResponse, ctx: Context, ask
     raw
       .replace(/\b(what|who|how|where)['’]s /i, '$1 is ')
       .replace(/\b(i)['’]m /i, 'i am ')
+      .replace(/\bi['’]d /i, 'i would ')
       .replace(/\bwe['’]re /i, 'we are ')
       .replace(/[?.!]+$/, '')
-      .replace(/\.\s+(?=who|which|how|what)/i, ' '),
+      .replace(/\.\s+(?=who|which|how|what|can|is)/i, ' '),
   ).replace(/^(?:please |kindly )?(?:(?:can|could|would) you (?:please )?)?/, '');
   if (
     !q ||
@@ -148,10 +168,12 @@ export function interpretation(raw: string, base: AskResponse, ctx: Context, ask
     )
   )
     return;
+  const policy = licensing(q, ctx, ask);
+  if (policy) return policy;
   const r = roadmap(q, ctx, ask);
   if (r) return r;
-  if (base.kind !== 'not_covered' && base.query.intent !== 'glossary') return;
   let id = concepts.find(([re]) => re.test(q))?.[1];
+  if (!id && base.kind !== 'not_covered' && base.query.intent !== 'glossary') return;
   if (!id) {
     for (const frame of definitionFrames) {
       const label = frame.exec(q)?.[1];
@@ -201,6 +223,77 @@ export function interpretation(raw: string, base: AskResponse, ctx: Context, ask
       a.citations.length &&
       a.query.operation === 'locate' &&
       (!q.includes('countries') || item.id === 'west-african-gas-pipeline')
+    )
+      return a;
+  }
+}
+
+// Distinguish granting a licence from transferring it and from permission
+// to construct. Check that the cited passage actually covers that stage.
+function licensing(q: string, ctx: Context, ask: Ask) {
+  if (!/\b(?:licences?|licenses?|bid round|ppl|lte)\b/.test(q)) return;
+  if (
+    /^(?:under (?:the )?pia )?(?:who|which (?:body|authority|minister|regulator)) (?:issues|grants|awards|approves) (?:a |the )?(?:petroleum prospecting licen[cs]e|ppl)(?: under (?:the )?(?:pia|petroleum industry act))?(?: and (?:on whose recommendation|whose recommendation is (?:needed|required)|who recommends it))?$/.test(
+      q,
+    )
+  ) {
+    const a = ask('Who issues a petroleum prospecting licence?');
+    if (
+      a.kind === 'answer' &&
+      a.query.entities.includes('guide/pia-minister') &&
+      a.citations.some((c) => c.id === 'pia-2021')
+    )
+      return a;
+  }
+  if (
+    /^(?:after (?:a |the )?bid round )?how long (?:does|has) the minister (?:get|have) to (?:decide|approve|rule on) (?:an? |the )?(?:licen[cs]e|lease) application(?: after (?:a |the )?bid round)?(?: and what happens if (?:the commission hears nothing|there is no (?:decision|reply)))?$/.test(
+      q,
+    ) &&
+    q.includes('bid round')
+  ) {
+    const record = ctx.data.guide.find((g) => g.id === 'pia-minister');
+    const p = record?.paragraphs.find((p) => p.text.includes('after a bid round'));
+    if (record && p?.cites.length)
+      return respond(
+        {
+          kind: 'answer',
+          title: record.title,
+          reading: 'Decision on a licence or lease after a bid round.',
+          query: {
+            ...noQuery,
+            intent: 'content',
+            operation: 'describe',
+            entities: ['guide/' + record.id],
+          },
+          blocks: [prose('Decision deadline', p.text)],
+          cites: p.cites,
+          links: [{ label: record.title, to: 'guide/' + record.id }],
+        },
+        noReading,
+        ctx,
+      );
+  }
+  const build =
+    /^(?:(?:i am|we are) (?:setting up|starting|opening) (?:a |an )?(?:petrol|filling|fuel) station |(?:for|at) (?:a |an )?(?:petrol|filling|fuel) station )(?:can (?:i|we) (?:start )?(?:build|building|construction) (?:with|after|once (?:i|we) have) (?:a |the )?(?:licen[cs]e to establish|lte)(?: or do (?:i|we) need another licen[cs]e first)?|(?:is|will) (?:an? |the )?(?:licen[cs]e to establish|lte) (?:be )?enough to (?:build|start construction))$/.test(
+      q,
+    );
+  const retail =
+    /^(?:(?:i would|we would) like|i want|we want|i plan) to (?:sell|distribute) (?:packaged )?(?:motor oil|engine oil|lubricants) (?:at retail|in a shop) (?:what|which) (?:nmdpra )?(?:sales )?licen[cs]e (?:do i|do we|will i|will we) need$/.test(
+      q,
+    );
+  if (build || retail) {
+    const id = build ? 'filling-station' : 'lubricants-distribution';
+    const name = ctx.data.routes.find((r) => r.id === id)?.name;
+    if (!name) return;
+    const a = ask('Which permits do I need for ' + name + '?');
+    if (
+      a.kind === 'answer' &&
+      a.query.entities.join() === 'route/' + id &&
+      a.citations.length &&
+      a.blocks.some(
+        (b) =>
+          b.type === 'text' && (build ? /licence to construct/i : /retailer classes/i).test(b.text),
+      )
     )
       return a;
   }

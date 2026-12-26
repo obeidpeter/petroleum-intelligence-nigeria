@@ -1,5 +1,6 @@
 // Interpret a bounded request after the exact path. Missing source rows,
 // access decisions and unresolved ambiguities cannot turn into facts.
+import { measurement } from '../../assistant/measurement.ts';
 import { reportingGap } from '../../assistant/reported.ts';
 import { interpretation } from '../../assistant/meaning.ts';
 import { publication } from '../../assistant/publication.ts';
@@ -16,7 +17,7 @@ import { clarify } from './clarify.ts';
 import { isOffer, type Found, type Offer } from './plan.ts';
 import { business, facility, glossary, interview, regulator } from './records.ts';
 import { licenceChoice, scope, unresolvedPeriod } from './scope.ts';
-import { series, latestReading, domesticComparison } from './series.ts';
+import { bindMeasure, series, latestReading, domesticComparison } from './series.ts';
 import { cleanQuestion, dates } from './slots.ts';
 import { leftOver } from './usage.ts';
 
@@ -54,9 +55,58 @@ export function answer(data: SiteData, question: string, options: AnswerOptions)
     const edition = publication(question, base, ctx, ask);
     if (edition) return edition;
     const wording = cleanQuestion(question.replace(/^(what|who|how|where)[’']s /i, '$1 is '));
-    const choice = wording && ambiguity(wording, ctx, ask);
+    const ambiguousText =
+      wording ??
+      cleanQuestion(
+        question
+          .replace(/^(what|who|how|where)[’']s /i, '$1 is ')
+          .replace(/[.?!]\s+(?=(?:which form|who (?:owns|operates|runs)|what form)\b)/i, ' ')
+          .replace(
+            /[.?!]\s+i (?:do not|don[’']t) (?:know|have|remember) (?:its|the) name(?: here)?[.!?]?$/i,
+            '',
+          ),
+      );
+    const choice = ambiguousText && ambiguity(ambiguousText, ctx, ask);
     if (choice) return choice;
     if (base.kind === 'clarify' || base.kind === 'help') return base;
+    if (
+      (base.kind === 'not_covered' && !base.coverage && !base.query.topic) ||
+      (base.query.intent === 'series' &&
+        /\b(?:chart|plot|graph|csv|spreadsheet)\b/i.test(question) &&
+        !base.links.some((l) => l.href.startsWith('/api/series.csv?')))
+    ) {
+      const input =
+        wording ??
+        cleanQuestion(
+          question.replace(/ and (?:the |its )?(?:reporting )?period[.?!]?$/i, ' and its month'),
+        ) ??
+        cleanQuestion(
+          question.replace(
+            /[.?!]\s+(?:include|give me|show me) (?:the )?(?:month and )?(mmscf|bscf\/d|kb\/d)[.?!]?$/i,
+            ' in $1',
+          ),
+        );
+      if (
+        input &&
+        !/\b(?!(?:nigeria|nuprc|nmdpra|cbn|what|who|how|where)[’']s\b)[a-z]+[’']s\b/i.test(question)
+      ) {
+        const result = measurement(input, ctx, ask, {
+          dates,
+          bind: (text) => bindMeasure(text, ctx).found,
+          audit: (id, label) => {
+            const left = leftOver(question, ctx);
+            return {
+              times: left.times,
+              conflict:
+                (left.asksPrice && id !== 'price-crude') ||
+                left.readsAnother(id, label) ||
+                label.split(' ').some((w) => left.figure(id)(w)?.owns),
+            };
+          },
+        });
+        if (result) return result;
+      }
+    }
     if (wording) {
       if (base.kind === 'not_covered') {
         const gap = reportingGap(wording, ctx);

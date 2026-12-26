@@ -99,3 +99,34 @@ test('crossing the start of a series keeps the source and reports the missing mo
   await ask(page, short);
   expect(requests.at(-1)).toEqual({ question: short });
 });
+
+test('follow-ups carry conversions, year boundaries and the operation through to the real records', async ({
+  page,
+}) => {
+  const requests = await start(page);
+  await ask(page, 'How much gas was flared in December 2024 in Bscf/d?');
+  await ask(page, 'Now go forward two months.');
+  await expect(last(page).locator('.answer-title')).toContainText('Bscf/d');
+  await expect(last(page).getByLabel('Month', { exact: true })).toHaveValue('2025-02');
+  await ask(page, 'What was its year-over-year percentage change?');
+  await expect(last(page).locator('.answer-title')).toContainText('%');
+  await expect(last(page).getByLabel('Compared with')).toHaveValue('year');
+  expect(requests.at(-1)).toEqual({
+    question:
+      'What was the percentage change in gas flared from February 2024 to February 2025 in Bscf/d?',
+  });
+
+  await ask(page, 'Crude production in November 2025?');
+  await ask(page, 'Add up that quarter');
+  await expect(last(page).getByLabel('Show', { exact: true })).toHaveValue('sum');
+  await expect(last(page).getByLabel('From', { exact: true })).toHaveValue('2025-10');
+  await expect(last(page).getByLabel('To', { exact: true })).toHaveValue('2025-12');
+  await ask(page, 'Petrol stock days in May 2026?');
+  await ask(page, 'What about ATK instead?');
+  await expect(last(page).getByLabel('Figure', { exact: true })).toHaveValue(
+    'aviation-fuel-stock-days',
+  );
+  await ask(page, 'And the other fuel?');
+  await expect(last(page).locator('.answer-title')).toContainText('Which figure');
+  await expectNoSidewaysScrolling(page);
+});

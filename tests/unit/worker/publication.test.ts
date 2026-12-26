@@ -190,3 +190,74 @@ test('an explicit source exclusion keeps the monthly sum out of the reply', () =
     assert.equal(response.citations[0]?.id, 'nuprc-annual-report-2025');
   }
 });
+
+test('table and page constraints refer to the actual source of the annual row', () => {
+  const q =
+    'How much gas was utilised in 2025 according to Table 22 on page 34 of the annual report?';
+  assert.match(ask(q).title, /2,508,030\.44 MMSCF/);
+  for (const other of [
+    q.replace('22', '23'),
+    q.replace('34', '33'),
+    q.replace('annual report', 'CBN annual report'),
+  ])
+    assert.notEqual(ask(other).kind, 'answer', other);
+  assert.match(
+    ask('From the 2024 annual report alone, show NAG in MMSCF.').title,
+    /1,075,252\.4 MMSCF/,
+  );
+  assert.match(
+    ask('Domestic gas sales per the Commission’s 2023 annual report in MMSCF?').title,
+    /666,384\.76 MMSCF/,
+  );
+});
+
+test('a monthly file supplies the observations and statuses for its own sum or point', () => {
+  const a = ask(
+    'Add up all twelve monthly figures for gross gas production in 2024. I need MMSCF.',
+  );
+  assert.equal(a.query.operation, 'sum');
+  assert.equal(a.coverage?.used, 12);
+  assert.match(a.title, /2,508,275\.64 MMSCF/);
+  assert.ok(a.citations.some((c) => c.locators?.some((l) => l.includes('December 2024'))));
+  const b = ask(
+    'Show gas flared in November 2025 from the monthly status file in MMSCF. Was it provisional?',
+  );
+  assert.ok(
+    b.blocks.some(
+      (block) =>
+        block.type === 'stat' && block.status === 'provisional' && block.value === 15846.89,
+    ),
+  );
+  assert.notEqual(ask('Sum monthly gas production in 2025 from NMDPRA in MMSCF.').kind, 'answer');
+});
+
+test('the two series can have opposite year-to-year movements', () => {
+  const a = ask(
+    'How did the share of gas flared change from 2024 to 2025 under both NUPRC publications?',
+  );
+  assert.equal(a.query.operation, 'compare');
+  assert.deepEqual(a.query.measures, ['gas-flared-share']);
+  assert.equal(a.query.periods.length, 24);
+  const b = a.blocks[0];
+  assert.ok(
+    b?.type === 'text' && /fell from 7\.7% to 7\.5%.*rose from 7\.6% to 7\.9%/.test(b.text),
+  );
+  for (const year of ['2024', '2025'])
+    assert.ok(a.citations.some((c) => c.id === 'nuprc-annual-report-' + year));
+});
+
+test('revision history distinguishes the original reading, changes and current value', () => {
+  const a = ask('Trace the revisions of NMDPRA gas supply for January 2026 in Bscf/d.');
+  assert.deepEqual(a.query.periods, ['2026-01']);
+  assert.match(a.title, /4\.837.*5\.016/);
+  assert.ok(
+    a.blocks.some((b) => b.type === 'text' && /April 2026.*5\.015.*July 2026/.test(b.text)),
+  );
+  assert.ok(a.citations.some((c) => c.locators?.some((l) => l.includes('July 2026'))));
+  for (const q of [
+    'Before revision, show gas supply for May 2026 in Bscf/d.',
+    'Trace NUPRC gas supply revisions in January 2026.',
+    'Show the original April 2026 gas supply rate for Lagos.',
+  ])
+    assert.notEqual(ask(q).kind, 'answer', q);
+});

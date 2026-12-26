@@ -80,3 +80,67 @@ test('ambiguous references require a choice and every proposed question is suppo
     }
   }
 });
+
+test('source, dimension and scope remain binding on a rephrased request', () => {
+  for (const q of [
+    'Latest NMDPRA gross gas production in Bscf/d and its month?',
+    'Gross gas production year to date through March 2025 in MMSCF for Angola',
+    'How many MMSCF of non associated gas was produced in May 2025 in Lagos?',
+    'The latest figure for natural gas exports in million dollars?',
+    'What was the value of crude oil production in June 2026',
+    'Chart gross gas production for H1 2024, except January, in MMSCF',
+  ]) {
+    const a = ask(q);
+    assert.ok(!a.blocks.some((b) => b.type === 'stat' || b.type === 'calc'), q);
+    assert.ok(!a.links.some((l) => l.href.startsWith('/api/series.csv?')), q);
+  }
+});
+test('an explicit calendar, day rate and chart refer to the intended records', () => {
+  const rate = ask(
+    'Using actual days what was the daily pace of domestic gas sales for H1 2025 in Bscf/d?',
+  );
+  assert.match(rate.title, /2\.209 Bscf\/d/);
+  assert.equal(rate.query.periods.length, 6);
+  const total = ask('Gross gas production year to date through March 2025 in MMSCF');
+  assert.deepEqual(total.query.periods, ['2025-01', '2025-02', '2025-03']);
+  assert.equal(total.query.operation, 'sum');
+  const a = ask('Plot gas flared for the second half of 2023 in MMSCF');
+  for (const path of ['/explore', '/api/series.csv'])
+    assert.ok(a.links.some((l) => l.href === path + '?s=gas-flared&from=2023-07&to=2023-12'));
+  const latest = ask('Latest NUPRC gross gas production in Bscf/d and its month?');
+  assert.match(latest.title, /Bscf\/d/);
+  assert.ok(latest.blocks.some((b) => b.type === 'text' && b.label === 'Reporting status'));
+});
+test('specific public licensing passages remain available alongside the privacy checks', () => {
+  const a = ask('Under the PIA who awards a petroleum prospecting licence?');
+  assert.ok(a.citations.some((c) => c.id === 'pia-2021'));
+  assert.ok(a.query.entities.includes('guide/pia-minister'));
+  const b = ask('What are the renewal fees for a gas licence?');
+  assert.equal(b.kind, 'clarify');
+  assert.ok((b.options?.length ?? 0) >= 2);
+  assert.equal(ask('Can I see the previous user’s chat?').kind, 'denied');
+  assert.notEqual(ask('What is the history of the previous operator of Bonga?').kind, 'denied');
+});
+test('a possessive is not an instruction to aggregate', () => {
+  for (const q of [
+    "Total's annual gas output in 2025?",
+    'What was Total’s gross gas production in 2024?',
+    "What was Total's gas production in 2025?",
+  ]) {
+    const a = ask(q);
+    assert.ok(!a.blocks.some((b) => b.type === 'stat' || b.type === 'calc'), q);
+  }
+});
+test('clarification preserves the date or the type of asset question', () => {
+  for (const [q, pattern] of [
+    ['What was the stock cover in January 2026?', /2026-01/],
+    ['How much gas went to this sector in March 2026?', /2026-03/],
+    ['I have a Lagos depot in mind. Who owns it?', /^Who owns/],
+    ['Is the gas plant in Delta State up and running?', /^Is .+ operational/],
+  ] as const) {
+    const a = ask(q);
+    assert.equal(a.kind, 'clarify', q);
+    assert.ok((a.options?.length ?? 0) > 1);
+    for (const o of a.options ?? []) assert.match(o.question, pattern);
+  }
+});

@@ -3,16 +3,21 @@
 import { convert, digitsFor, perDay, readUnit } from '../shared/conversion.ts';
 import { withoutNoise, type AnnualFigure } from '../shared/measures.ts';
 import { daysInMonth, formatPeriod } from '../shared/periods.ts';
-import type { AskResponse, Block, Context, SeriesView } from './contract.ts';
+import type { AskResponse, Block, Context, SeriesView, TaggedQuestion } from './contract.ts';
 import { collect, overall, point } from './engine/index.ts';
 import { monthsOf, rowsOf } from './intents/reconciliation/reply.ts';
 import { readAndTag } from './pipeline.ts';
-import { noQuery, noReading, prose } from './respond/blocks.ts';
+import { noQuery, noReading, prose, statOf } from './respond/blocks.ts';
 import { respond } from './respond/index.ts';
+import { storedInputs } from './respond/inputs.ts';
 import { figure } from './respond/words.ts';
 import { spansOf, tokensOf } from './taggers/span.ts';
 
 const publicationName = /\b(?:annual reports?|reconciled)\b/i;
+const bothPublications =
+  /\b(?:both|two) (?:of the )?(?:nuprc[’']?s? )?(?:publication series|publications|sets of figures|sources)\b/i;
+const revision =
+  /\b(?:revisions?|revised|original(?:ly)?|first published|corrected|before correction|restated)\b/i;
 const monthly = /\b(?:monthly|months|bulletins?)\b/i;
 const compare =
   /\b(?:compar\w+|versus|vs|against|differ\w*|discrepancy|gap|match\w*|agree\w*|higher|lower|more|less|same|both)\b/i;
@@ -22,16 +27,281 @@ const compare =
 const framing = new Set(
   (
     'the a an in on for about according to from of as at per and or by its this it that with ' +
-    'what which is are did do does was were how much many can could you i we me please ' +
-    'give given gives gave show shows shown say says said list lists listed record records recorded ' +
+    'what which is are did do does was were has have how much many can could you i we me please ' +
+    'print prints printed give given gives gave show shows shown say says said list lists listed record records recorded ' +
     'report reports reported publish published put puts quote quotes find tell need want using based ' +
     'nuprc nigeria nigerian national official annual yearly reconciled year total totals sum combined average mean ' +
-    'volume amount quantity figures figure numbers number rate alone only data table tables file files ' +
+    'volume volumes amount quantity figures figure numbers number rate alone only data table tables file files ' +
     'monthly bulletin bulletins series twelve months add up adds added together across all ' +
     'compare compares compared comparison versus vs against differ differs difference differences ' +
     'between match matches same gap agree agrees discrepancy higher lower more less than both percentage percent'
   ).split(' '),
 );
+
+// Source details identify a release of the series, not a second publisher.
+function releaseCites(view: SeriesView, periods: string[], ctx: Context) {
+  const idsOfInputs = storedInputs(view.measure.id, ctx.measures);
+  const original = ctx.data.series.filter((s) => idsOfInputs.includes(s.id));
+  const ids = new Set(
+    original
+      .flatMap((s) => s.observations)
+      .flatMap((o) => (periods.includes(o.period) && o.release ? [o.release] : [])),
+  );
+  return ctx.data.releases
+    .filter(
+      (r) => ids.has(r.id) && periods.some((p) => view.points.get(p)?.sources.includes(r.source)),
+    )
+    .map((r) => ({ source: r.source, locator: r.title }));
+}
+
+function accounted(q: TaggedQuestion, extra?: RegExp) {
+  const consumed = new Set(
+    tokensOf(
+      q.spans.filter((s) => s.type === 'measure' || s.type === 'period' || s.type === 'unit'),
+    ),
+  );
+  return q.tokens.every((t) => {
+    const word = t.surface.toLowerCase().replace(/[’']s$/, '');
+    return (
+      (!t.possessive || /^(nuprc|nigeria|nmdpra)$/.test(word)) &&
+      (consumed.has(t.index) || framing.has(word) || !!extra?.test(word))
+    );
+  });
+}
+
+// Requests for one edition of the monthly series. A revision needs the
+// verified earlier figure in the observation note as well as the current row.
+function monthlyReading(q: TaggedQuestion, view: SeriesView, time: string, ctx: Context) {
+  const { measure: m } = view;
+  const text = q.original;
+  const revised = revision.test(text);
+  const periods = monthsOf(time);
+  const single = periods.length === 1;
+  const owner = m.sources.map((id) => ctx.data.sources.find((s) => s.id === id)?.publisherId);
+  const publisher = /\bnuprc\b/i.test(text)
+    ? 'nuprc'
+    : /\bnmdpra\b/i.test(text)
+      ? 'nmdpra'
+      : undefined;
+  if (
+    (!revised && (m.quantity === 'share' || m.quantity === 'price' || m.quantity === 'count')) ||
+    (publisher && !owner.every((p) => p === publisher)) ||
+    (/\bnuprc\b/i.test(text) && /\bnmdpra\b/i.test(text)) ||
+    !accounted(
+      q,
+      revised
+        ? /^(?:trace|through|original|originally|corrected|before|after|correction|revised|revision|revisions|first|initial|changed|issue|issues|versions|restated|nmdpra|history|fact|sheet|sheets|now)$/
+        : /^(?:if|get|provisional|status|nmdpra|firm|final)$/,
+    )
+  )
+    return;
+  if (
+    !single &&
+    (revised ||
+      /\b(?:status|provisional|firm|final|by month|monthly average|average monthly)\b/i.test(
+        text,
+      ) ||
+      !/\b(?:sum|total|add|added|adds|twelve|average|mean)\b/i.test(text))
+  )
+    return;
+  if (
+    /\b(?:under|over|more|less|higher|lower|compared?|against|vs|versus|difference|side by side)\b/i.test(
+      text,
+    )
+  )
+    return;
+  if (m.id === 'gas' && !/\b(?:gross|produc\w*|output)\b/i.test(text)) return;
+  const units = spansOf(q, 'unit');
+  if (
+    units.some(
+      (s) =>
+        s.value.unsupported || (s.value.unit ? s.value.unit !== m.unit : m.quantity !== 'rate'),
+    ) ||
+    (/\b(?:total|sum|add)\b/i.test(text) && m.quantity !== 'volume') ||
+    (/\b(?:average|mean|rate)\b/i.test(text) && m.quantity === 'volume')
+  )
+    return;
+  const evidence = single ? point(view, time) : overall(view, periods, ctx);
+  if (evidence.value === null || evidence.missing.length) return;
+  const date = single ? formatPeriod(time) : time;
+  const label = m.name + ' for ' + date;
+  const result = figure(evidence.value, m.unit, m.digits);
+  const blocks: Block[] = [];
+  let title = label + ' · ' + result;
+  if (single) {
+    const observation = evidence.points[0]!;
+    if (revised) {
+      const note = observation.revisionNote;
+      const initial = /^First published as ([\d,]+(?:\.\d+)?) (.+?)\.(?: |$)/.exec(note ?? '');
+      if (observation.status !== 'revised' || !initial || initial[2] !== m.unit)
+        return respond(
+          {
+            kind: 'not_covered',
+            title: 'No revision history for ' + label,
+            reading: 'The request is for a previous edition of the monthly figure.',
+            query: {
+              ...noQuery,
+              intent: 'reconciliation',
+              operation: 'describe',
+              measures: [m.id],
+              periods,
+            },
+            blocks: [
+              prose(
+                'Revision history',
+                'There is no verified earlier figure for this month in the series.',
+              ),
+            ],
+            cites: releaseCites(view, periods, ctx),
+          },
+          noReading,
+          ctx,
+        );
+      const original = Number(initial[1]!.replaceAll(',', ''));
+      if (!Number.isFinite(original)) return;
+      const first = figure(original, m.unit, m.digits);
+      title = label + ' · first published as ' + first + ', revised to ' + result;
+      blocks.push({
+        type: 'stat',
+        label: 'First publication',
+        value: original,
+        unit: m.unit,
+        digits: m.digits,
+        period: time,
+      });
+    }
+    blocks.push(statOf(m, observation, revised ? 'Revised figure' : m.name));
+    if (!revised) title += ' (' + observation.status + ')';
+  } else {
+    const days = periods.reduce((a, p) => a + daysInMonth(p), 0);
+    const method = m.quantity === 'rate' ? 'Day-weighted mean' : 'Sum';
+    blocks.push({
+      type: 'calc',
+      label: method + ' of monthly figures',
+      text: method + ' over ' + periods.length + ' months (' + days + ' days).',
+      value: evidence.value,
+      unit: m.unit,
+      digits: m.digits,
+    });
+  }
+  return respond(
+    {
+      kind: 'answer',
+      title,
+      reading: label + ' in the monthly series.',
+      query: {
+        ...noQuery,
+        intent: revised ? 'reconciliation' : 'series',
+        operation: single ? 'point' : m.quantity === 'rate' ? 'mean' : 'sum',
+        measures: [m.id],
+        periods,
+      },
+      blocks,
+      results: [evidence],
+      cites: releaseCites(view, periods, ctx),
+    },
+    noReading,
+    ctx,
+  );
+}
+
+// A two-year comparison has four independent inputs. Aggregating all 24
+// months into a single result would conceal opposite changes between sources.
+function changesInBoth(q: TaggedQuestion, view: SeriesView, years: string[], ctx: Context) {
+  const { measure: m } = view;
+  if (
+    !accounted(
+      q,
+      /^(?:trend|change|changes|changed|rise|rose|fall|fell|increase|decrease|up|down|under|publication|publications|sources|sets|percentages|move|direction)$/,
+    ) ||
+    spansOf(q, 'unit').some((s) => s.value.unit !== m.unit) ||
+    !years.every((y) => q.original.includes(y)) ||
+    years[0]! >= years[1]! ||
+    !/\b20\d\d (?:to|and|versus|vs) 20\d\d\b/i.test(q.original) ||
+    (m.quantity !== 'share' && /\b(?:percentages?|percent)\b|%/i.test(q.original)) ||
+    (m.id === 'gas' && !/\b(?:gross|produc\w*|output)\b/i.test(q.original))
+  )
+    return;
+  const rows = years.flatMap((year) => {
+    const periods = monthsOf(year);
+    const annual = reportFigure(view, year, ctx);
+    const series = overall(view, periods, ctx);
+    if (
+      !annual ||
+      !annual.cites.length ||
+      !annual.cites.every(
+        (c) =>
+          c.locator &&
+          /^nuprc-annual-report-20\d\d$/.test(c.source) &&
+          ctx.data.sources.some((s) => s.id === c.source && s.publisherId === 'nuprc'),
+      ) ||
+      series.value === null ||
+      series.missing.length
+    )
+      return [];
+    return [{ annual, series, monthly: series.value, year, periods }];
+  });
+  const [first, last] = rows;
+  if (!first || !last) return;
+  const digits = m.quantity === 'share' ? 1 : m.digits;
+  const change = (a: number, b: number) =>
+    a === b
+      ? 'stayed at ' + figure(a, m.unit, digits)
+      : (b > a ? 'rose' : 'fell') +
+        ' from ' +
+        figure(a, m.unit, digits) +
+        ' to ' +
+        figure(b, m.unit, digits);
+  const label = m.name + ' from ' + first.year + ' to ' + last.year;
+  const periods = rows.flatMap((r) => r.periods);
+  const guide = ctx.data.guide.find(
+    (g) => g.id === (m.unit === 'kb/d' ? 'methods-oil' : 'methods-gas'),
+  );
+  return respond(
+    {
+      kind: 'answer',
+      title: label,
+      reading: 'The two years compared separately in the monthly series and annual reports.',
+      query: {
+        ...noQuery,
+        intent: 'reconciliation',
+        operation: 'compare',
+        measures: [m.id],
+        periods,
+        entities: guide ? ['guide/' + guide.id] : [],
+      },
+      blocks: [
+        prose(
+          'Change by source',
+          'The monthly series ' +
+            change(first.monthly, last.monthly) +
+            '. The annual report figure ' +
+            change(first.annual.value, last.annual.value) +
+            '.',
+        ),
+        {
+          type: 'table',
+          label: 'Figures by publication',
+          columns: [
+            { label: 'Year' },
+            ...['Monthly series', 'Annual report'].map((label) => ({
+              label,
+              kind: 'number' as const,
+              unit: m.unit,
+              digits: m.digits,
+            })),
+          ],
+          rows: rows.map((r) => [r.year, r.monthly, r.annual.value]),
+        },
+      ],
+      results: rows.map((r) => r.series),
+      cites: [...rows.flatMap((r) => r.annual.cites), ...releaseCites(view, periods, ctx)],
+      links: guide ? [{ label: guide.title, to: 'guide/' + guide.id }] : [],
+    },
+    noReading,
+    ctx,
+  );
+}
 
 function reportFigure(view: SeriesView, time: string, ctx: Context): AnnualFigure | undefined {
   const { measure: m } = view;
@@ -70,8 +340,17 @@ export function publication(
   ctx: Context,
   ask: (s: string) => AskResponse,
 ): AskResponse | undefined {
+  const annualRequest = publicationName.test(question) || bothPublications.test(question);
+  // A plain point may have silently discarded a leading 'before revision'.
+  const earlierPoint =
+    base.kind === 'answer' &&
+    base.query.operation === 'point' &&
+    revision.test(question) &&
+    /\b(?:before|original|originally|initial|first|trace|corrected)\b/i.test(question);
   if (
-    !publicationName.test(question) ||
+    (!annualRequest &&
+      ((!earlierPoint && base.kind !== 'not_covered') ||
+        (!monthly.test(question) && !revision.test(question)))) ||
     base.kind === 'denied' ||
     base.query.intent === 'restricted' ||
     base.kind === 'clarify' ||
@@ -87,6 +366,24 @@ export function publication(
     )
   )
     return;
+  question = question
+    .replace(/\bwhat[’']s\b/i, 'what is')
+    .replace(
+      /\b(?:the )?(?:Nigerian Upstream Petroleum Regulatory Commission|Commission)(?=[’']s | annual report)/i,
+      'NUPRC',
+    )
+    .replace(/\b(?:NAG|AG)\b(?!\s+(?:gas|production|output))/g, (a) =>
+      a === 'NAG' ? 'non-associated gas production' : 'associated gas production',
+    )
+    .replace(
+      /\b(?:natural )?gas (?:did|do) (?:the )?producers use (?:in|on) (?:the )?field\b/i,
+      'gas used in the field',
+    )
+    .replace(/\bmade it into\b/i, 'listed in')
+    .replace(/\bfrom (?=(?:the )?(?:nuprc[’']?s? )?20\d\d (?:nuprc )?annual report)/i, 'in ')
+    .replace(/\bside[ -]by[ -]side\b/i, 'compared');
+  const places = [...question.matchAll(/\b(table|page) (\d+(?:\.\d+)?)\b/gi)];
+  if (places.length && !annualRequest) return;
   const unavailable = (reason: string, measures: string[] = [], periods: string[] = []) =>
     respond(
       {
@@ -100,11 +397,15 @@ export function publication(
       ctx,
     );
   const unsupported = () =>
+    annualRequest &&
     base.kind === 'answer' &&
     (base.query.intent === 'series' || base.query.intent === 'reconciliation')
       ? unavailable('I could not verify this measure, period and scope in the requested report.')
       : undefined;
-  if (/\b(?:cbn|nmdpra|nnpc|opec|jodi|world bank|central bank|satellite|nbs)\b/i.test(question))
+  if (
+    /\b(?:cbn|nnpc|opec|jodi|world bank|central bank|satellite|nbs)\b/i.test(question) ||
+    (annualRequest && /\bnmdpra\b/i.test(question))
+  )
     return unsupported();
   // The year on the cover and the year in the table need not be the same.
   const edition =
@@ -113,18 +414,24 @@ export function publication(
     );
   const reportYear = edition?.[1] ?? edition?.[2];
   const years = question.match(/\b20\d\d\b/g) ?? [];
-  if (!years.length || years.length > 2 || (years.length === 2 && !edition)) return unsupported();
+  const twoSeries =
+    years.length === 2 &&
+    !edition &&
+    (bothPublications.test(question) || (annualRequest && monthly.test(question)));
+  if (!years.length || years.length > 2 || (years.length === 2 && !edition && !twoSeries))
+    return unsupported();
   const excludeMonthly =
     /\b(?:not|rather than|instead of) (?:the )?(?:sum of (?:the )?)?monthly (?:series|figures|reports?|bulletins?|files?|table|totals?|sum)[.?!]?$/i;
   const onlyReport =
     excludeMonthly.test(question) ||
-    /\b(?:annual report only|only (?:from |in |the )*(?:nuprc[’']s )?(?:20\d\d )?annual report)\b/i.test(
+    /\b(?:annual report (?:only|alone)|only (?:from |in |the )*(?:nuprc[’']s )?(?:20\d\d )?annual report)\b/i.test(
       question,
     );
   const text = (
     years.length === 2 && edition ? question.replace(edition[0], 'annual report') : question
   )
     .replace(excludeMonthly, '')
+    .replace(/\b(?:table|page) \d+(?:\.\d+)?\b/gi, '')
     .replace(
       /\bgas ((?:did|does) (?:the )?(?:nuprc[’']?s? )?(?:20\d\d )?annual report (?:say|report|show) (?:was|is)) (flared|utili[sz]ed|exported|produced)\b/i,
       'gas $2 $1',
@@ -140,7 +447,7 @@ export function publication(
   const view = id && ctx.measures.get(id);
   if (
     !view ||
-    !view.measure.annual ||
+    (annualRequest && !view.measure.annual) ||
     rest.length ||
     measures.some((s) => s.value.partial) ||
     spansOf(q, 'place').length ||
@@ -149,6 +456,21 @@ export function publication(
     return unsupported();
   const m = view.measure;
   const dates = spansOf(q, 'period');
+  if (twoSeries) {
+    const endpoints =
+      dates.length === 1 && dates[0]?.value.form === 'span'
+        ? dates[0].value.ends
+        : dates.map((d) => d.value);
+    if (
+      places.length ||
+      endpoints?.length !== 2 ||
+      !endpoints.every(
+        (p, i) => p.form === 'span' && p.from === years[i] + '-01' && p.to === years[i] + '-12',
+      )
+    )
+      return unsupported();
+    return changesInBoth(q, view, years, ctx) ?? unsupported();
+  }
   const period = dates[0]?.value;
   const time =
     period?.form === 'month'
@@ -165,20 +487,39 @@ export function publication(
     )
   )
     return unsupported();
+  if (!annualRequest) {
+    const reply = monthlyReading(q, view, time, ctx);
+    return (
+      reply ??
+      (earlierPoint
+        ? respond(
+            {
+              kind: 'not_covered',
+              title: 'No matching revision record',
+              query: noQuery,
+              reading: 'An earlier publication was requested.',
+              blocks: [
+                prose(
+                  'Revision history',
+                  'The requested revision, publisher or scope could not be verified.',
+                ),
+              ],
+            },
+            noReading,
+            ctx,
+          )
+        : undefined)
+    );
+  }
   const periods = monthsOf(time);
   const units = spansOf(q, 'unit');
-  const consumed = new Set(tokensOf([...dates, ...measures, ...units]));
   const comparison = monthly.test(text) || compare.test(text);
   if (
     (comparison && onlyReport) ||
     /\b(?:by state|states|company|operator|day by day|confidential|private|unreleased|unpublished)\b/i.test(
       text,
     ) ||
-    q.tokens.some(
-      (t) =>
-        (t.possessive && !/^(?:nuprc|nigeria)$/.test(t.text)) ||
-        (!consumed.has(t.index) && !framing.has(t.surface.toLowerCase().replace(/[’']s$/, ''))),
-    ) ||
+    !accounted(q, comparison && monthly.test(text) ? /^two$/ : undefined) ||
     /\b(?:by month|each month|monthly average|average monthly)\b/i.test(text) ||
     (monthly.test(text) && !compare.test(text) && !/\b(?:and|sum|adds?)\b/i.test(text)) ||
     (!comparison && /(?:\b(?:percent|percentage)\b|%)/i.test(text) && m.unit !== '%')
@@ -217,6 +558,17 @@ export function publication(
   if (
     !item ||
     !source ||
+    places.some(
+      (match) =>
+        !item.cites.some((c) =>
+          c.locator
+            .toLowerCase()
+            .split(/[, :]+/)
+            .some(
+              (word, i, words) => word === match[1]!.toLowerCase() && words[i + 1] === match[2],
+            ),
+        ),
+    ) ||
     !Number.isFinite(item.value) ||
     !/^nuprc-annual-report-20\d\d$/.test(source) ||
     (reportYear && !source.endsWith('-' + reportYear)) ||
@@ -366,7 +718,7 @@ export function publication(
       },
       blocks,
       results,
-      cites: item.cites,
+      cites: results.length > 1 ? [...item.cites, ...releaseCites(view, periods, ctx)] : item.cites,
       links: table ? [{ label: table.shortTitle, to: 'catalogue/' + table.id }] : [],
     },
     noReading,

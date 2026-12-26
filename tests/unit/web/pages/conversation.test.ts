@@ -172,3 +172,145 @@ test('bounded follow-ups preserve the anchor month for a new unit or measure', (
     undefined,
   );
 });
+
+test('calendar offsets use the anchor, including leap years and long offsets', () => {
+  const anchored = { choice: gas, month: '2024-02' };
+  for (const [words, expected] of [
+    ['Go back by five months', 'September 2023'],
+    ['What about 13 months later?', 'March 2025'],
+    ['And the following month?', 'March 2024'],
+    ['Same month in 2021?', 'February 2021'],
+    ['The previous December?', 'December 2023'],
+    ['Now go ahead a quarter.', 'May 2024'],
+    ['One year before that?', 'February 2023'],
+    ['Move forward by 2 years', 'February 2026'],
+  ] as const)
+    assert.equal(
+      followUp(words, anchored, choices),
+      'What is the figure for gas flared in ' + expected + '?',
+      words,
+    );
+  for (const words of [
+    '102 years later?',
+    'The next month in Ghana?',
+    'Move ahead zero years',
+    'One month before or after?',
+    'Two months later for that same field',
+    'The prior month, excluding exports?',
+  ])
+    assert.equal(followUp(words, anchored, choices), undefined, words);
+});
+
+test('comparisons keep the order and requested unit, with a separate percentage operation', () => {
+  const converted = { choice: gas, month: '2025-01', unit: 'Bscf/d' };
+  assert.equal(
+    followUp('What percent change was it from December 2024?', converted, choices),
+    'What was the percentage change in gas flared from December 2024 to January 2025 in Bscf/d?',
+  );
+  assert.equal(
+    followUp('What was its month-over-month change?', converted, choices),
+    'How did gas flared change from December 2024 to January 2025 in Bscf/d?',
+  );
+  assert.equal(
+    followUp('What percentage change was that from the previous January?', subject, choices),
+    'What was the percentage change in crude oil from January 2024 to January 2025?',
+  );
+  assert.equal(
+    followUp('What was the change going into May?', subject, choices),
+    'How did crude oil change from January 2025 to May 2025?',
+  );
+  assert.equal(
+    followUp('How much more or less was March?', subject, choices),
+    'How did crude oil change from January 2025 to March 2025?',
+  );
+  assert.equal(
+    followUp('What was that in barrels per day?', subject, choices),
+    'What was crude oil in January 2025 in barrels a day?',
+  );
+  for (const words of [
+    'Change from March 2025?',
+    'Change to December 2024?',
+    'Year-on-year change for NNPC?',
+    'Show me that in Bscf/d for Rivers?',
+  ])
+    assert.equal(followUp(words, subject, choices), undefined, words);
+});
+
+test('calendar spans and runs of months never move to the nearest published month', () => {
+  const anchor = { choice: gas, month: '2025-02' };
+  for (const [words, expected] of [
+    [
+      'What was the average over that quarter?',
+      'What was the average of gas flared from January 2025 to March 2025?',
+    ],
+    [
+      'Add up the previous quarter',
+      'What was the total of gas flared from October 2024 to December 2024?',
+    ],
+    [
+      'And the last four months ending there?',
+      'What are the figures for gas flared from November 2024 to February 2025?',
+    ],
+    ['List the next 3 months', 'What are the figures for gas flared from March 2025 to May 2025?'],
+    [
+      'The preceding two months',
+      'What are the figures for gas flared from December 2024 to January 2025?',
+    ],
+  ] as const)
+    assert.equal(followUp(words, anchor, choices), expected, words);
+  assert.equal(
+    followUp('Total for that quarter', { choice: { ...gas, hasTotal: false }, month }, choices),
+    undefined,
+  );
+  for (const words of [
+    'The next three months before that',
+    'One month or two',
+    'Total of that quarter excluding February',
+    'List the last 10 months for Lagos',
+  ])
+    assert.equal(followUp(words, anchor, choices), undefined, words);
+});
+
+test('a change of product keeps the metric and a change of metric keeps the product', () => {
+  const labels = [
+    ['diesel-imports', 'diesel imports'],
+    ['petrol-imports', 'petrol imports'],
+    ['diesel-consumption', 'diesel consumption'],
+    ['gas-to-power', 'gas to power'],
+    ['gas-to-industry', 'industrial gas'],
+    ['combined', 'oil and condensate'],
+    ['condensate', 'condensate'],
+  ] as const;
+  const records = [
+    ...choices,
+    ...labels.map(([id, inText]) => ({ ...oil, id, name: inText, inText, aliases: [] })),
+  ];
+  const ask = (id: string, text: string) =>
+    followUp(text, { choice: records.find((c) => c.id === id)!, month }, records);
+  for (const [id, words, expected] of [
+    ['diesel-imports', 'What about PMS?', 'petrol imports'],
+    ['diesel-imports', 'Same month but for consumption?', 'diesel consumption'],
+    ['petrol-imports', 'And AGO instead?', 'diesel imports'],
+    ['gas-to-industry', 'How about power plants that month?', 'gas to power'],
+    ['combined', 'Remove crude oil for that month', 'condensate'],
+    ['crude', 'Include condensate', 'oil and condensate'],
+  ] as const) {
+    assert.equal(ask(id, words), 'What is the figure for ' + expected + ' in January 2025?', words);
+  }
+  assert.equal(
+    ask('diesel-imports', 'And PMS in the previous month?'),
+    'What is the figure for petrol imports in December 2024?',
+  );
+  assert.equal(ask('diesel-imports', 'And petrol in April in Kano?'), undefined);
+  assert.equal(
+    ask('diesel-consumption', 'And the other product?'),
+    'What was consumption in January 2025?',
+  );
+  for (const words of [
+    'And aviation fuel?',
+    'And AGO in Lagos?',
+    'What about petrol and cooking gas?',
+    'Switch this to private home addresses',
+  ])
+    assert.equal(ask('diesel-imports', words), undefined, words);
+});

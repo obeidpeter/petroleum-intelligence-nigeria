@@ -24,6 +24,8 @@ The assistant distinguishes personal contact requests from public regulatory que
 
 The browser shows a complete question for a supported follow-up. Only the last cited, single-month, single-measure answer in the current page can provide context. An unqualified month uses that year. Relative months can cross years. A comparison, missing answer, restored history or ambiguous reply ends the reference. The worker receives the complete question for a fresh calculation. No history or access decision is sent in the request.
 
+A measurement request can put units before or after the measure. The reader checks the complete request, including the publisher, against one measure and calendar. A daily rate, a monthly quantity and sales proceeds ask for different evidence. For a range, the answer must cover the intended months. A chart or CSV also needs both links to the same series and period. The clarification menu uses questions that were checked against the available records. A state alone cannot establish the operating status of a named asset.
+
 ### Reading monthly reports
 
 The worker recognises complete gas flow expressions such as “gas sold on the domestic market” and “gas supplied to power stations”. The destination is part of the measure. NUPRC domestic sales are a monthly volume. NMDPRA deliveries to power, commercial users and gas-based industries are distinct daily rates. The catalogue supplies the measure, geography, sources and supported units.

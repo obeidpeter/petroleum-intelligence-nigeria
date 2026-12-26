@@ -85,7 +85,7 @@ export function lastReport(input: string, bound: BoundMeasure, ctx: Context, ask
 export function reportingGap(q: string, ctx: Context) {
   if (
     !/\bgas\b/.test(q) ||
-    /\b(?:price of crude|bonny light|lpg|cooking gas|butane|petrol|diesel|capital|business)\b/.test(
+    /\b(?:mdgif|infrastructure fund|levy|price of crude|bonny light|lpg|cooking gas|butane|petrol|diesel|capital|business)\b/.test(
       q,
     )
   )
